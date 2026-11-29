@@ -10,7 +10,8 @@ are added here as they come in; nothing below is estimated unless it says so.
 | 00 (PLA Matte, 15 % grid, 20 % thinned, flat overlap, detent) | 12, no pin | **212 g** (17.7 g / blade) | 214.6 g (17.9 g / blade; auto brim adds none) | −1.2 % | 2026-11-25 |
 | 02 | | not yet | | | |
 | Flat control | | not yet (not printed) | 212.3 g (12 × 17.69 g) | | |
-| Store-bought fan (bamboo sticks + fabric; listing: 38 cm wide × 21 cm tall open) | — | **~24 g** | — | | 2026-11-25 |
+| Store-bought fan (bamboo sticks + fabric; listing: 38 cm wide × 21 cm tall open) | — | **~24 g**; 23.6 g re-weighed | — | | 2026-11-25 |
+| Party fan (store-bought, larger; dark sticks + holographic film; listing: 25 in × 13 in open) | — | **126.4 g** | — | | 2026-11-29 |
 
 The slicer's weight is within ~1 % of the scale for this printer and filament, so the slicer-fitted mass
 model of W1 (`v2_w1_inertial_effort.md`) holds for blade 00. The flat control and the thickness series
@@ -42,10 +43,29 @@ At about equal wind, fan 00 weighs ~9× the store fan.
   vs pinned, the folded stack leans slightly differently (blades nest by sliding when free; the pin holds
   the hubs in line).
 
-## 4. Still to measure
+## 4. Second wind runs with a larger store fan (2026-11-29)
+
+Same anemometer and hand-waving set-up as §2. Average and maximum as read off the meter; the number of
+runs per fan, the distance and whether fan 00 was taped were not recorded.
+
+| Fan | Mass | Length (pivot to tip, measured) | Average | Max |
+|---|---|---|---|---|
+| Small store fan | 23.6 g | 21 cm | 3.4 m/s | 3.8 m/s |
+| Party fan | 126.4 g | 34.5 cm | 3.8 m/s | 4.4 m/s |
+| 00 | 212 g | 23.5 cm | 3.0 m/s | 3.4 m/s |
+
+- Fan 00 read 3.0 m/s here and 3.2 m/s in §2, so run-to-run spread is at least ~0.2 m/s.
+- The party fan is ~1.5× as long as 00 (about 2× the swept area at a similar opening) and 40 % lighter.
+  Both store fans are a few thin sticks carrying a film or fabric; 00 is twelve solid printed panels.
+- **Operator's note on holding:** part of what makes 00 awkward is how rigid it is at the base. The
+  party fan's sticks are thin flat slats near the pivot that the fingers sit between and that give a
+  little; 00's base is one solid ~30 mm block of blades the hand has to wrap around.
+
+## 5. Still to measure
 
 - Feel test, blinded: flat control vs 00 (and 02); store-bought fan as a benchmark.
 - Wind, repeated: 3–5 runs per fan, alternating fans, at a fixed marked distance (flat control, 00, store fan).
-- Store fan: stick count and opening angle (measured, not from the listing).
+- Store fans (small and party): stick count, opening angle, stick thickness at the pivot and folded
+  thickness at the pivot (measured, not from the listing).
 - Tip-deflection test: clamp at the hub, known weight at the tip; 15 % and 100 % infill.
 - Thickness series (e.g. 80 / 70 / 60 %): weight and tip deflection.
