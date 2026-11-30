@@ -70,11 +70,10 @@ runs per fan, the distance and whether fan 00 was taped were not recorded.
   against 3.0 / 3.4 m/s untaped the same day. Runs per fan and the tape's weight were not recorded. The
   tape both seals the seams and locks the blades into one stiff sheet, so this does not separate leakage
   from blade wobble; together they cost about 0.8 m/s.
-- **Tying vs sealing:** the §3 ribbon test (tape across the back near the tips only) tied the tips
-  together without sealing the seams below and read 3.4 m/s, against 3.8 m/s fully taped. So tying the
-  tips alone recovers little; whether the rest comes from sealing the seams or from tying them along
-  their length is still open (next test: loose strips with slack over every seam, which seal without
-  tying).
+- **Tying vs sealing:** still open. The §3 tape only held the fan open; it did not stick every pair of
+  tips together, so it was not a tips-only tie. Next tests: (C) short tight tape stuck flat across every
+  seam near the tips only (ties the tips); (D) loose strips with slack over every seam, taped only at
+  their edges (seals without tying).
 - **Comfort:** still uncomfortable when sealed; swinging for long hurts the palm. The party fan's base is
   about 32 mm wide (00: ~30 mm folded), so width alone does not explain it; the operator points to how
   the base sits in the palm when the fan is held open.
