@@ -1,12 +1,15 @@
 # Seam options for fan 00: open stop, seal, tie (2026-11-29)
 
 Question: is the V1.1 seam strip the best way to stop, seal and tie the 11 seams of fan 00, or is
-there something better? Three agent reports, written in this order:
+there something better? Three agent reports and a follow-up note, written in this order:
 
 1. [1_prior_art.md](1_prior_art.md): how other fans, feathers and deployable structures solve it.
 2. [2_brainstorm.md](2_brainstorm.md): 18 concepts with rough beam-model numbers.
 3. [3_challenge.md](3_challenge.md): adversarial review of 1 and 2, checked against the printed STL,
    its build JSON and `blade_detent.py`. **Where it disagrees with 1 or 2, it wins.**
+4. [4_half_pitch_strip.md](4_half_pitch_strip.md): the refined seam strip, with glue lines just over
+   half a pitch apart. It includes mock-up positions, preload and its cautions, and the current test
+   order, which **replaces the list below**.
 
 Data: `docs/phase_logs/v2_w0_ground_truth.md` §3–4. None of this is a decision.
 
@@ -31,7 +34,7 @@ Data: `docs/phase_logs/v2_w0_ground_truth.md` §3–4. None of this is a decisio
 - The 0.8 m/s gain from taping comes from a few runs at an unrecorded distance. It needs replicated,
   alternating runs before V1.1 is designed around it.
 
-## Suggested test order (from 3)
+## Suggested test order (from 3; superseded by 4)
 
 1. Untaped vs fully taped: at least 5 alternating runs each, fixed distance, metronome at 2 Hz,
    marked stroke, 240 fps video of the stroke.
