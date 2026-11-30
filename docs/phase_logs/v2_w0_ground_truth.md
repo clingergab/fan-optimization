@@ -64,7 +64,8 @@ runs per fan, the distance and whether fan 00 was taped were not recorded.
 ### Play and seal tests on fan 00 (2026-11-29)
 
 - **Play:** fan open flat on the table, hub held down; lifting one blade opens a gap of about **5 mm** at
-  the tip. The operator also felt the blades wobble while swinging.
+  the tip. The operator also felt the blades wobble while swinging. The screw and the stack at the base
+  were tight (no looseness at the pin), so the 5 mm is the blade bending, not play at the pin.
 - **Seal:** all blades duct-taped together at the open position: **3.8 m/s average, 4.0 m/s max**,
   against 3.0 / 3.4 m/s untaped the same day. Runs per fan and the tape's weight were not recorded. The
   tape both seals the seams and locks the blades into one stiff sheet, so this does not separate leakage
