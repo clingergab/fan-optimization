@@ -74,6 +74,8 @@ runs per fan, the distance and whether fan 00 was taped were not recorded.
   tips together, so it was not a tips-only tie. Next tests: (C) short tight tape stuck flat across every
   seam near the tips only (ties the tips); (D) loose strips with slack over every seam, taped only at
   their edges (seals without tying).
+- **Test C (tips tied):** 3.5 m/s average, 3.7 m/s max (runs not recorded). Between untaped (3.0) and
+  fully taped (3.8). The tape also seals the seams in that band near the tips, so C is not a pure tie.
 - **Comfort:** still uncomfortable when sealed; swinging for long hurts the palm. The party fan's base is
   about 32 mm wide (00: ~30 mm folded), so width alone does not explain it; the operator points to how
   the base sits in the palm when the fan is held open.
