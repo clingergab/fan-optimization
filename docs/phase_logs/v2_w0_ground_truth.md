@@ -76,6 +76,8 @@ runs per fan, the distance and whether fan 00 was taped were not recorded.
   fan's rivet sits a few cm up the sticks, so the stick ends below it fan out into a rounded, stepped
   tail when open. The operator suspects this changes how the base sits in the palm (main cause or
   contributing factor, not yet tested).
+- **Pin height from the stick ends (measured):** small store fan 2 cm, party fan 2.5 cm (13 sticks);
+  00: 0 (pin at the blade's bottom corner).
 
 ## 5. Still to measure
 
