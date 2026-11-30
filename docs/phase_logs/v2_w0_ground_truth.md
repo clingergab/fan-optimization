@@ -61,8 +61,22 @@ runs per fan, the distance and whether fan 00 was taped were not recorded.
   party fan's sticks are thin flat slats near the pivot that the fingers sit between and that give a
   little; 00's base is one solid ~30 mm block of blades the hand has to wrap around.
 
+### Play and seal tests on fan 00 (2026-11-29)
+
+- **Play:** fan open flat on the table, hub held down; lifting one blade opens a gap of about **5 mm** at
+  the tip. The operator also felt the blades wobble while swinging.
+- **Seal:** all blades duct-taped together at the open position: **3.8 m/s average, 4.0 m/s max**,
+  against 3.0 / 3.4 m/s untaped the same day. Runs per fan and the tape's weight were not recorded. The
+  tape both seals the seams and locks the blades into one stiff sheet, so this does not separate leakage
+  from blade wobble; together they cost about 0.8 m/s.
+- **Comfort:** still uncomfortable when sealed; swinging for long hurts the palm. The party fan's base is
+  about 32 mm wide (00: ~30 mm folded), so width alone does not explain it; the operator points to how
+  the base sits in the palm when the fan is held open.
+
 ## 5. Still to measure
 
+- Comfort, comparable across fans: swing time at 2 Hz until it hurts, and where the base presses on
+  the palm (marker or chalk on the base, then look at the palm).
 - Feel test, blinded: flat control vs 00 (and 02); store-bought fan as a benchmark.
 - Wind, repeated: 3–5 runs per fan, alternating fans, at a fixed marked distance (flat control, 00, store fan).
 - Store fans (small and party): stick count, opening angle, stick thickness at the pivot and folded
