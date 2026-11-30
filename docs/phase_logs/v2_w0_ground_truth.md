@@ -72,6 +72,10 @@ runs per fan, the distance and whether fan 00 was taped were not recorded.
 - **Comfort:** still uncomfortable when sealed; swinging for long hurts the palm. The party fan's base is
   about 32 mm wide (00: ~30 mm folded), so width alone does not explain it; the operator points to how
   the base sits in the palm when the fan is held open.
+- **Pin position:** 00's pin is at the very bottom corner of each blade, with nothing below it. The party
+  fan's rivet sits a few cm up the sticks, so the stick ends below it fan out into a rounded, stepped
+  tail when open. The operator suspects this changes how the base sits in the palm (main cause or
+  contributing factor, not yet tested).
 
 ## 5. Still to measure
 
