@@ -106,6 +106,77 @@ small steady force along the blade, in the direction that pushes air toward the 
 
 No go or no-go is declared on this result.
 
+## Result: the two solver set-ups disagree, and the incompressible one is right (2026-12-19, later)
+
+Everything in "Result: three cycles" above came from the compressible set-up. This section shows that
+set-up over-states the forces several times over, and why. **Read the numbers above as superseded in
+size.** What they showed in kind (cycles repeat, force follows speed, a flat blade's push across its face
+nearly cancels) holds in the incompressible runs too.
+
+**1. A correction to the geometry.** The saved V1 probe mesh used so far is not the printed blade. Its
+blade surface runs from x = −6 mm to 185 mm and is a wedge that widens from nearly nothing at the pin to
+43 mm at the tip (measured from the mesh's `fan_surface` nodes). The printed blade is 220 mm long and
+12 mm → 51 mm wide. The strip estimate above was made for the printed blade, so it was compared with the
+wrong shape. For the wedge it is F = 3.07e-3 × C_d newtons (∫ r² c dr = 6.78e-5 m⁴): about **12 mN** at
+the published drag coefficient for this motion (about 3.9; see point 4), before any loss at the tip.
+
+**2. The compressible set-up was never converged, and its monitor hid that.** It watched the density
+residual. In air at these speeds density hardly changes, so that residual falls while the momentum
+equations are still far from solved. On the 2D plate (point 4), with the density residual down 3 orders
+the momentum residuals were down only about 1. Converging on momentum instead (400 inner iterations,
+still only about 2 orders) cut the force roughly in half, toward the incompressible value:
+
+| Steps of the first stroke | Compressible, as before | Compressible, converged harder | Incompressible |
+|---|---|---|---|
+| 5–15 | 26.0 mN/m | 14.3 mN/m | 10.6 mN/m |
+| 15–30 | 7.6 | 3.8 | 3.3 |
+| 30–41 | 25.8 | 9.9 | 5.6 |
+
+(Mean absolute force per metre of span; 2D plate, KC 5.) The 3D run with 200 inner iterations in place of
+60 stalled at the same 2.2 orders of density residual.
+
+**3. The incompressible set-up** (`cases/flat_air_incompressible.cfg`; settings taken from the SU2 v8.0.1
+source, see the comments in the file). On the same mesh and motion as the three-cycle run:
+
+| | Compressible | Incompressible |
+|---|---|---|
+| Peak force across the face | 47.4 mN | **8.1 mN** |
+| Mean absolute force across the face | 28.5 mN | 5.0 mN |
+| Mean force across the face over the cycle | 1.0 mN | 0.2 mN |
+| Mean force along the blade (negative = air pushed toward the tip) | −3.4 mN | **−1.1 mN** |
+| Inner iterations per step | 53–59 of 60, target not met | median 28, target met on every step |
+| Time for one cycle | about 75 minutes | about 15 minutes |
+
+(First cycle of each.) Tightening the incompressible run's per-step target from 3 orders to 6 changed no
+force in the first six steps in the three digits printed. Its peak, 8.1 mN, is about two thirds of the
+12 mN strip estimate, which is the direction and size expected for a real blade with a free tip. The
+compressible peak is four times the estimate.
+
+**4. A known-answer check on a published experiment.** A thin flat plate oscillating across its own
+plane in still fluid is a classic measurement: Keulegan and Carpenter (1958, J. Res. NBS 60, table 4)
+give the drag coefficient C_d and the added-mass coefficient for plates. **This is a check of the solver
+on a 2D experiment, in 2D. It is not design data, and no blade or fan result comes from it** (the
+operator, 2026-12-19: "we dont want to rely on data built in 2D"). The case is in `known_answer/`: plate
+40 mm wide and 2 mm thick, period 0.5 s, KC = 5 (the stroke is 0.8 plate widths each way), Reynolds
+number about 1000.
+
+| | C_d | Added-mass coefficient |
+|---|---|---|
+| Published, KC 5.2 and 5.3 (experiment, water) | 7.06, 7.25 | 2.12, 2.17 |
+| A published fit to the same data, 15.5 / √KC | 6.93 | — |
+| Incompressible set-up, mean of cycles 2–6 | **6.92** (sd 1.03) | **2.12** (sd 1.04) |
+| Compressible set-up, mean of cycles 2–6 | 9.17 (sd 0.13) | 6.36 (sd 0.04) |
+
+The incompressible mean lands on the published values. Its cycle-to-cycle spread is large, which the
+literature reports for this flow (the vortex pattern switches between cycles), so five cycles is a thin
+sample; a 20-cycle run is in progress. The compressible set-up is wrong on both coefficients, and on
+added mass by a factor of three.
+
+**What this does not show yet.** The plate check is 2D; a 3D version of it (the same flow run through the
+solver's 3D code as a thin slab) is running. No 3D run has been repeated on a finer mesh. No blade here
+is the printed blade: a mesh of the real flat-blade outline in a larger domain is built
+(`blade3d/make_flat_blade_mesh.py`) and running. Nothing has been compared with a measurement of a fan.
+
 ## Still to do
 
 1. Three full cycles of the corrected case: done; see "Result: three cycles".
