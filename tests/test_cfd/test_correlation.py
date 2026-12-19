@@ -1,13 +1,12 @@
-"""Tests for the Phase 3 steady↔unsteady correlation gate."""
+"""Tests for fanopt.cfd.correlation: Pearson r², Kendall τ, Spearman ρ."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
+from fanopt.cfd import correlation
 from fanopt.cfd.correlation import (
-    R2_RETENTION_THRESHOLD,
-    correlate,
     kendall_tau,
     pearson_r2,
     spearman_rho,
@@ -80,28 +79,6 @@ def test_spearman_rejects_single_point():
         spearman_rho(np.array([1.0]), np.array([1.0]))
 
 
-def test_correlate_passes_above_threshold():
-    x = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
-    res = correlate(x, 2.0 * x)
-    assert res.passed is True
-    assert res.r2 == pytest.approx(1.0)
-    assert res.n == 5
-
-
-def test_correlate_fails_below_threshold():
-    x = np.array([1.0, 2.0, 3.0, 4.0])
-    y = np.array([4.0, 1.0, 3.0, 2.0])
-    res = correlate(x, y)
-    assert res.passed == (res.r2 >= R2_RETENTION_THRESHOLD)
-    assert res.r2 < R2_RETENTION_THRESHOLD
-
-
-def test_correlate_custom_threshold():
-    x = np.array([1.0, 2.0, 3.0, 4.0])
-    res = correlate(x, 2.0 * x, threshold=0.99)
-    assert res.meta["threshold"] == 0.99
-
-
 # --- Added by the kept-code work on 2026-12-19 (ADR-0014 row F9). ---
 
 _X5 = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
@@ -132,3 +109,18 @@ def test_kendall_tau_rejects_a_single_point():
 # r = -1 for y = -x by definition, so r^2 = 1: r^2 alone cannot tell agreement from exact reversal.
 def test_r2_of_an_opposite_ranking_is_one():
     assert pearson_r2(_X5, -_X5) == pytest.approx(1.0)
+
+
+# --- Added with the removal of `correlate` on 2026-12-19 (ADR-0013 decision 4; kept-code plan 3.4). ---
+
+
+# ADR-0013 decision 4 keeps the three statistics and nothing else: the public list is exactly those.
+def test_module_exports_only_the_three_statistics():
+    assert sorted(correlation.__all__) == ["kendall_tau", "pearson_r2", "spearman_rho"]
+
+
+# The removed gate passed a proxy that ranks designs in exactly the opposite order (r² = 1, τ = −1).
+# None of its three names may come back, in the public list or outside it.
+@pytest.mark.parametrize("name", ["correlate", "CorrelationResult", "R2_RETENTION_THRESHOLD"])
+def test_the_removed_gate_is_not_in_the_module(name):
+    assert not hasattr(correlation, name)
