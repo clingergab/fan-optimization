@@ -16,9 +16,17 @@ stops and seals the seams (ADR-0010). The question is which data V2 can trust on
    - The campaign's limits are the ones already listed in `V2_plan.md` (gaps 2–6): one isolated blade,
      rotation about the pin rather than the wrist, no physical units, and the printed blades never
      simulated.
-   - V2 uses it exactly as planned: as the first surrogate, as a prior, and as validation data for the
-     V1 corner of the design space.
    - **V2's training data come from V2's own simulations** (wrist axis, whole fan) of the V1.1 geometry.
+     V2 does not need the V1 data to start.
+   - **Use without a check:** the failure classifier. Which designs fail to mesh or converge is a fact
+     about the geometry and the pipeline, so it carries over.
+   - **Use as a prior only after a transfer check.**
+     - Re-run about 10–20 V1 designs, spread across the V1 ranking, in V2's setup.
+     - **Rankings agree:** the V1 data join as a prior and as validation for the V1 corner, as
+       `V2_plan.md` planned.
+     - **Rankings don't agree:** V2 starts cold. Expect this: rotating about the wrist, the whole-fan
+       simulation, flex and the wind-per-effort objective can each move the optimum. The V1 data are
+       then kept only for the failure classifier.
 2. **The V1 optimum is only optimal for its own objective.**
    - The campaign's best design is the best found for rigid, isolated `J_fan`. That says nothing about
      whether it is the best real fan, and no test can now prove it either way.

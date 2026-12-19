@@ -1,5 +1,8 @@
 # ADR-0009 — V1.1: a tail below the pivot
 
+> **Tail dimensions settled by [ADR-0012](0012-v1-1-settled-tail-and-detent.md):** 22 mm long, boss-wide,
+> chamfered bed corner, filleted top corner.
+
 **Status:** ✅ Accepted (operator, 2026-12-18): option (a), keep the optimized blade and add a tail.
 The tail's dimensions below are proposed and still open.
 **Supersedes in part:** ADR-0005's root definition, "root width = 12 mm (= boss diameter) starting at

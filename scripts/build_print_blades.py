@@ -32,6 +32,7 @@ from fanopt.geometry.blade import (
     layer_spacing_m,
 )
 from fanopt.geometry.blade_detent import DEFAULT_DETENT_SPEC, DetentSpec, detent_geometry
+from fanopt.geometry.blade_tail import TailSpec
 from fanopt.geometry.meridian_flatten import flat_meridian_params, flatten_meridian
 from fanopt.geometry.print_blade import (
     bed_contact_fraction,
@@ -97,6 +98,7 @@ def run(
     flatten_overlap: bool = False,
     flat_meridian: bool = False,
     template_settings_only: bool = False,
+    tail: TailSpec | None = None,
 ) -> dict:
     """Build one blade's STL (+ .json report, + .3mf when ``template`` is given); returns the report.
 
@@ -151,6 +153,7 @@ def run(
         boss_z_m=boss_z, boss_radius_m=PIVOT_BOSS_RADIUS_M,
         bump_spheres=None if detent is None else detent.bumps,
         recess_spheres=None if detent is None else detent.recesses,
+        tail=tail,
     )  # fmt: skip
     cad_verts = (blade.verts - blade.print_offset_m) @ blade.print_from_cad
     in_boss = np.hypot(cad_verts[:, 0], cad_verts[:, 1]) < PIVOT_BOSS_RADIUS_M - 0.5e-3
@@ -184,6 +187,11 @@ def run(
         "flatten_overlap": flatten_overlap,
         "flat_meridian": flat_meridian,
         "template_settings_only": template_settings_only,
+        "tail_mm": (
+            None
+            if tail is None
+            else {k.removesuffix("_m"): v * 1e3 for k, v in vars(tail).items() if k.endswith("_m")}
+        ),
         "voxel_pitch_mm": pitch_m * 1e3,
         "density_remap_mm": {
             q: float(np.percentile(remap, p) * 1e3)
@@ -303,6 +311,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="keep every template setting (e.g. a printed .gcode.3mf); apply no infill/brim overrides",
     )
+    ap.add_argument(
+        "--tail-mm",
+        type=float,
+        default=0.0,
+        help="grip tail below the pin, pin centre to tail end (ADR-0009); 0 = no tail",
+    )
     a = ap.parse_args(argv)
     report = run(
         name=a.name, shards=a.shards, to_dir=a.to_dir, out=a.out, rib_width_m=a.rib_width_mm / 1e3,
@@ -312,6 +326,7 @@ def main(argv: list[str] | None = None) -> int:
         thickness_scale=a.thickness_scale, open_pitch_rad=float(np.radians(a.open_pitch_deg)),
         flatten_overlap=a.flatten_overlap, flat_meridian=a.flat_meridian,
         template_settings_only=a.template_settings_only,
+        tail=TailSpec(length_m=a.tail_mm / 1e3) if a.tail_mm > 0 else None,
     )  # fmt: skip
     print(json.dumps({k: v for k, v in report.items() if k not in ("print_from_cad",)}, indent=2))
     return 0

@@ -30,6 +30,7 @@ from scipy.sparse.csgraph import connected_components
 from skimage.measure import marching_cubes
 
 from fanopt.geometry.blade_detent import surface_z_range
+from fanopt.geometry.blade_tail import TailSpec, tail_profile_xz
 
 __all__ = [
     "VoxelGrid",
@@ -58,6 +59,8 @@ __all__ = [
 # Same cut the TO uses to call an element "solid" (blade_topopt.SOLID_STRESS_THRESHOLD).
 SOLID_DENSITY_LEVEL: float = 0.5
 _CODE_SCALE = 254.0  # uint8 code: 0 = outside the domain, 1 + round(ρ·254) inside
+# A plate drawn in X–Y and extruded along Z becomes print (x, y, z) = (X, −Z, Y): a proper rotation.
+_XZ_PLATE_TO_PRINT = np.array([[1.0, 0.0, 0.0, 0.0], [0.0, 0.0, -1.0, 0.0], [0.0, 1.0, 0.0, 0.0]])
 
 
 @dataclass(frozen=True)
@@ -425,15 +428,20 @@ def apply_cad_solids(
     boss: tuple[float, float, float, float] | None = None,
     add_spheres: np.ndarray | None = None,
     cut_spheres: np.ndarray | None = None,
+    tail_xz: np.ndarray | None = None,
     segments: int = 48,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Exact CAD-frame solids applied to the print-frame mesh (manifold booleans).
 
     ``boss = (z_low, z_high, bore_radius, boss_radius)``: within ``boss_radius`` of the pin everything
     outside ``z_low ≤ z ≤ z_high`` is cut off and the ring ``bore < r ≤ boss_radius`` is filled — so the
-    boss faces are exact planes one layer spacing apart. The blade outside the boss is untouched. Then ``add_spheres`` are
-    unioned and ``cut_spheres`` subtracted (rows ``[x, y, z, radius]``, CAD frame).
+    boss faces are exact planes one layer spacing apart. The blade outside the boss is untouched.
+    ``tail_xz`` (a print-frame x–z outline, :func:`fanopt.geometry.blade_tail.tail_profile_xz`) is
+    extruded through the boss slab and unioned, then the bore is re-cut; it needs ``boss``. Then
+    ``add_spheres`` are unioned and ``cut_spheres`` subtracted (rows ``[x, y, z, radius]``, CAD frame).
     """
+    if tail_xz is not None and boss is None:
+        raise ValueError("a tail needs the boss (its slab and bore)")
     v = np.asarray(verts, dtype=np.float64)
     f = np.asarray(faces, dtype=np.int64)
     man = manifold3d.Manifold(
@@ -455,6 +463,14 @@ def apply_cad_solids(
         ).translate((0.0, 0.0, -5e-4))
         man = man - beyond.transform(to_print)
         man = man + ring.translate((0.0, 0.0, z_lo)).transform(to_print)
+        if tail_xz is not None:
+            # CAD z maps to print −y (plus the offset), so the slab spans print y in [y_lo, y_hi].
+            y_lo = float(print_offset_m[1]) - z_hi
+            y_hi = float(print_offset_m[1]) - z_lo
+            plate = manifold3d.CrossSection([np.asarray(tail_xz, dtype=float)]).extrude(y_hi - y_lo)
+            man = man + plate.translate((0.0, 0.0, -y_hi)).transform(_XZ_PLATE_TO_PRINT)
+            bore = cyl(2 * tall, bore_r, circular_segments=segments).translate((0.0, 0.0, -tall))
+            man = man - bore.transform(to_print)
     if add_spheres is not None and len(add_spheres):
         cad = _spheres(np.asarray(add_spheres), segments)
         man = man + manifold3d.Manifold.batch_boolean(cad, manifold3d.OpType.Add).transform(
@@ -530,6 +546,7 @@ def build_print_blade(
     boss_radius_m: float | None = None,
     bump_spheres: np.ndarray | None = None,
     recess_spheres: np.ndarray | None = None,
+    tail: TailSpec | None = None,
 ) -> PrintBlade:
     """TO tet mesh + per-tet density (CAD frame) → on-edge printable blade.
 
@@ -537,7 +554,8 @@ def build_print_blade(
     LE/TE side-wall planes. The print frame is centred in x and y with the bed at z = 0.
     ``boss_z_m`` (the slab's two face heights) + ``boss_radius_m`` make the flat
     boss exact (see :func:`apply_cad_solids`); ``bump_spheres`` /
-    ``recess_spheres`` (CAD rows ``[x, y, z, r]``) add / cut the hold detent.
+    ``recess_spheres`` (CAD rows ``[x, y, z, r]``) add / cut the hold detent. ``tail`` adds the grip
+    tail below the pin (ADR-0009); it needs the boss.
     """
     nodes = np.asarray(nodes, dtype=float)
     tip_x = float(nodes[:, 0].max())
@@ -570,7 +588,13 @@ def build_print_blade(
     boss = None
     if boss_z_m is not None and boss_radius_m is not None:
         boss = (*boss_z_m, bore_radius_m, boss_radius_m)
-    if boss is not None or bump_spheres is not None or recess_spheres is not None:
+    tail_xz = None if tail is None else tail_profile_xz(float(offset[0]), float(offset[2]), tail)
+    if (
+        boss is not None
+        or bump_spheres is not None
+        or recess_spheres is not None
+        or tail is not None
+    ):
         verts, faces = apply_cad_solids(
             verts,
             faces,
@@ -579,6 +603,7 @@ def build_print_blade(
             boss=boss,
             add_spheres=bump_spheres,
             cut_spheres=recess_spheres,
+            tail_xz=tail_xz,
         )
     verts, faces = drop_sliver_shells(verts, faces)
     return PrintBlade(verts, faces, solid, grid, rot, offset, counts)

@@ -14,6 +14,7 @@ for _dep in ("skimage", "manifold3d"):
 
 import manifold3d  # noqa: E402
 
+from fanopt.geometry.blade_tail import TailSpec, tail_profile_xz  # noqa: E402
 from fanopt.geometry.print_blade import (  # noqa: E402
     BladePrintFeatures,
     VoxelGrid,
@@ -570,3 +571,58 @@ def test_junction_thicker_than_the_design_boss_is_rejected():
 def test_junction_band_off_the_blade_is_rejected():
     with pytest.raises(ValueError, match="never crosses"):
         boss_slab_at_junction_m(*_sheet(_const(-1.8), _const(1.0)), 100 * MM, 2 * MM)
+
+
+def _tail_frame():
+    # The real print frame: CAD (x, y, z) -> print (x, -z, y), pin 5 mm above the bed.
+    return np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]]), np.array([0.0, 0.0, 5 * MM])
+
+
+def _tail_case(with_tail=True):
+    # A 40 mm slab = the 2 mm boss slab; the 30 mm tail runs out past the slab edge at x = -20 mm.
+    rot, off = _tail_frame()
+    v0, f0 = _slab(1.0 * MM)
+    v0 = v0 @ rot.T + off  # the slab is built in the CAD frame; the mesh lives in the print frame
+    profile = tail_profile_xz(0.0, 5.0 * MM, TailSpec(length_m=30 * MM, top_fillet_m=2 * MM))
+    v, f = apply_cad_solids(v0, f0, rot, off, boss=BOSS, tail_xz=profile if with_tail else None)
+    return v, f, profile
+
+
+def test_tail_reaches_its_length_past_the_pin():
+    v, _f, _p = _tail_case()
+    assert v[:, 0].min() == pytest.approx(-30 * MM, abs=1e-6)
+
+
+def test_tail_spans_the_boss_slab_in_print_y():
+    v, _f, _p = _tail_case()
+    beyond = v[v[:, 0] < -21 * MM]
+    assert (beyond[:, 1].min(), beyond[:, 1].max()) == pytest.approx((-1 * MM, 1 * MM), abs=1e-6)
+
+
+def test_tail_sits_on_the_bed():
+    v, _f, _p = _tail_case()
+    assert v[v[:, 0] < -21 * MM, 2].min() == pytest.approx(0.0, abs=1e-6)
+
+
+def test_tail_adds_its_volume_outside_the_slab():
+    v1, f1, _p = _tail_case(with_tail=False)
+    v, f, profile = _tail_case()
+    x = np.minimum(profile[:, 0], -20 * MM)  # the part of the plate beyond the slab edge
+    z = profile[:, 1]
+    area = 0.5 * abs(np.dot(x, np.roll(z, -1)) - np.dot(z, np.roll(x, -1)))
+    bore = (
+        np.pi * BOSS[2] ** 2 * 2 * MM
+    )  # the solid test slab has no bore until the tail re-cuts it
+    assert mesh_volume(v, f) - mesh_volume(v1, f1) == pytest.approx(area * 2 * MM - bore, rel=2e-3)
+
+
+def test_tail_keeps_the_bore_open():
+    v, _f, _p = _tail_case()
+    bore_wall = np.abs(np.hypot(v[:, 0], v[:, 2] - 5 * MM) - 0.5 * MM) < 0.02 * MM
+    assert bore_wall.sum() > 8
+
+
+def test_tail_needs_the_boss():
+    v0, f0 = _slab(1.0 * MM)
+    with pytest.raises(ValueError):
+        apply_cad_solids(v0, f0, *_tail_frame(), tail_xz=tail_profile_xz(0.0, 5.0 * MM))

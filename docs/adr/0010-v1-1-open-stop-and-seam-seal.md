@@ -1,5 +1,9 @@
 # ADR-0010 — V1.1: open stop at the design angle, and seam sealing
 
+> **Decision 1 (shifting and tightening the detent) is superseded by
+> [ADR-0012](0012-v1-1-settled-tail-and-detent.md):** the detent stays as in V1, and the seam strip sets
+> the open angle. Decisions 2–3 stand.
+
 **Status:** ✅ Accepted (operator, 2026-12-18): the direction (fix the open angle in V1.1, and stop and
 seal the seams). The numbers marked *provisional* are set by the tests listed under Open.
 **Related:** ADR-0009 (tail), ADR-0011 (reference fan),
