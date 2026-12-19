@@ -704,3 +704,91 @@ def test_propose_no_longer_takes_an_incumbent_objective():
 def test_single_objective_loop_with_a_trust_region_still_finds_branin(seed):
     x = _designs_visited_by_single_objective_loop("branin", seed, trust_region=True)
     assert _BRANIN_MIN - 1e-6 <= _lowest_true_value("branin", x) < _BRANIN_MIN + 0.5
+
+
+# --- Added with the seed argument on 2026-12-19 (ADR-0013 decision 4; kept-code plan 3.3).
+# What must hold is stated by the argument itself: same data and same seed, same proposal. ---
+
+
+def _seeded_proposal(n_objectives: int, seed: int, global_seed: int) -> np.ndarray:
+    """One proposal from 8 fixed designs, after torch's global generator is set to ``global_seed``."""
+    x = _in_box(_sobol(8, seed=0))
+    if n_objectives == 1:
+        y, ref = bb.to_maximization(_branin(x), signs=(-1.0,)), None
+    else:
+        y, ref = _branin_currin_max(x), _BC_REF
+    model = bb.fit_gp(x, y, _BOX_LOW, _BOX_HIGH)
+    torch.manual_seed(global_seed)
+    return bb.propose_candidates(
+        model,
+        x,
+        y,
+        _BOX_LOW,
+        _BOX_HIGH,
+        ref,
+        batch_size=2,
+        num_restarts=4,
+        raw_samples=32,
+        mc_samples=32,
+        seed=seed,
+    )
+
+
+# Exact equality, for one objective and for two: the seed alone fixes the proposal, although torch's
+# global generator holds something different before each call (2_bo.md headline 8: it did not).
+@pytest.mark.parametrize("n_objectives", [1, 2])
+def test_same_seed_gives_the_same_proposal_whatever_the_global_generator_holds(n_objectives):
+    first = _seeded_proposal(n_objectives, seed=7, global_seed=1)
+    second = _seeded_proposal(n_objectives, seed=7, global_seed=2)
+    assert np.array_equal(first, second)
+
+
+# A seed that changed nothing would pass the test above: two seeds must give two proposals.
+@pytest.mark.parametrize("n_objectives", [1, 2])
+def test_different_seeds_give_different_proposals(n_objectives):
+    first = _seeded_proposal(n_objectives, seed=7, global_seed=1)
+    second = _seeded_proposal(n_objectives, seed=8, global_seed=1)
+    assert not np.array_equal(first, second)
+
+
+# A seeded call borrows the global generator and puts it back: the caller's next draw is the one it
+# would have had without the call.
+def test_a_seeded_proposal_leaves_the_global_generator_as_it_was():
+    torch.manual_seed(5)
+    expected = torch.rand(3)
+    _seeded_proposal(2, seed=7, global_seed=5)
+    assert torch.equal(torch.rand(3), expected)
+
+
+# The seed is optional: without one the call draws from the global generator, as before the argument.
+def test_seed_argument_defaults_to_none():
+    assert inspect.signature(bb.propose_candidates).parameters["seed"].default is None
+
+
+def _seeded_loop_history(global_seed: int) -> np.ndarray:
+    """6 quasi-random designs and ten seeded proposals on two objectives; every design visited."""
+    torch.manual_seed(global_seed)
+    x = _in_box(_sobol(6, seed=0))
+    y = _branin_currin_max(x)
+    for step in range(10):
+        cand = bb.propose_candidates(
+            bb.fit_gp(x, y, _BOX_LOW, _BOX_HIGH),
+            x,
+            y,
+            _BOX_LOW,
+            _BOX_HIGH,
+            _BC_REF,
+            num_restarts=4,
+            raw_samples=32,
+            mc_samples=32,
+            seed=100 + step,
+        )
+        x = np.vstack([x, cand])
+        y = np.vstack([y, _branin_currin_max(cand)])
+    return x
+
+
+# End to end: two runs of a loop whose every proposal is seeded visit exactly the same sixteen designs,
+# whatever the global generator held when each run started.
+def test_a_seeded_loop_reproduces_its_whole_history():
+    assert np.array_equal(_seeded_loop_history(global_seed=1), _seeded_loop_history(global_seed=2))

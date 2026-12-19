@@ -562,6 +562,16 @@ in that pull request.
 
 **Risk if not done.** A campaign cannot be re-run or audited (`2_bo.md` headline 8).
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 3). `propose_candidates`
+takes `seed` (default `None`: draws from the global generator, as before). With a seed, torch's global
+generator is set for the sampler, the acquisition and the optimizer, then restored. No existing test
+changed. New tests (7 collected): the three above (the first two for one objective and for two), plus
+`test_a_seeded_proposal_leaves_the_global_generator_as_it_was` and `test_seed_argument_defaults_to_none`.
+**Not done:** the tests of 2.1 keep their own `torch.manual_seed` calls. They were on `main` when this
+landed, so dropping the calls would have edited existing tests, which this change was not approved to
+do; the single-objective loop tests of 3.1 and 3.2 seed the same way. Collected 530 → 537. With this the
+three parts of the `backbone.py` fix have landed and its ledger row is "kept — verified".
+
 ### 3.4 `cfd/correlation.py`: remove `correlate`
 
 **Wrong today.** [M] `correlate(x, -x).passed` is `True` for x = 1…5 (r² = 1.0, τ = −1.0): a proxy that

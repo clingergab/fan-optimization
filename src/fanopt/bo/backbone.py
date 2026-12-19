@@ -11,10 +11,13 @@ top per CLAUDE.md §4.1 — importing this module without them fails cleanly.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 import numpy as np
 import torch
+from botorch.acquisition import AcquisitionFunction
 from botorch.acquisition.logei import qLogNoisyExpectedImprovement
 from botorch.acquisition.multi_objective.logei import (
     qLogNoisyExpectedHypervolumeImprovement,
@@ -232,6 +235,20 @@ def _trust_region_bounds(x_max_norm: torch.Tensor, tr: TrustRegionState) -> torc
     return torch.stack([lo, hi])
 
 
+@contextmanager
+def _torch_seed(seed: int | None) -> Iterator[None]:
+    """Seed torch's global generator for the block, then restore it; ``None`` leaves it alone."""
+    if seed is None:
+        yield
+        return
+    state = torch.random.get_rng_state()
+    torch.manual_seed(seed)
+    try:
+        yield
+    finally:
+        torch.random.set_rng_state(state)
+
+
 def propose_candidates(
     model: SingleTaskGP,
     x: np.ndarray,
@@ -246,6 +263,7 @@ def propose_candidates(
     raw_samples: int = 128,
     mc_samples: int = 128,
     X_pending: np.ndarray | None = None,
+    seed: int | None = None,
 ) -> np.ndarray:
     """Propose ``batch_size`` designs: qLogNEHVI, or qLogNEI for one objective.
 
@@ -264,6 +282,10 @@ def propose_candidates(
     ``X_pending`` (original-space designs currently being evaluated by this or another
     session) is conditioned into the acquisition so an async loop proposes a point that
     complements in-flight work instead of duplicating it.
+
+    With ``seed`` given, the same inputs and the same seed give the same proposal,
+    whatever torch's global generator holds, and that generator is left as it was.
+    Without it the proposal draws from the global generator.
     """
     low = np.asarray(low, dtype=float)
     high = np.asarray(high, dtype=float)
@@ -283,46 +305,49 @@ def propose_candidates(
             "with several there is no single best design to centre it on"
         )
 
-    sampler = SobolQMCNormalSampler(sample_shape=torch.Size([mc_samples]))
-    if y.shape[1] == 1:
-        # qLogNEI is qLogNEHVI's one-objective counterpart: the best value is the model's, not a noisy reading.
-        acqf = qLogNoisyExpectedImprovement(
-            model=model,
-            X_baseline=xn,
-            sampler=sampler,
-            prune_baseline=True,
-            X_pending=pending_n,
-        )
-    else:
-        acqf = qLogNoisyExpectedHypervolumeImprovement(
-            model=model,
-            ref_point=torch.as_tensor(np.asarray(ref_point), dtype=_DTYPE).tolist(),
-            X_baseline=xn,
-            sampler=sampler,
-            prune_baseline=True,
-            X_pending=pending_n,
-        )
+    # The sampler's base samples and the optimizer's starting points all draw from torch's generator.
+    with _torch_seed(seed):
+        sampler = SobolQMCNormalSampler(sample_shape=torch.Size([mc_samples]))
+        acqf: AcquisitionFunction
+        if y.shape[1] == 1:
+            # qLogNEI is qLogNEHVI's one-objective counterpart: the best value is the model's, not a noisy reading.
+            acqf = qLogNoisyExpectedImprovement(
+                model=model,
+                X_baseline=xn,
+                sampler=sampler,
+                prune_baseline=True,
+                X_pending=pending_n,
+            )
+        else:
+            acqf = qLogNoisyExpectedHypervolumeImprovement(
+                model=model,
+                ref_point=torch.as_tensor(np.asarray(ref_point), dtype=_DTYPE).tolist(),
+                X_baseline=xn,
+                sampler=sampler,
+                prune_baseline=True,
+                X_pending=pending_n,
+            )
 
-    if tr_state is not None:
-        incumbent = xn[int(np.argmax(y[:, 0]))]
-        bounds = _trust_region_bounds(incumbent, tr_state)
-    else:
-        bounds = torch.stack(
-            [torch.zeros(xn.shape[-1], dtype=_DTYPE), torch.ones(xn.shape[-1], dtype=_DTYPE)]
-        )
+        if tr_state is not None:
+            incumbent = xn[int(np.argmax(y[:, 0]))]
+            bounds = _trust_region_bounds(incumbent, tr_state)
+        else:
+            bounds = torch.stack(
+                [torch.zeros(xn.shape[-1], dtype=_DTYPE), torch.ones(xn.shape[-1], dtype=_DTYPE)]
+            )
 
-    candidates, _ = optimize_acqf(
-        acq_function=acqf,
-        bounds=bounds,
-        q=batch_size,
-        num_restarts=num_restarts,
-        raw_samples=raw_samples,
-        # Greedy q-batch (fantasize one point at a time): peak RAM is ~q× lower than a
-        # joint qLogNEHVI solve, which otherwise grows with q and the Pareto front until
-        # a long run with a large q runs out of memory.
-        sequential=batch_size > 1,
-        # Chunk the raw-sample init and the L-BFGS restarts so peak RAM is bounded.
-        options={"init_batch_limit": 32, "batch_limit": 5},
-    )
+        candidates, _ = optimize_acqf(
+            acq_function=acqf,
+            bounds=bounds,
+            q=batch_size,
+            num_restarts=num_restarts,
+            raw_samples=raw_samples,
+            # Greedy q-batch (fantasize one point at a time): peak RAM is ~q× lower than a
+            # joint qLogNEHVI solve, which otherwise grows with q and the Pareto front until
+            # a long run with a large q runs out of memory.
+            sequential=batch_size > 1,
+            # Chunk the raw-sample init and the L-BFGS restarts so peak RAM is bounded.
+            options={"init_batch_limit": 32, "batch_limit": 5},
+        )
     cand_norm = candidates.detach().cpu().numpy()
     return low + cand_norm * (high - low)
