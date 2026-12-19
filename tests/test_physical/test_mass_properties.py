@@ -15,6 +15,8 @@ from fanopt.physical.mass_properties import (
     blade_mass_kg,
     fan_com_wrist_m,
     fan_inertia_wrist_kgm2,
+    fit_print_mass_model,
+    mean_thickness_m,
 )
 
 _MODEL = PrintMassModel(wall_m=1.6e-3, core_fraction=0.15, base_kg=0.002, rho_kg_m3=1240.0)
@@ -156,3 +158,84 @@ def test_base_mass_at_the_pin_adds_n_m_d_squared():
         _trapezoid(), _UNIT, **_FAN
     )
     assert added == pytest.approx(9.0e-5, rel=1e-6)
+
+
+# --- Added by the kept-code work on 2026-12-19 (ADR-0014 row F9). Each expected value is worked by hand
+# from the model stated in the module docstring: rho * (min(t, wall) + core * max(t - wall, 0)) * area + base. ---
+
+
+def _slab(thickness_m: float) -> BladeSheet:
+    """One flat cell of 0.01 m^2."""
+    return _one_cell(t=thickness_m, area=1.0e-2)
+
+
+# Masses typed in from the formula by hand for wall 2 mm, core 0.25, base 1 g, rho 1000 kg/m^3:
+# 1 mm -> 10 g + 1 g; 1.5 mm -> 15 + 1; 3 mm -> (2 + 0.25) * 10 + 1; 4 mm -> 25 + 1; 6 mm -> 30 + 1.
+_FIT_WALLS_M = (1.0e-3, 1.5e-3, 3.0e-3, 4.0e-3, 6.0e-3)
+_FIT_MASSES_KG = (0.011, 0.016, 0.0235, 0.026, 0.031)
+
+
+def _hand_built_fit() -> PrintMassModel:
+    return fit_print_mass_model(
+        [_slab(t) for t in _FIT_WALLS_M], list(_FIT_MASSES_KG), rho_kg_m3=1000.0
+    )
+
+
+# Hand: (1 mm * 1 + 3 mm * 3) / (1 + 3) = 2.5 mm; the unweighted mean would be 2 mm.
+def test_mean_thickness_is_weighted_by_area():
+    zero = np.zeros(2)
+    sheet = BladeSheet(zero, zero, zero, np.array([1.0e-3, 3.0e-3]), np.array([1.0, 3.0]))
+    assert mean_thickness_m(sheet) == pytest.approx(2.5e-3)
+
+
+# Hand: one solid cell 1000 kg/m^3 * 1 mm * 1 cm^2 = 0.1 g, plus a 2 g base = 2.1 g.
+def test_blade_mass_includes_the_base_mass():
+    model = replace(_SOLID, base_kg=0.002)
+    assert blade_mass_kg(_one_cell(), model) == pytest.approx(0.0021)
+
+
+# Hand: at t = wall the core term is zero, so the density is rho * wall = 1240 * 1.6 mm.
+def test_areal_density_at_exactly_the_wall_is_solid():
+    assert areal_density_kg_m2(np.array([1.6e-3]), _MODEL)[0] == pytest.approx(1240.0 * 1.6e-3)
+
+
+# The five masses above are exact for (2 mm, 0.25, 1 g), and two walls below and three above 2 mm
+# determine the three unknowns uniquely, so a least-squares fit must return them. Tolerance 0.1 %.
+def test_fit_recovers_a_hand_built_wall():
+    assert _hand_built_fit().wall_m == pytest.approx(2.0e-3, rel=1e-3)
+
+
+# Same construction as the wall test. Tolerance 0.001 absolute on a fraction of 0.25.
+def test_fit_recovers_a_hand_built_core_fraction():
+    assert _hand_built_fit().core_fraction == pytest.approx(0.25, abs=1e-3)
+
+
+# Same construction as the wall test. Tolerance 1 % of the 1 g base.
+def test_fit_recovers_a_hand_built_base_mass():
+    assert _hand_built_fit().base_kg == pytest.approx(1.0e-3, rel=1e-2)
+
+
+# The density is an input of the fit, not a fitted quantity, so it is returned unchanged.
+def test_fit_keeps_the_density_it_was_given():
+    assert _hand_built_fit().rho_kg_m3 == 1000.0
+
+
+# One mass per sheet is the definition of the fit's data; 3 sheets against 2 masses is malformed.
+def test_fit_rejects_unequal_numbers_of_sheets_and_masses():
+    with pytest.raises(ValueError, match="3 sheets but 2 masses"):
+        fit_print_mass_model([_slab(t) for t in _FIT_WALLS_M[:3]], [0.011, 0.016], rho_kg_m3=1000.0)
+
+
+# Three unknowns (wall, core, base) cannot be determined from two blades.
+def test_fit_needs_three_blades():
+    with pytest.raises(ValueError, match="at least 3 blades"):
+        fit_print_mass_model([_slab(1.0e-3), _slab(3.0e-3)], [0.011, 0.0235], rho_kg_m3=1000.0)
+
+
+# Hand: rods at -90 and +90 degrees lie on the wrist axis (+y through the pin) and add nothing, so the
+# three-rod inertia is that of the one rod at 0 degrees, m * (L^2 / 12 + xbar^2), L = 0.2, xbar = 0.12.
+def test_blades_lying_along_the_wrist_axis_add_no_inertia():
+    i = fan_inertia_wrist_kgm2(
+        _rod(), _UNIT, blade_count=3, pitch_rad=math.pi / 2, wrist_offset_m=0.0
+    )
+    assert i == pytest.approx(_ROD_MASS_KG * (0.2**2 / 12.0 + 0.12**2), rel=1e-7)
