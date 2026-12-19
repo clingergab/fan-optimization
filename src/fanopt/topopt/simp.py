@@ -88,6 +88,11 @@ def oc_update(
     (preserved = 1, inactive = 0). The bisection finds the multiplier so the
     filtered volume ``Σ ρ̃`` over the **whole active domain** hits
     ``volfrac · n_active`` — the free elements absorb the preserved (ρ=1) mass.
+
+    Known limitation (recorded, not fixed: frozen under ADR-0013 decision 3): when the
+    target cannot be reached (for example ``volfrac`` below the preserved fraction) the
+    step drives the free elements to about zero and returns with no error and no warning.
+    The caller has to compare the filtered volume with the target itself.
     """
     xf = x[free]
     dcf = dc[free]
@@ -145,6 +150,12 @@ def oc_update_unstructured(
     pass it so the update direction matches the filtered volume (top88 form). Defaults to the
     raw element volumes (exact for an identity/unfiltered mesh). An empty design set returns
     ``x`` unchanged (a fully-frozen mesh has nothing to update).
+
+    Known limitation (recorded, not fixed: frozen under ADR-0013 decision 3): when the
+    target cannot be reached (for example ``volfrac`` below the floor that frozen elements
+    put on the design region through the filter) the step drives the design elements to
+    about zero and returns with no error and no warning. The caller has to compare the
+    filtered volume with the target itself.
     """
     free = np.asarray(design_mask, dtype=bool)
     if not free.any():

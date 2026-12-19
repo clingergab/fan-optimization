@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pytest
 from scipy.sparse import identity
@@ -322,3 +324,39 @@ def test_plate_compliance_sensitivity_matches_finite_differences():
             step[ey, ex] = h
             difference.append((f @ solve(rho + step) - f @ solve(rho - step)) / (2.0 * h))
     assert formula == pytest.approx(difference, rel=1e-4)
+
+
+# --- Added on 2026-12-19 (plan section 4.2, conflict 2; the operator's answer: record it) -----
+# Known limitation of the frozen module, recorded so that it cannot change unnoticed. These are
+# not pass marks: an update that cannot reach its target ought to say so. They change with the
+# structure ADR (ADR-0013 decision 3), not before.
+
+
+def test_oc_update_returns_silently_when_the_target_is_unreachable_known_limitation():
+    # Four equal cells, two preserved at 1: the volume fraction cannot go below 2/4 = 0.5.
+    # Asked for 0.1, the step empties the free cells and returns: 0.50, no error, no warning.
+    x = np.array([[1.0, 1.0, 0.15, 0.15]])
+    free = np.array([[False, False, True, True]])
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        x_new = oc_update(
+            x, -np.ones((1, 4)), np.ones((1, 4)), identity(4, format="csr"),
+            volfrac=0.1, free=free, active=np.ones((1, 4), dtype=bool),
+        )
+    assert x_new.mean() == pytest.approx(0.5, abs=1e-4)
+
+
+def test_oc_update_unstructured_returns_silently_when_the_target_is_unreachable_known_limitation():
+    # A frozen cell at 1 (volume 3) one unit from a design cell (volume 1), cone filter of radius
+    # 1.5. The design cell's weights are (1.5 − 1)·3 and 1.5·1, equal, so its filtered density is
+    # ρ̃ = 0.5·1 + 0.5·x ≥ 0.5: the frozen cell bleeds through the filter. Asked for 0.1, the step
+    # empties the design cell and returns: 0.50, no error, no warning.
+    volumes = np.array([3.0, 1.0])
+    w = build_density_filter_unstructured(np.array([[0.0, 0, 0], [1.0, 0, 0]]), 1.5, volumes)
+    design = np.array([False, True])
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        x_new = oc_update_unstructured(
+            np.array([1.0, 0.15]), -np.ones(2), volumes, w, volfrac=0.1, design_mask=design,
+        )
+    assert (w @ x_new)[design] == pytest.approx([0.5], abs=1e-4)

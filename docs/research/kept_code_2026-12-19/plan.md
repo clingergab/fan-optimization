@@ -942,6 +942,10 @@ scope, and where "bring it to the standard" and "frozen until its ADR" pull apar
   raise is a behaviour change in a frozen module and is not the reserved change. **Question:** record it
   as a known limitation with a test (my recommendation, one more test in 2.6), fix it now under the
   operator's approval, or leave it for the structure ADR?
+- **Done 2026-12-19** (the operator's answer, `approval_2026-12-19.md`: record it as a known limitation).
+  Stated in the docstrings of `oc_update` and `oc_update_unstructured` (no statement changed) and in the
+  ledger row; two tests named `…_returns_silently_when_the_target_is_unreachable_known_limitation`, one
+  per update function, each the case above (target 0.1, floor 0.5, result 0.50).
 
 ### 4.3 `geometry/bambu_3mf.py` — reserved: a per-part extruder for two materials
 
