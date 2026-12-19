@@ -74,15 +74,27 @@ it measures net flow; near 0.8 m/s means it measures average speed regardless of
 
 **Why:** swing inertia is the main effort term and has only been calculated.
 
+**Which way it must swing:** when you fan, the fan flaps: it turns about a line that lies in the fan's
+own plane and crosses the hub. The pendulum has to swing the same way, **face-on, like a door on its
+hinge**, not edge-on in its own plane. (Edge-on gives a different, larger number: the model predicts
+about 4.6e-3 kg·m² edge-on against about 2.7e-3 flap-wise for fan 00.)
+
 **Steps**
-1. Hang each fan, open, from a thin pin through its pivot hole (or pinch the pivot between two fingertips)
-   so it swings freely in its own plane.
-2. Pull it about 10° aside, release, time 10 full swings. Repeat three times.
-3. Balance the open fan on a ruler edge to find its balance point; measure pivot to balance point.
+1. Tape a thin straight rod (a skewer or knitting needle) across the hub of the open fan, at right
+   angles to the middle blade and flat against the fan. This is the hinge line.
+2. Rest the two ends of the rod on two level supports (two glasses or stacks of books) so the fan hangs
+   straight down between them and can swing face-on. Check it swings freely and the rod does not roll.
+3. Pull the tip about 10° aside, release, time 10 full swings. Repeat three times.
+4. Balance the open fan across a ruler edge held parallel to the rod; measure the distance from the rod
+   to the balance line.
+5. Weigh the rod and tape, and note where the rod sits relative to the pin (on it, or how far below).
 
-**Prediction:** fan 00: ______ s for 10 swings; small: ______; party: ______.
+**Prediction:** fan 00: ______ s for 10 swings; small: ______; party: ______; fan 00 balance line is
+______ mm from the rod.
 
-**Decides:** measured inertia of each fan (from the period, the mass and the balance distance).
+**Decides:** measured flap-wise inertia of each fan about the hinge line: I = m·g·d·T²/(4π²), with m the
+mass, d the rod-to-balance distance and T the time of one swing. Shifting it to the wrist uses the
+parallel-axis rule and the wrist distance from T1.
 
 ## T5 — What weight costs
 
