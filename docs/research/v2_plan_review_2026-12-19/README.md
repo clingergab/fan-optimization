@@ -82,7 +82,7 @@ No new ADR is needed for this: it carries out ADR-0013 and adds a file.
 | GPUs for learned models and the structure solver; the flow solver on processors unless a GPU solver passes the same checks | P 83 | Agrees with the operator's remark of 2026-12-19 on Colab GPUs | Simulation and optimization ADRs |
 | A blade whose two faces differ, so that each stroke direction is shaped for its job | P 192–193, B 505–533 | Agrees with B4 as something the optimizer may find. Its premise (wind wanted on one stroke only) is replaced by B2 | Parameterization, objective ADR |
 | Weighting the two strokes differently in the score | B 499–503, P 199–200 | Now central: B3 (working assumption), B7 (open) | Objective ADR |
-| The measuring instrument must match the direction that counts | B 119 | Agrees in principle, **but the direction has changed**: a scale and card facing the blade measures push across the face, which by B2 is not forward. A vane meter ahead of the tip is aligned | Measurement ADR |
+| The measuring instrument must match the direction that counts | B 119 | Agrees in principle, **but the direction has changed**: a scale and card facing the blade measures push across the face, which by B2 is not forward. Whether a vane meter ahead of the tip reads forward wind correctly is what evening tests T3 and T9 are to find out | Measurement ADR |
 | Print one design twice to see how much two prints of the same thing differ; a blinded comparison by feel | B 123–131, B 147–149 | Agrees: `CLAUDE.md` §7.4 (a standing control set) | Measurement ADR |
 | Acceptance tests for a hold or lock: a set number of open-and-close cycles; 30 minutes of sustained waving with no unlocking | B 157–168 | Agrees with D1. The magnetic catch in the same entry is a non-printed part (Tier 3) | Architecture ADR |
 | Load at the pivot from the swing itself as a fatigue case | B 170–180 | A candidate load case for C4 | TO formulation ADR |
@@ -113,7 +113,7 @@ These stay in the archived originals and are not copied forward.
 - The V1 knob changes: more meridian knots, a finer panel grid, rib-thickness profiles, rib width, panel
   bulge past the rib, collapsing panel offsets (B 38–78, B 25–26). They describe one blade architecture,
   which is open (D4).
-- The analytic fold gate of the V1 blade (B 80–90). The idea of a fast fold check is carried in section A.
+- The analytic fold gate of the V1 blade (B 80–90). The idea of a fast fold check, and the lesson about what folding costs a rigid blade on a pin, are carried in `backlog.md` section 4.
 - The hub clamp at the retired 20 mm band (B 307–321). The lesson (clamp the model where the real part is
   clamped) is carried.
 - Multi-fidelity variants for the removed TPMS architectures; the `directional_asymmetry_score`; the
@@ -126,7 +126,7 @@ These stay in the archived originals and are not copied forward.
 
 | Idea | Where | Note |
 |---|---|---|
-| Lights in the blades, after the optimized design and without compromising it; four ways to get power past the pivot; first experiments | B 626–657 | Row A5 is Open: no statement of the operator's is on record. See question 1 |
+| Lights in the blades, after the optimized design and without compromising it; four ways to get power past the pivot; first experiments | B 626–657 | Row A5 was Open when this was written; the operator's statement of 2026-12-19 is below |
 | A panel that stays stiff on one stroke and gives on the other, made of rigid plus flexible plastic | B 535–569 | No longer ruled out by "single material" now that the printer has two nozzle positions (D5). It needs a simulation in which air and structure affect each other, and it has to be squared with C3 (stiff enough to keep the seams closed) |
 | Different blade shapes at different positions in the fan; decide after one whole-fan run shows how much the end blades differ | B 608–624 | Unchanged. The whole-fan run is wanted anyway |
 | Small pores or slots that cut effort faster than wind | B 571–585 | Against G1 as it stands. See question 2 |
@@ -162,3 +162,33 @@ What follows from them:
 3. **The flexible feathering panel:** left to Claude, who keeps it under "Later ideas". It needs a
    simulation in which air and structure affect each other, which nothing earlier in the order of work
    provides, and coupon C1 has first to show that a flexible part prints and stays attached at all.
+
+## Independent review of `backlog.md` (2026-12-19)
+
+The operator asked for "another proper review" of the backlog before it was accepted. A fresh reviewer,
+given only the files, checked every entry against the cited lines of the two old files and against
+`direction.md`. Verdict: fit to accept after fixes, no rework. What it found, all corrected in
+`backlog.md`:
+
+- **Meaning changed in carrying over (4).** The old "weight the two strokes" idea weighted wind, not
+  effort, and was presented as today's row B3. "A vane meter ahead of the tip is aligned" was stated as
+  fact, when evening tests T3 and T9 exist to find that out. The 2 mm threshold was called a measurement
+  when it is a slicer calculation, and its wording was garbled. The "shape and thickness may separate"
+  hypothesis was carried without its second premise (one outline for every design), which no longer
+  holds.
+- **Candidates worded as settled (3).** "The formulation" for the structure step; "the operator's
+  directive of 2026-08-06", which the old file paraphrases without a quote; alternating shape and
+  structure as "the first form of in tandem".
+- **Dropped details (6).** Bending storing and returning energy as a part of effort; the inertial load
+  in the bend check (the larger of the two); the figures in the hold's acceptance test; the reason for
+  saving moment histories; the conditions on the pivot wear case; the note that failed inner searches
+  were found harmless.
+- **Ideas missing (11),** now added: the store fan as a benchmark and not a control; the flat control;
+  a falsification print; print candidates that differ; simulate what is printed; run the structure step
+  until it settles; what 15 % infill showed; the thickness floor comes from printing; what folding costs
+  a rigid blade; a printed snap as a hold; a phone's motion sensor; and two later ideas listed in section
+  D above but left out of the backlog.
+- **Plain wording (8)** for terms left unexplained.
+
+The same slip about the vane meter was in section A of this review and in Claude's summary to the
+operator; it is corrected above.
