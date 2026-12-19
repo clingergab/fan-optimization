@@ -70,3 +70,6 @@ logs/gate-log.jsonl
 
 # Print package (STL/3MF/gcode + slicer projects): local-only, published as GitHub Release assets.
 print_ready/
+
+# data/ records are tracked selectively; the folder's own README is always tracked
+!data/README.md

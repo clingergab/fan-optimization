@@ -78,7 +78,7 @@ What is left of V1 on `main`:
 ## Quick start
 
 ```bash
-pip install -c constraints-ci.txt -e ".[bo,cfd,topopt,stl,dev]" gmsh
+pip install -c constraints-ci.txt -e ".[bo,cfd,topopt,stl,dev]"
 pytest
 ```
 
