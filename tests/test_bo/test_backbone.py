@@ -407,6 +407,7 @@ def _hartmann6(x: np.ndarray) -> np.ndarray:
 # name: (function, low, high, quasi-random starting designs, proposals)
 _SINGLE_CASES = {
     "branin": (_branin, _BOX_LOW, _BOX_HIGH, 6, 24),
+    "branin, 12 proposals": (_branin, _BOX_LOW, _BOX_HIGH, 6, 12),
     "hartmann6": (_hartmann6, np.zeros(6), np.ones(6), 12, 30),
 }
 
@@ -415,7 +416,6 @@ def _branin_noise_sd(noise_fraction: float) -> float:
     return noise_fraction * float(_branin(_in_box(_sobol(512, seed=999))).std())
 
 
-@functools.cache
 def _designs_visited_by_single_objective_loop(
     name: str,
     seed: int,
@@ -462,6 +462,16 @@ def _lowest_true_value(name: str, x: np.ndarray) -> float:
     return float(_SINGLE_CASES[name][0](x).min())
 
 
+def _regrets_of_loops_and_of_sobol(name: str, minimum: float, seeds, **loop_options):
+    """Per seed: lowest noise-free value visited minus the known minimum, for the loop and for Sobol."""
+    loops = [
+        _lowest_true_value(name, _designs_visited_by_single_objective_loop(name, s, **loop_options))
+        for s in seeds
+    ]
+    sobol = [_lowest_true_value_of_sobol(name, s) for s in seeds]
+    return np.array(loops) - minimum, np.array(sobol) - minimum
+
+
 def _lowest_true_value_of_sobol(name: str, seed: int) -> float:
     _, low, high, n_start, n_proposals = _SINGLE_CASES[name]
     x = low + _sobol(n_start + n_proposals, seed=seed, dim=len(low)) * (high - low)
@@ -498,65 +508,86 @@ def test_two_objectives_without_a_reference_point_are_rejected():
         bb.propose_candidates(bb.fit_gp(x, y, _BOX_LOW, _BOX_HIGH), x, y, _BOX_LOW, _BOX_HIGH)
 
 
-# The known answer is Branin's published minimum, 0.397887, which nothing can go below. With 30
-# noise-free evaluations the loop must come within 0.5 of it on each seed.
-@pytest.mark.parametrize("seed", [0, 1, 2])
-def test_single_objective_loop_finds_the_branin_minimum(seed):
-    best = _lowest_true_value("branin", _designs_visited_by_single_objective_loop("branin", seed))
-    assert _BRANIN_MIN - 1e-6 <= best < _BRANIN_MIN + 0.5
+# Why the loop tests below assert on several seeds at once. A seed does not fix the path a loop takes:
+# the same seed gave different designs on macOS (arm64) and on GitHub's Linux runner (x86-64). So each
+# test runs a few seeds and asserts on what holds over the distribution of outcomes, measured on
+# 2026-12-19 with seeds 0-19 on both machines, at these acquisition settings and at fuller ones. The
+# figures are beside each test and in the kept-code plan, section 3.1. Each set of loops is run by one
+# test only, because a second test would run it again in another pytest-xdist worker.
+#
+# Regret = lowest noise-free value among the designs visited, minus the published minimum.
 
 
-# The best design visited must sit at one of the three published minimisers: within 0.5 in the box's
-# own units (the box is 15 by 15, and the minimisers are at least 6 apart).
-@pytest.mark.parametrize("seed", [0, 1, 2])
-def test_single_objective_loop_lands_on_a_published_branin_minimiser(seed):
-    x = _designs_visited_by_single_objective_loop("branin", seed)
-    best_x = x[int(np.argmin(_branin(x)[:, 0]))]
-    assert np.linalg.norm(_BRANIN_MINIMISERS - best_x, axis=1).min() < 0.5
+# Branin, 6 quasi-random designs + 24 proposals, no noise; published minimum 0.397887 at three
+# published minimisers. Measured regret per seed, 100 runs: median 0.010-0.024, largest 0.063 (macOS)
+# and 0.114 (Linux); distance from the best design visited to the nearest minimiser at most 0.29 in
+# box units on both (the box is 15 by 15 and the minimisers are at least 6 apart).
+# Thirty quasi-random points of seeds 0-2 have regret 3.11, 2.62, 3.71 (fixed numbers).
+# Bars, over three seeds: median regret below 0.1 (a search that ignores its model scores about 3);
+# at least two end within 0.5 of a published minimiser; at least two beat the quasi-random points;
+# nothing is below the published minimum.
+def test_single_objective_loops_find_the_branin_minimum():
+    seeds = (0, 1, 2)
+    visited = [_designs_visited_by_single_objective_loop("branin", seed) for seed in seeds]
+    regret = np.array([_lowest_true_value("branin", x) for x in visited]) - _BRANIN_MIN
+    sobol_regret = (
+        np.array([_lowest_true_value_of_sobol("branin", seed) for seed in seeds]) - _BRANIN_MIN
+    )
+    best_designs = [x[int(np.argmin(_branin(x)[:, 0]))] for x in visited]
+    distance = np.array(
+        [np.linalg.norm(_BRANIN_MINIMISERS - best, axis=1).min() for best in best_designs]
+    )
+    assert regret.min() >= -1e-6
+    assert np.median(regret) < 0.1
+    assert (distance < 0.5).sum() >= 2
+    assert (regret < sobol_regret).sum() >= 2
 
 
-# A search that uses its model must beat 30 quasi-random points of the same seed.
-@pytest.mark.parametrize("seed", [0, 1, 2])
-def test_single_objective_loop_beats_the_same_number_of_sobol_points_on_branin(seed):
-    best = _lowest_true_value("branin", _designs_visited_by_single_objective_loop("branin", seed))
-    assert best < _lowest_true_value_of_sobol("branin", seed)
+# The same with noise of 10 % of Branin's spread on every reading (sd about 5, against a minimum of
+# 0.4). Measured regret per seed, 80 runs: median 0.11-0.13, upper quartile 0.20-0.28, largest 0.74
+# (macOS), 0.74 at these settings and 1.36 at fuller ones (Linux): one run in 80 beyond 1.0.
+# Bars, over three seeds: median regret below 1.0 (quasi-random: about 3); at least two beat the
+# quasi-random points, which needs a regret below 2.6.
+def test_noisy_single_objective_loops_still_reach_the_branin_minimum():
+    regret, sobol_regret = _regrets_of_loops_and_of_sobol(
+        "branin", _BRANIN_MIN, (0, 1, 2), noise_fraction=0.1
+    )
+    assert np.median(regret) < 1.0
+    assert (regret < sobol_regret).sum() >= 2
 
 
-# With noise of 10 % of Branin's spread on every reading (sd about 5, against a minimum of 0.4), the
-# designs visited must still include one whose noise-free value is within 1.0 of the published minimum.
-@pytest.mark.parametrize("seed", [0, 1, 2])
-def test_noisy_single_objective_loop_still_reaches_the_branin_minimum(seed):
-    x = _designs_visited_by_single_objective_loop("branin", seed, noise_fraction=0.1)
-    assert _lowest_true_value("branin", x) < _BRANIN_MIN + 1.0
-
-
-# Under the same noise the search must still beat 30 quasi-random points, judged on noise-free values.
-@pytest.mark.parametrize("seed", [0, 1, 2])
-def test_noisy_single_objective_loop_beats_the_same_number_of_sobol_points_on_branin(seed):
-    x = _designs_visited_by_single_objective_loop("branin", seed, noise_fraction=0.1)
-    assert _lowest_true_value("branin", x) < _lowest_true_value_of_sobol("branin", seed)
-
-
-# Six inputs: the published minimum of Hartmann-6 is -3.32237. With 42 noise-free evaluations the loop
-# must come within 0.5 of it, and nothing can go below it.
-@pytest.mark.parametrize("seed", [0, 1])
-def test_single_objective_loop_finds_the_hartmann6_minimum(seed):
-    x = _designs_visited_by_single_objective_loop("hartmann6", seed)
-    assert _HARTMANN6_MIN - 1e-5 <= _lowest_true_value("hartmann6", x) < _HARTMANN6_MIN + 0.5
-
-
-@pytest.mark.parametrize("seed", [0, 1])
-def test_single_objective_loop_beats_the_same_number_of_sobol_points_on_hartmann6(seed):
-    x = _designs_visited_by_single_objective_loop("hartmann6", seed)
-    assert _lowest_true_value("hartmann6", x) < _lowest_true_value_of_sobol("hartmann6", seed)
+# Hartmann-6: six inputs, 12 quasi-random designs + 30 proposals, no noise; published minimum -3.32237.
+# Measured regret per seed, 120 runs: median 0.08-0.14, upper quartile 0.15-0.21; and a tail: 1 or 2
+# seeds in 20 end 0.5 to 2.1 away, on both machines and at every acquisition setting, with no failure
+# reported by the inner optimizer (9 of 120 runs beyond 0.5). So a bar on each seed cannot hold; the
+# median of five is beyond 0.5 only if three of five land in that tail (about 0.4 % at 9 in 120).
+# Fewer proposals were tried to save time (12 + 24): the tail grows to 2 or 3 in 20, so 30 are kept.
+# Forty-two quasi-random points of seeds 0-4 have regret 1.83, 0.84, 1.74, 1.73, 2.02.
+# Bars, over five seeds: median regret below 0.5; at least three beat the quasi-random points; nothing
+# is below the published minimum.
+def test_single_objective_loops_find_the_hartmann6_minimum():
+    regret, sobol_regret = _regrets_of_loops_and_of_sobol(
+        "hartmann6", _HARTMANN6_MIN, (0, 1, 2, 3, 4)
+    )
+    assert regret.min() >= -1e-5
+    assert np.median(regret) < 0.5
+    assert (regret < sobol_regret).sum() >= 3
 
 
 # The stated direction is honoured both ways: the same function with the sign +1 is driven to its
 # largest value on the box (hand: 308.129 at the corner (-5, 0)), not to the minimum the tests above
-# reach with the sign -1. Thirty quasi-random points reach 166 to 230.
-def test_single_objective_loop_maximises_when_the_sign_says_so():
-    x = _designs_visited_by_single_objective_loop("branin", seed=0, sign=1.0)
-    assert 300.0 < float(_branin(x).max()) <= _BRANIN_MAX_IN_BOX + 1e-3
+# reach with the sign -1. Measured highest value per seed, 40 runs: 308.129 in 38; 212.8, a lower
+# peak, in 2 (Linux). Thirty quasi-random points reach 166 to 230.
+# Bars, over five seeds: the median is beyond 300, and nothing is beyond the hand value.
+def test_single_objective_loops_maximise_when_the_sign_says_so():
+    highest = np.array(
+        [
+            _branin(_designs_visited_by_single_objective_loop("branin", seed, sign=1.0)).max()
+            for seed in (0, 1, 2, 3, 4)
+        ]
+    )
+    assert highest.max() <= _BRANIN_MAX_IN_BOX + 1e-3
+    assert np.median(highest) > 300.0
 
 
 @pytest.fixture(scope="module")
@@ -627,21 +658,26 @@ def _branin_to_maximise(n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
     return x, bb.to_maximization(_branin(x), signs=(1.0,))
 
 
-def _proposal_offset_from_best(x, y, tr_state) -> float:
-    """Largest coordinate distance, in the unit square, between one proposal and the best observed design."""
-    torch.manual_seed(0)
-    cand = bb.propose_candidates(
-        bb.fit_gp(x, y, _BOX_LOW, _BOX_HIGH),
-        x,
-        y,
-        _BOX_LOW,
-        _BOX_HIGH,
-        tr_state=tr_state,
-        num_restarts=4,
-        raw_samples=32,
-        mc_samples=32,
-    )
-    return float(np.abs(_to_unit(cand) - _to_unit(x)[int(np.argmax(y[:, 0]))]).max())
+def _proposal_offsets_from_best(x, y, tr_state) -> np.ndarray:
+    """Largest coordinate distance (unit square) from the best observed design, for three proposals."""
+    model = bb.fit_gp(x, y, _BOX_LOW, _BOX_HIGH)
+    best = _to_unit(x)[int(np.argmax(y[:, 0]))]
+    offsets = []
+    for seed in (0, 1, 2):
+        cand = bb.propose_candidates(
+            model,
+            x,
+            y,
+            _BOX_LOW,
+            _BOX_HIGH,
+            tr_state=tr_state,
+            num_restarts=4,
+            raw_samples=32,
+            mc_samples=32,
+            seed=seed,
+        )
+        offsets.append(float(np.abs(_to_unit(cand) - best).max()))
+    return np.array(offsets)
 
 
 # ADR-0013 decision 4: the trust region is off by default.
@@ -654,14 +690,14 @@ def test_trust_region_argument_defaults_to_none():
 # must land more than half the box away (a state of the default length 0.8 would hold it within 0.4).
 def test_trust_region_is_off_unless_a_state_is_passed():
     x, y = _branin_to_maximise(8, seed=3)
-    assert _proposal_offset_from_best(x, y, tr_state=None) > 0.5
+    assert _proposal_offsets_from_best(x, y, tr_state=None).max() > 0.5
 
 
 # By construction of a box of side `length` centred on the best observed design, no coordinate of the
 # proposal is more than length / 2 from it. The lengths follow the published TuRBO rule from 0.2:
 # unchanged, doubled after 3 successes, halved after ceil(dim / batch) = 2 failures. The model prefers
-# a point beyond the box, so the proposal also lies in its outer quarter: the box in use is the one the
-# state describes, grown or shrunk, not a fixed one.
+# a point beyond the box, so of three proposals the farthest lies in the box's outer quarter: the box
+# in use is the one the state describes, grown or shrunk, not a fixed one.
 @pytest.mark.parametrize(
     ("updates", "length"), [((), 0.2), ((True, True, True), 0.4), ((False, False), 0.1)]
 )
@@ -671,7 +707,9 @@ def test_single_objective_trust_region_is_centred_on_the_best_point(updates, len
     for improved in updates:
         tr.update(improved=improved)
     assert tr.length == pytest.approx(length)
-    assert 0.75 * length / 2 < _proposal_offset_from_best(x, y, tr) <= length / 2 + 1e-9
+    offsets = _proposal_offsets_from_best(x, y, tr)
+    assert offsets.max() <= length / 2 + 1e-9
+    assert offsets.max() > 0.75 * length / 2
 
 
 # The vetting's failure case (2_bo.md headline 2): two objectives and a trust region. The box was
@@ -698,12 +736,16 @@ def test_propose_no_longer_takes_an_incumbent_objective():
     assert "incumbent_objective" not in inspect.signature(bb.propose_candidates).parameters
 
 
-# The region must not break the case it is defined for: the noise-free Branin bar of the loop without
-# one (within 0.5 of the published minimum 0.397887), with a state updated by the TuRBO rule.
-@pytest.mark.parametrize("seed", [0, 1, 2])
-def test_single_objective_loop_with_a_trust_region_still_finds_branin(seed):
-    x = _designs_visited_by_single_objective_loop("branin", seed, trust_region=True)
-    assert _BRANIN_MIN - 1e-6 <= _lowest_true_value("branin", x) < _BRANIN_MIN + 0.5
+# The region must not break the case it is defined for: noise-free Branin, with a state updated by
+# the TuRBO rule, 6 quasi-random designs + 12 proposals. Measured regret per seed, 60 runs on macOS
+# and Linux: median 0.024-0.028, 19 in 20 below 0.14, largest 0.41 on both.
+# Bar: the median regret of three seeds below 0.5, and nothing below the published minimum.
+def test_single_objective_loops_with_a_trust_region_still_find_branin():
+    regret, _ = _regrets_of_loops_and_of_sobol(
+        "branin, 12 proposals", _BRANIN_MIN, (0, 1, 2), trust_region=True
+    )
+    assert regret.min() >= -1e-6
+    assert np.median(regret) < 0.5
 
 
 # --- Added with the seed argument on 2026-12-19 (ADR-0013 decision 4; kept-code plan 3.3).

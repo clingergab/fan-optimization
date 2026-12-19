@@ -475,6 +475,52 @@ row could not be met: with this much noise the best reading is not the best desi
 recommends by the model's mean"). The new loop tests seed with `torch.manual_seed`, like those of 2.1.
 Collected 492 → 519.
 
+**Corrected 2026-12-19: the loop tests of 3.1 and 3.2 were redesigned after they failed on GitHub's Linux
+runner.** `test_single_objective_loop_finds_the_hartmann6_minimum[1]` reached −1.886 there (bar −2.822),
+below the quasi-random points of the same seed. Cause, measured with seeds 0–19 on macOS (arm64) and on
+the Linux runner (x86-64), at the tests' acquisition settings (4 restarts, 32 raw samples), the function's
+defaults (8, 128) and fuller ones (10, 512):
+
+- **A seed does not fix a loop's path.** The same seed gives different designs on the two machines. The
+  per-seed bars above rested on six seeds of one machine, and "20 runs, all passed" was the same
+  computation twenty times. That was my error.
+- **Hartmann-6 has a tail on both machines and at every setting:** 1 or 2 seeds in 20 end 0.5 to 2.1 from
+  the minimum (9 of 120 runs), the others within 0.47 (median 0.08–0.14). On macOS it is seed 18, on
+  Linux seeds 1 and 18. The inner optimizer reported no failure in any of those runs, and fuller
+  acquisition settings do not remove the tail, so it is not the cheap settings and not a failed inner
+  optimisation: it is what a 12 + 30 budget does in six dimensions. No code was changed.
+- **Inner-optimizer warnings are common and were harmless here.** "Optimization failed … ABNORMAL" then
+  "failed on the second try" appeared in every trust-region run (104–140 times per 20 runs) and most
+  BraninCurrin runs, with the best regrets of all (largest 0.012). BoTorch retries once and returns its
+  best candidate with a `RuntimeWarning`; `propose_candidates` passes the candidate on and adds nothing.
+  A campaign that filters warnings would not know; logging them is for the optimization ADR.
+- **Other distributions (regret per seed):** Branin without noise, median 0.010–0.024, largest 0.114
+  (100 runs); with 10 % noise, median 0.11–0.13, one run in 80 beyond 1.0; with a trust region and 12
+  proposals, median 0.024–0.028, largest 0.41 (60 runs); maximisation reaches 308.129 in 38 of 40 runs
+  and a lower peak, 212.8, in 2.
+
+The loop tests now run several seeds in one test and assert on the median and on a count, with the
+distribution written beside each: Branin (three seeds: median regret below 0.1, two of three within 0.5 of
+a published minimiser, two of three beat the quasi-random points), Branin with noise (three seeds: median
+below 1.0, two of three beat them), Hartmann-6 (five seeds: median below 0.5, three of five beat them),
+maximisation (five seeds: median beyond 300), trust region (three seeds, 12 proposals: median below 0.5).
+The single-proposal trust-region tests take the farthest of three seeded proposals. The fourteen
+per-seed loop tests are replaced by these five; collected 537 → 520. Mutations re-run against them: no
+single-objective path, signs ignored, trust region ignored, trust region centred on the worst point and
+seed ignored each fail.
+
+**Time on the Linux runner.** `tests/test_bo` took 343 s under pytest-xdist, slower than without it
+(176 s): four workers each ran two maths threads on a four-thread machine. The workflow's test step now
+sets `OMP_NUM_THREADS=1` and `MKL_NUM_THREADS=1` and passes `--dist worksteal`; `tests/test_bo` takes
+80 s. This also changes how the existing tests run on GitHub (not what they assert); all pass.
+
+**Found on Linux in the multi-objective path, existing tests not edited.** At these settings the
+BraninCurrin loops have margin (true hypervolume 54.0–57.0 over 20 seeds without noise, bar 45; 47.4–55.9
+with 10 % noise, 20 of 20 above the quasi-random points). At fuller settings with noise, one run in 20
+(seed 17) ended with hypervolume 0.0 after 17 jitter warnings; it gave 48.4 on macOS. The vetting saw a
+fall to 16.8 in one of eight. The per-seed tests `test_noisy_loop_beats_the_same_number_of_sobol_points_on_branin_currin`
+could meet such a run one day; proposed, for the operator: a count over seeds, as above.
+
 ### 3.2 `bo/backbone.py`: the trust region
 
 **Wrong today.** [M]
@@ -534,6 +580,10 @@ Measured over seeds 0–9, noise-free: regret 0.0001–0.011 with the region (ba
 reliable: the region with 10 % noise (regret 0.02–6.0; two seeds of ten beyond 1.0), because the box is
 centred on the best noisy reading. `backbone.py` is at 100 % line and branch coverage. Collected
 519 → 530.
+
+**Corrected 2026-12-19.** The loop test became `test_single_objective_loops_with_a_trust_region_still_find_branin`
+(three seeds in one test, 12 proposals, median regret below 0.5), and the centring tests take the
+farthest of three seeded proposals; see the correction under 3.1.
 
 ### 3.3 `bo/backbone.py`: seeding
 
