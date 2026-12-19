@@ -1,5 +1,8 @@
 # ADR-0005 — Trapezoid blade geometry redesign
 
+> **Superseded in part by [ADR-0009](0009-v1-1-tail-below-the-pivot.md) (2026-12-18):** V1.1 adds a
+> flat tail below the pin. The root at r = 0 no longer ends the blade. Everything here for r ≥ 0 stands.
+
 **Status:** Accepted (operator, 2026-07-29). Supersedes the 200 mm pie-slice / panel-pivot
 blade geometry recorded in `docs/report-final.md` §0/§2/§3 and the geometry locks in
 `docs/locks_index.md` / `docs/effective_spec.*`. Motivated by ADR-0004 (the 3D-objective redo)

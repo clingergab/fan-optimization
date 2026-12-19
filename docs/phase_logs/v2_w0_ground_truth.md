@@ -86,6 +86,16 @@ runs per fan, the distance and whether fan 00 was taped were not recorded.
 - **Pin height from the stick ends (measured):** small store fan 2 cm, party fan 2.5 cm (13 sticks);
   00: 0 (pin at the blade's bottom corner).
 
+### Open angle (2026-11-30)
+
+- Read on the open-angle template (`print_ready/open_angle_template_fan00_2026-11-30_letter.pdf`, built
+  from the printed blade's edge line): **about 146°**, against the 144° the prints are built for
+  (13.09° per seam). Whether that was at the click or pushed fully open was not recorded.
+- 2° over 11 seams is about 0.18° per seam. That removes the ~0.7 mm tip overlap, which fits the light
+  seen through the tip seams (§3).
+- **Cause:** not confirmed. The operator suspects the pins (about 75 % sure). The open recess also has
+  about ±0.1° of free play per seam. The fix goes into V1.1 (ADR-0010).
+
 ## 5. Still to measure
 
 - Comfort, comparable across fans: swing time at 2 Hz until it hurts, and where the base presses on
