@@ -36,7 +36,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.7.1"
-          python -m pip install -c constraints-ci.txt -e ".[bo,cfd,topopt,stl,dev]" pytest-timeout
+          python -m pip install -c constraints-ci.txt -e ".[bo,cfd,topopt,stl,dev]"
 
       - name: Environment record
         run: |
@@ -60,7 +60,29 @@ jobs:
 
       - name: Tests
         # A per-test limit, so a test that stalls fails by name instead of hanging the job.
-        run: python -m pytest -q --timeout=180 --timeout-method=thread --durations=15
+        # One maths thread per pytest-xdist worker: with the default (two threads in each of four
+        # workers on a four-thread runner) tests/test_bo took 343 s, slower than without xdist
+        # (176 s); with one thread it took 99 s (measured on this runner, 2026-12-19).
+        # --dist worksteal: an idle worker takes queued tests from a busy one, so a few long
+        # tests do not wait behind each other.
+        env:
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: >
+          python -m pytest -q --dist worksteal --timeout=180 --timeout-method=thread --durations=15
+          --cov=fanopt --cov=scripts --cov-report=
+
+      - name: Coverage of each file (CLAUDE.md 5.1, more than 80 % of lines)
+        # File by file, because a threshold on the total lets one well-covered file hide another.
+        # A file that no test imports has no data, or 0 %, and fails too.
+        run: |
+          python -m coverage report --precision=2
+          fail=0
+          for f in $(git ls-files 'src/fanopt/*.py' 'scripts/*.py'); do
+            python -m coverage report --include="$f" --precision=2 --fail-under=80.01 > /dev/null \
+              || { echo "below the bar, or not measured: $f"; fail=1; }
+          done
+          exit $fail
 
       - uses: actions/upload-artifact@v4
         if: always()

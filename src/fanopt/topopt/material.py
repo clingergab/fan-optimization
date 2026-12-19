@@ -1,10 +1,8 @@
-"""Orthotropic (transversely-isotropic) PETG constitutive model for structural TO.
+"""Orthotropic and transversely isotropic stiffness, rotation, and maximum-stress helpers.
 
-FDM PETG is **not** isotropic: the printed layer (XY) plane is stiff, the build
-direction (Z) is weak because it relies on inter-layer bonding. For this blade the
-build/Z axis is aligned with the blade **width** (printed on its side), so the two
-strong in-plane directions are base-to-tip (radial) and through-thickness. We model
-that as **transversely isotropic**: the layer plane is a plane of isotropy, the build
+A fused-filament print is **not** isotropic: the printed layer plane is stiff, the
+build direction is weak because it relies on inter-layer bonding. That is modelled
+as **transversely isotropic**: the layer plane is a plane of isotropy, the build
 axis is the weak special axis.
 
 Voigt convention (engineering shear, ``γ = 2ε``), tensor order
@@ -16,10 +14,8 @@ actually die from. Stresses fed to the failure helpers must be expressed in this
 material frame (rotate the FEA/global stress with :func:`rotate_stiffness`'s companion
 rotation first).
 
-Pure numpy — no FEA dependency; the elastic constants are injected as arguments so the
-model is testable with synthetic values while the two genuinely-independent PETG
-constants (inter-layer shear ``G_z`` and through-thickness Poisson ``ν_zp``) are sourced
-from cited literature and land in :mod:`fanopt.geometry.schema`.
+Pure numpy — no FEA dependency. The elastic constants are arguments; this module
+holds no material values.
 """
 
 from __future__ import annotations
@@ -130,8 +126,8 @@ def stress_bond_matrix(rotation: np.ndarray) -> np.ndarray:
 def rotate_stiffness(c: np.ndarray, rotation: np.ndarray) -> np.ndarray:
     """Rotate a 6×6 stiffness into a new frame: ``C' = M C Mᵀ`` (``M`` = Bond matrix).
 
-    Used to express the material-frame stiffness in the mesh/global frame per element
-    (the weak build axis follows the blade's local width direction on the curved surface).
+    Used to express the material-frame stiffness in another frame, for example per element
+    in the mesh frame. ``rotation`` rows are the new axes in the old frame.
     """
     m = stress_bond_matrix(rotation)
     return m @ np.asarray(c, dtype=float) @ m.T

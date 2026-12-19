@@ -83,6 +83,8 @@ _SPAN_M = (0.02, 0.22)
 _WALL_M = 0.002
 _ROD_WIDTH_M = 0.001
 _ROD_MASS_KG = 1000.0 * _WALL_M * _ROD_WIDTH_M * (_SPAN_M[1] - _SPAN_M[0])
+# Example inputs only: the count and pitch the vetting report's analytic values were worked for.
+# Not defaults.
 _FAN = {"blade_count": 12, "pitch_rad": math.radians(13.3), "wrist_offset_m": 0.05}
 
 

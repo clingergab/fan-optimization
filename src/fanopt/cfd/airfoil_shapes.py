@@ -1,15 +1,11 @@
 """Pure-Python airfoil geometry utilities.
 
-The gmsh-using mesh generator (``scripts/gen_benchmark_meshes.py``) consumes
-these helpers as inputs. They live here (importable without gmsh) so:
+The outlines are meant as input to :mod:`fanopt.cfd.airfoil_mesh`, which meshes any
+closed polyline. They live here (importable without gmsh) so tests for the shape
+math run without the gmsh wheel.
 
-1. Tests for the shape math run in CI without requiring the gmsh wheel.
-2. Future generative-design code can reuse the airfoil discretization
-   without pulling in the mesh-generation dependency tree.
-
-Currently supplies NACA 4-digit symmetric airfoils (just 0012 for Spike 0.6c;
-the formula generalizes trivially). Cosine spacing along the chord clusters
-points near the leading + trailing edges.
+Supplies NACA 4-digit symmetric airfoils (default 0012). Cosine spacing along the
+chord clusters points near the leading + trailing edges.
 """
 
 from __future__ import annotations
@@ -28,7 +24,7 @@ NACA0012_T: float = 0.12
 """Thickness ratio (t/c) for NACA 0012."""
 
 NACA0012_CHORD: float = 1.0
-"""Default chord (m). ``reynolds_length`` in the benchmark cfg matches this."""
+"""Default chord (m)."""
 
 
 def naca0012_y(

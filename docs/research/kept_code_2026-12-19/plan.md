@@ -375,6 +375,16 @@ Left alone [J]: `geometry/bambu_3mf.py`, `geometry/voxel_mesh.py`, `geometry/thi
 `physical/mass_properties.py` say "blade" as a generic word and name nothing retired.
 `.github/workflows/tests.yml` and `pyproject.toml` comments are in section 5.
 
+**Done 2026-12-19, source files and scripts.** Every row above except the `bo/backbone.py` and
+`cfd/correlation.py` rows (corrected with those modules' own changes) and the test-file rows (3.13):
+14 files under `src/fanopt/` and the 2 scripts. Comments and docstrings only: for each file the syntax
+tree with docstrings removed is identical before and after (two files, `cfd/airfoil_shapes.py` and
+`utils/ledger.py`, also changed the bare string that documents a module constant, which is a statement
+with no effect). The first line of each script's docstring, which is its `--help` description, is
+unchanged. Beyond the table: `geometry/to_stl.py` now reads "Binary STL writer" (3.6 landed);
+`fab_noise.py`'s function docstring no longer speaks of "the three blades" (the gate went with 3.8); and
+the reason beside `design_domain.py`'s one `pragma: no cover` no longer names a removed constant.
+
 **Section 2 in numbers.** 100 new tests (315 → 415 collected, one of them expected to fail by design),
 one small test-support reader, and comment-only edits to 14 source files and 2 scripts. Expected
 per-module line coverage afterwards: `bo/backbone.py` about 98 % (the two lines left are the trust-region
@@ -447,6 +457,70 @@ improvement as the acquisition is the smallest working path; the optimization AD
 **Risk if not done.** The first campaign planned is on printed fans with one objective (`2_bo.md` §5); the
 module cannot run it. The ledger row stays "kept with fix", so nothing may be built on it (§7.6).
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 1; it decides nothing about
+how wind and effort are combined, ADR-0014 row B5). `propose_candidates` builds
+`qLogNoisyExpectedImprovement` when `y` has one column; `ref_point` became optional (default `None`) and
+two or more objectives without one raise `ValueError`; the multi-objective path is otherwise the same
+statements. `OBJECTIVE_SIGNS` deleted; `to_maximization` requires `signs`. The two tests above edited as
+listed. The comment edits of 2.12 for this file are in the same change. New tests (27 collected): the
+seven above, with the loops split into one assertion each and parametrized by seed; plus
+`test_two_objectives_without_a_reference_point_are_rejected`,
+`test_single_objective_loop_lands_on_a_published_branin_minimiser`,
+`test_single_objective_loop_maximises_when_the_sign_says_so` (hand maximum 308.129 at (−5, 0)) and
+`test_module_has_no_built_in_objective_signs`. Measured over seeds 0–9: noise-free Branin regret
+0.004–0.052 (bar 0.5), distance to a minimiser 0.05–0.21 (bar 0.5); Hartmann-6 regret 0.03–0.14 over six
+seeds (bar 0.5). With 10 % noise the bar of 1.0 is on the noise-free value of the best design **visited**
+(0.02–0.50); the noise-free value at the best **reading** ranged 0.02–5.4, so that reading of the plan's
+row could not be met: with this much noise the best reading is not the best design (3.15, "no function
+recommends by the model's mean"). The new loop tests seed with `torch.manual_seed`, like those of 2.1.
+Collected 492 → 519.
+
+**Corrected 2026-12-19: the loop tests of 3.1 and 3.2 were redesigned after they failed on GitHub's Linux
+runner.** `test_single_objective_loop_finds_the_hartmann6_minimum[1]` reached −1.886 there (bar −2.822),
+below the quasi-random points of the same seed. Cause, measured with seeds 0–19 on macOS (arm64) and on
+the Linux runner (x86-64), at the tests' acquisition settings (4 restarts, 32 raw samples), the function's
+defaults (8, 128) and fuller ones (10, 512):
+
+- **A seed does not fix a loop's path.** The same seed gives different designs on the two machines. The
+  per-seed bars above rested on six seeds of one machine, and "20 runs, all passed" was the same
+  computation twenty times. That was my error.
+- **Hartmann-6 has a tail on both machines and at every setting:** 1 or 2 seeds in 20 end 0.5 to 2.1 from
+  the minimum (9 of 120 runs), the others within 0.47 (median 0.08–0.14). On macOS it is seed 18, on
+  Linux seeds 1 and 18. The inner optimizer reported no failure in any of those runs, and fuller
+  acquisition settings do not remove the tail, so it is not the cheap settings and not a failed inner
+  optimisation: it is what a 12 + 30 budget does in six dimensions. No code was changed.
+- **Inner-optimizer warnings are common and were harmless here.** "Optimization failed … ABNORMAL" then
+  "failed on the second try" appeared in every trust-region run (104–140 times per 20 runs) and most
+  BraninCurrin runs, with the best regrets of all (largest 0.012). BoTorch retries once and returns its
+  best candidate with a `RuntimeWarning`; `propose_candidates` passes the candidate on and adds nothing.
+  A campaign that filters warnings would not know; logging them is for the optimization ADR.
+- **Other distributions (regret per seed):** Branin without noise, median 0.010–0.024, largest 0.114
+  (100 runs); with 10 % noise, median 0.11–0.13, one run in 80 beyond 1.0; with a trust region and 12
+  proposals, median 0.024–0.028, largest 0.41 (60 runs); maximisation reaches 308.129 in 38 of 40 runs
+  and a lower peak, 212.8, in 2.
+
+The loop tests now run several seeds in one test and assert on the median and on a count, with the
+distribution written beside each: Branin (three seeds: median regret below 0.1, two of three within 0.5 of
+a published minimiser, two of three beat the quasi-random points), Branin with noise (three seeds: median
+below 1.0, two of three beat them), Hartmann-6 (five seeds: median below 0.5, three of five beat them),
+maximisation (five seeds: median beyond 300), trust region (three seeds, 12 proposals: median below 0.5).
+The single-proposal trust-region tests take the farthest of three seeded proposals. The fourteen
+per-seed loop tests are replaced by these five; collected 537 → 520. Mutations re-run against them: no
+single-objective path, signs ignored, trust region ignored, trust region centred on the worst point and
+seed ignored each fail.
+
+**Time on the Linux runner.** `tests/test_bo` took 343 s under pytest-xdist, slower than without it
+(176 s): four workers each ran two maths threads on a four-thread machine. The workflow's test step now
+sets `OMP_NUM_THREADS=1` and `MKL_NUM_THREADS=1` and passes `--dist worksteal`; `tests/test_bo` takes
+80 s. This also changes how the existing tests run on GitHub (not what they assert); all pass.
+
+**Found on Linux in the multi-objective path, existing tests not edited.** At these settings the
+BraninCurrin loops have margin (true hypervolume 54.0–57.0 over 20 seeds without noise, bar 45; 47.4–55.9
+with 10 % noise, 20 of 20 above the quasi-random points). At fuller settings with noise, one run in 20
+(seed 17) ended with hypervolume 0.0 after 17 jitter warnings; it gave 48.4 on macOS. The vetting saw a
+fall to 16.8 in one of eight. The per-seed tests `test_noisy_loop_beats_the_same_number_of_sobol_points_on_branin_currin`
+could meet such a run one day; proposed, for the operator: a count over seeds, as above.
+
 ### 3.2 `bo/backbone.py`: the trust region
 
 **Wrong today.** [M]
@@ -491,6 +565,26 @@ two readings above is taken is a choice inside that fix; the operator approves i
 **Risk if not done.** The defect sits one argument away. Anyone passing a `tr_state` for two objectives
 gets a search that fails in about half the runs.
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 2). `incumbent_objective`
+removed; with one objective the box is centred on the best observed design; with two or more and a
+`tr_state`, `propose_candidates` raises `ValueError` ("a trust region needs exactly one objective").
+`TrustRegionState` and its counters are unchanged, and no existing test changed. **The restart flag:**
+this section lists it as wrong and gives no change for it, so none was made to behaviour; the class
+docstring now says that nothing in the module acts on `restart_triggered` and the caller must. Whether
+`propose_candidates` should refuse a collapsed state is left for the optimization ADR. New tests (11
+collected): the four above (`…is_centred_on_the_best_point` at three lengths reached by the TuRBO rule:
+0.2, grown to 0.4, shrunk to 0.1; the loop on seeds 0–2, its state replaced when the flag is set), plus
+`test_trust_region_argument_defaults_to_none`, `test_propose_no_longer_takes_an_incumbent_objective`
+and `test_tr_keeps_a_failure_tolerance_that_was_given` (the last branch of the module without a test).
+Measured over seeds 0–9, noise-free: regret 0.0001–0.011 with the region (bar 0.5). Not tested, and not
+reliable: the region with 10 % noise (regret 0.02–6.0; two seeds of ten beyond 1.0), because the box is
+centred on the best noisy reading. `backbone.py` is at 100 % line and branch coverage. Collected
+519 → 530.
+
+**Corrected 2026-12-19.** The loop test became `test_single_objective_loops_with_a_trust_region_still_find_branin`
+(three seeds in one test, 12 proposals, median regret below 0.5), and the centring tests take the
+farthest of three seeded proposals; see the correction under 3.1.
+
 ### 3.3 `bo/backbone.py`: seeding
 
 **Wrong today.** [M] Two calls of `propose_candidates` with identical inputs differ by 0.0115 of the
@@ -517,6 +611,16 @@ in that pull request.
 **ADR.** Covered by decision 4 ("every random source seeded").
 
 **Risk if not done.** A campaign cannot be re-run or audited (`2_bo.md` headline 8).
+
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 3). `propose_candidates`
+takes `seed` (default `None`: draws from the global generator, as before). With a seed, torch's global
+generator is set for the sampler, the acquisition and the optimizer, then restored. No existing test
+changed. New tests (7 collected): the three above (the first two for one objective and for two), plus
+`test_a_seeded_proposal_leaves_the_global_generator_as_it_was` and `test_seed_argument_defaults_to_none`.
+**Not done:** the tests of 2.1 keep their own `torch.manual_seed` calls. They were on `main` when this
+landed, so dropping the calls would have edited existing tests, which this change was not approved to
+do; the single-objective loop tests of 3.1 and 3.2 seed the same way. Collected 530 → 537. With this the
+three parts of the `backbone.py` fix have landed and its ledger row is "kept — verified".
 
 ### 3.4 `cfd/correlation.py`: remove `correlate`
 
@@ -546,6 +650,13 @@ change (it imports the two functions this fix keeps; review finding F5).
 
 **Risk if not done.** A function that passes an anti-correlated proxy stays importable under a name that
 sounds like a validation.
+
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 4). `correlate`,
+`CorrelationResult` and `R2_RETENTION_THRESHOLD` removed, with the module docstring of 2.12; the three
+tests above deleted and the test file's import block edited as listed (plus its one-line docstring, 3.13).
+New: `test_module_exports_only_the_three_statistics` and `test_the_removed_gate_is_not_in_the_module`
+(three cases: none of the removed names is an attribute of the module). `bo/selection.py` and its tests
+are untouched and pass. Collected 491 → 492 (−3, +4).
 
 ### 3.5 `topopt/design_domain.py`: material frames
 
@@ -817,10 +928,15 @@ ADR-0013 decision 18 (ADR-0005, which fixed twelve blades, is retired) and ADR-0
 
 **Risk if not done.** The next plate laid out without thinking gets twelve copies.
 
-**Done 2026-12-19, in part.** `--copies` is required; `test_main_writes_twelve_copies` renamed and edited as
-listed; `test_main_requires_copies` added. Collected 403 → 404. **Not done:** `--pitch-mm` keeps its 16 mm
-default. Making it required fails `test_copies_argument_sets_the_number_of_rows` (added under 2.9 without
-`--pitch-mm`), a test this subsection does not list as edited, so it waits for the operator (§5.4).
+**Done 2026-12-19.** `--copies` is required; `test_main_writes_twelve_copies` renamed and edited as
+listed; `test_main_requires_copies` added. Collected 403 → 404. `--pitch-mm` first kept its 16 mm default:
+making it required fails `test_copies_argument_sets_the_number_of_rows` (added under 2.9 without
+`--pitch-mm`), a test this subsection does not list as edited, so it waited for the operator (§5.4).
+**Completed 2026-12-19** on the operator's reply (`approval_2026-12-19.md`, "The row-spacing argument"):
+`--pitch-mm` is required, with no built-in 16.
+`tests/test_scripts/test_make_print_plate.py::test_copies_argument_sets_the_number_of_rows` now passes
+`--pitch-mm 16` (one argument added; its assertion is unchanged); no other existing test called the script
+without it. Added: `test_main_requires_pitch_mm` (a usage error, nothing written). Collected 491 → 492.
 
 ### 3.11 The Python version floor
 
@@ -891,6 +1007,18 @@ request shows it before and after (§5.4 point 6).
 made, however small.
 
 **Risk if not done.** None to correctness. The suite keeps pointing at archived plans.
+
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 12). Two commits. Comments
+and docstrings: the files listed above, plus the docstring of `tests/test_geometry/test_to_stl.py`, which
+still described the removed density-field conversion; `test_fab_noise.py` had been corrected with 3.8, and
+`test_correlation.py` is corrected with that module's change. Paths: `pythonpath = ["scripts"]` added;
+the `sys.path.insert` line, the `import sys` it needed (and in `test_make_print_plate.py` the
+`from pathlib import Path` only it used) and the `# noqa: E402` marks removed from the two test files; the
+path set-up and its two unused constants removed from `tests/test_scripts/conftest.py`, which is now a
+docstring. No check, tolerance or test name changed; collected test ids identical (491 before and after,
+compared as sorted lists). The suite passes with and without `PYTHONPATH=src`; with the new setting
+switched off (`-o pythonpath=`) the two script test files fail to import, so the setting is what finds
+the scripts.
 
 ### 3.14 Optional: the 0.7 default in `ranking_agreement`
 
@@ -1050,6 +1178,16 @@ checked file by file with `--include`. Proposed steps for `.github/workflows/tes
   `# pragma: no cover` comments: six in `src` (each with a reason) and five test-module import gates [M:
   grep]. None is added.
 
+**Done 2026-12-19.** The two workflow steps are in `.github/workflows/tests.yml` as proposed, with two
+differences. (1) The figure is line coverage, as `CLAUDE.md` §5.1 is written: `--cov-branch` is not
+passed. Gating on the stricter figure with branches, proposed above, is left for the operator, since it
+would make the gate stricter than the written rule. (2) The step prints coverage's per-file table before
+the loop. Run locally on the branch: every file passes; 27 files at 100.00 %, `bo/backbone.py` at 98.43 %
+(2 of 127 lines), total 99.88 %. Shown to fail when it should: in a scratch copy with
+`tests/test_physical/test_fab_noise.py` deleted, `physical/fab_noise.py` reads 0.00 %, the loop names it
+and the step exits 1, while the total is still 99.06 % (which is why no total threshold is used).
+No script was added, so there is nothing new to test.
+
 ### 5.2 Test markers
 
 `--strict-markers` is on and no marker is declared [M]. The new tests need none: the built-in `xfail`
@@ -1073,6 +1211,14 @@ by coverage already (section 0).
 | `version = "1.0.0"`, "Development Status :: 4 - Beta" | A package that cannot build a blade | The operator's call (the sweep said so); not proposed |
 | ruff, black, mypy | Configured in pre-commit; not run in CI; not installed locally, so their state on `main` is **not measured** | Out of this plan's scope; noted |
 | Pre-commit hook versions (ruff 0.4.8, black 24.4.2, mypy 1.10.0) | Pinned by `rev` | No change |
+
+**Done 2026-12-19:** rows 1, 2 and 4. `types-PyYAML` removed from the mypy hook (nothing imports `yaml`).
+`pytest-timeout>=2` added to the `dev` extra, pinned at 2.4.0 in `constraints-ci.txt` (the version in the
+"Environment record" step of the last green run on `main`, run 50476581057) and dropped from the
+workflow's install line. The `stl` extra's comment names `voxel_mesh.py` only. Also pinned:
+`coverage==7.18.0`, the version that same run resolved, because the gate of 5.1 now depends on it. 5.2:
+no marker is declared and none is used, so there was nothing to remove. Left as they are, as the table
+says: the version and "Beta" classifier, ruff/black/mypy in CI, the hook versions.
 
 ### 5.5 Python floor against the numpy pin
 

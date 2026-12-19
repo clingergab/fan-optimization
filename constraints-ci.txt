@@ -1,4 +1,5 @@
 botorch==0.18.1
+coverage==7.18.0
 gmsh==4.15.2
 gpytorch==1.15.2
 jax==0.10.2
@@ -8,6 +9,7 @@ numpy==2.4.6
 numpyro==0.21.0
 pytest==8.4.1
 pytest-cov==6.2.1
+pytest-timeout==2.4.0
 pytest-xdist==3.8.0
 scikit-fem==12.0.2
 scikit-image==0.26.0

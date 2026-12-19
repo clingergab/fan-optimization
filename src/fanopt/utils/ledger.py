@@ -1,16 +1,11 @@
-"""Drive/JSONL ledger for evaluation results.
+"""JSONL ledger: a design hash, a row record, append, read, dedupe.
 
-One Pydantic-validated JSON object per line in `session_<id>/results.jsonl`.
-UTF-8, sorted keys, deterministic float precision (6 digits). Every row
-carries `schema_version: int` so future migrations are explicit.
+One JSON object per line, UTF-8, sorted keys. Every row carries
+`schema_version: int` so future migrations are explicit. Numeric leaves are
+rounded (6 digits by default) inside `design_hash` only.
 
-Spec reference: docs/plan_R11.md §Phase 4 step 51 + §6.2.5 (design_hash).
-
-The full schema includes downstream Phase 4 fields (Pareto objectives,
-stress-test fields, CFD intermediates) that don't have producers yet. The
-dataclass declares them with `Optional[...] = None` defaults so Phase 0
-spike runners can write minimal rows now, and Phase 4 fills in the rest
-without bumping schema_version.
+`LedgerRow` is the V1 row schema; most of its fields are optional and
+default to None.
 """
 
 from __future__ import annotations
@@ -41,15 +36,15 @@ __all__ = [
 
 
 SCHEMA_VERSION: int = 2
-"""Current ledger schema version. Bump on every field add/rename. See plan
-§Phase 4 step 51; v2 added composite-key fields per the Round-9 H16 lock."""
+"""Current ledger schema version. Bump on every field add/rename. Version 2
+added the composite-key fields."""
 
 DEFAULT_HASH_PRECISION: int = 6
 """Number of decimal digits to round numeric leaves to in design_hash."""
 
 
 class Tier(int, Enum):
-    """CFD fidelity tier — matches the multi-fidelity GP fidelity column."""
+    """V1's simulation fidelity tier."""
 
     TIER_MINUS_ONE = -1  # 2D steady CFD slice
     TIER_ZERO = 0  # 3D steady CFD
@@ -69,9 +64,8 @@ class Status(str, Enum):
 class FailureCode(str, Enum):
     """Enum of expected failure modes. None if status == OK.
 
-    From plan §9.4.2 + §Phase 4 step 51. Add new codes here as failure
-    modes are discovered downstream; do NOT use bare strings in producer
-    code.
+    Add new codes here as failure modes are discovered; do NOT use bare
+    strings in producer code.
     """
 
     CONFIG_MISMATCH = "config_mismatch"
@@ -120,11 +114,6 @@ def design_hash(params: dict, precision: int = DEFAULT_HASH_PRECISION) -> str:
     blake2b/12-byte digest → 24-hex-char primary key, short enough to be
     a directory name.
 
-    Spec reference: docs/plan_R11.md §6.2.5.
-
-    Round-trip property the orchestrator asserts on every read:
-        design_hash(load_params(designs/{hash}/params.json)) == hash
-
     Known and left as it is: an integer and the equal float (``1`` and
     ``1.0``) hash differently, because JSON writes them differently.
     """
@@ -142,10 +131,8 @@ class LedgerRow:
     enforces the mandatory set.
 
     The 7-tuple composite-key fields (design_hash + physics_hash +
-    config_hash + material_hash + geometry_hash + fidelity + run_direction
-    per the H16 Round-9 lock) are declared as Optional. Phase 0 spike
-    runners typically only have `design_hash` and `tier`; Phase 4 fills
-    the rest.
+    config_hash + material_hash + geometry_hash + fidelity + run_direction)
+    are declared as Optional.
 
     This is the V1 row schema (its fields, tiers and failure codes), left
     unchanged; a measurement ledger is a new schema under its ADR.
@@ -159,7 +146,7 @@ class LedgerRow:
     wall_time_s: float
     timestamp_iso: str
 
-    # Composite-key fields (H16 Round-9 lock) — Phase 4 producers fill in
+    # Composite-key fields
     physics_hash: str | None = None
     config_hash: str | None = None
     material_hash: str | None = None
@@ -186,7 +173,7 @@ class LedgerRow:
     # Stress-test fields
     stress_test_fail: bool | None = None
 
-    # Free-form params snapshot (small dict; large blobs live on Drive)
+    # Free-form params snapshot (small dict)
     params: dict = field(default_factory=dict)
 
     # Producer-attached artifact paths (CFD outputs, STL files, etc.)
@@ -336,10 +323,8 @@ def dedupe_by_design_hash(
     same kind the most recent `timestamp_iso` wins, compared as instants
     (so time zones are honoured), not as text.
 
-    The merger pass at Phase 4 step 56 dedupes cross-session JSONL rows
-    on design_hash. Composite-key dedup (H16 7-tuple lock) is the Phase 4
-    producer's responsibility; this helper is the simpler form for
-    spike-level summaries.
+    Dedup is on design_hash alone; the composite-key fields are not
+    compared.
     """
     by_hash: dict[str, tuple[tuple[bool, datetime], dict[str, Any]]] = {}
     for row in rows:
