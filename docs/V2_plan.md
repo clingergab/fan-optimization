@@ -1,5 +1,15 @@
 # V2 plan — ML-driven wind-per-effort optimization (AO + TO together)
 
+> **Note added 2026-12-18 — this document predates the review of 2026-12-18 and is no longer the plan.**
+> It is superseded by [`direction.md`](direction.md), [ADR-0013](adr/0013-v1-retirement.md) and
+> [ADR-0014](adr/0014-direction-baseline.md). Do not plan or build from it: its decisions D1–D9 and
+> workstreams W0–W9 are not in force, it treats the V1 simulation results as usable data, and its fixes to
+> the V1 simulation assume a simulation that has since been removed.
+> It stays here only until the new roadmap, `docs/roadmap.md`, is accepted by the operator; it is then
+> moved to `docs/archive/` (ADR-0013 decisions 13 and 15). Paths in it are as written at the time; the
+> documents it names (`report-final.md` and others) are now under `docs/archive/`, and most code it names
+> is removed from `main` (tag `v1-final`).
+
 Ordered roadmap for V2, written at the end of V1 (2026-11-24) and revised after a readiness review
 (2026-11-25). `V2_backlog.md` keeps the full item descriptions; this file says **what V2 is, where we
 start, what must be decided first, and in what order the work runs**. The plan of record for V1 stays

@@ -3,8 +3,10 @@
 This file is binding instruction for Claude Code working in this repo. Read it
 before any session. It is the source of truth for **how** work is done here:
 how decisions are recorded, and how code is written, tested and shipped.
-**What** the project builds is decided in ADRs (`docs/adr/`) and planned in
-`docs/V2_plan.md`.
+**What** the project builds is decided in ADRs (`docs/adr/`), summarised in
+`docs/direction.md`, and planned in `docs/roadmap.md` (to be written under
+ADR-0013, decision 15; until the operator accepts it, the roadmap section of
+`docs/research/architecture_review_2026-12-18/README.md` stands in).
 
 ---
 
@@ -47,6 +49,12 @@ store-bought fan, designed by optimization:
   Bayesian optimization over 3D unsteady SU2 CFD, hollowed by per-design 3D
   SIMP, and printed. **V1.1** (the same blade with a tail below the pin) has
   print files and is the comfort test.
+- **V1 is retired (ADR-0013).** The code that designed and built the V1 and
+  V1.1 fans is removed from `main` and preserved at the tag `v1-final`. `main`
+  holds only code that was vetted (§7.6). Until new modules are written under
+  their ADRs, nothing on `main` can build a blade, run a simulation, run a
+  campaign or build a print file. V1 documents are in `docs/archive/`; retired
+  ADRs are in `docs/adr/retired/`. Neither describes current work.
 - **The V1 simulation results are not trusted as wind data.** A review on
   2026-12-18 found the runs used a wrong fluid reference state, an inner solver
   that stopped at its minimum iteration count, and a score that is a straight
@@ -58,44 +66,48 @@ store-bought fan, designed by optimization:
   - the V2 blade architecture (overlap and tip outline, printed seal, open stop
     and hold, blade count, blade length);
   - the simulation regime and its validation against printed fans.
-- `docs/V2_plan.md` is the V2 roadmap and is being revised to follow the review.
-  `docs/report-final.md` is the V1 plan and is history.
+- `docs/roadmap.md` will be the roadmap (ADR-0013, decision 15). `docs/V2_plan.md`
+  and `docs/V2_backlog.md` predate the review, are superseded, and move to
+  `docs/archive/` when the roadmap is accepted. The V1 plan is
+  `docs/archive/report-final.md` and is history.
 
 ## 2. Stack
 
 | Layer | Tools |
 |---|---|
-| Language | Python 3.10+; SU2 cfg .j2 templates; SU2 .su2 meshes |
+| Language | Python 3.10+ |
 | Package layout | `src/fanopt/{bo,cfd,geometry,physical,topopt,utils}/`, importable as `fanopt.*` |
-| Scripts | `scripts/*.py` — flat directory of CLI entry points; **not** a Python package |
+| Scripts | `scripts/*.py` — flat directory of CLI entry points; **not** a Python package. Two at present: `make_bambu_template.py`, `make_print_plate.py` |
 | Tests | `tests/test_<area>/*.py` mirroring `src/fanopt/` + `scripts/` paths |
 | Spikes | `spikes/<yyyy-mm>-<slug>/` — throwaway experiments (§7.5) |
-| Geometry | CadQuery; Gmsh (CFD meshes) |
-| CFD | SU2 on CPU. The V1 unsteady regime is under review (§1.2) |
-| Optimization | BoTorch + GPyTorch (GP, qLogNEHVI, TuRBO) |
-| Structural | In-house tet FEA + SIMP (`fanopt.topopt`) |
-| Print | Bambu Lab H2C (two nozzle positions, about 330 × 320 × 325 mm). Voxel rebuild + marching cubes (`geometry/print_blade.py`); Bambu Studio projects (`geometry/bambu_3mf.py`) and its CLI for slicing; as-printed mass/effort model (`physical/print_effort.py`) |
+| Geometry | No blade geometry on `main` (the V1 CadQuery blade is at `v1-final`; the new one waits for the architecture ADR). Gmsh for meshes (`cfd/mesh.py`, `cfd/airfoil_mesh.py`). CadQuery is used by spikes only |
+| CFD | No simulation set-up on `main`: the V1 SU2 templates and runners are removed. The regime is open (§1.2); SU2 on CPU is what the solver spike tests |
+| Optimization | BoTorch + GPyTorch (`bo/backbone.py`: GP, qLogNEHVI, an optional trust region); selection and rank-agreement helpers (`bo/selection.py`). No campaign loop on `main` |
+| Structural | In-house tet FEA + SIMP (`fanopt.topopt`), kept frozen until the structure ADR (§7.6). No structural driver on `main` |
+| Print | Bambu Lab H2C (two nozzle positions, about 330 × 320 × 325 mm). Voxel rasterizing + marching cubes (`geometry/voxel_mesh.py`); Bambu Studio projects (`geometry/bambu_3mf.py`), plates (`geometry/print_plate.py`) and its CLI for slicing; as-printed mass, inertia and centre-of-mass model (`physical/mass_properties.py`) |
 | Build / quality | pyproject.toml; pytest + pytest-cov; ruff + black; mypy; pre-commit |
 | Compute | MacBook Pro M3 for local dev and geometry; Colab CPU for SU2; A100 / G4-class GPUs available |
-| Persistence | Drive/JSONL ledger with composite-key markers. V1 campaign ledgers backed up in `data/campaign_trapezoid/` |
+| Persistence | JSONL ledger with composite-key markers (`utils/ledger.py`). The V1 campaign ledgers are kept in `data/campaign_trapezoid/` as a record, not as wind data (`data/README.md`) |
 
 ## 3. Architectural locks
 
-Locked values are not restated here. They live in:
+**No V1 lock is in force on `main`.** The V1 locks (blade count, length, pitch, rib widths, the
+simulation settings and the rest) went with the V1 code and documents: the index of them is
+`docs/archive/locks_index.md`, and the constants are at the tag `v1-final`. They do not bind new work.
 
-- **Design decisions and their supersession history** → `docs/adr/` (start at `docs/adr/README.md`).
-- **Locked constants and the "why"** → `docs/locks_index.md`.
-- **The executable truth for any locked *value*** → the code constants in
-  `src/fanopt/geometry/schema.py`, `geometry/blade.py`, and `cfd/configs.py`.
+Locked values are not restated here. From now on they live in:
+
+- **The decision and its "why"** → the accepted ADR that sets the value (`docs/adr/`, start at
+  `docs/adr/README.md`).
+- **The executable truth for any locked *value*** → a code constant in the module that owns it,
+  added in the change that carries out that ADR.
 
 **How to work with them:**
 
-- The existing locks describe the **V1 / V1.1 fan** and bind all code that builds or analyses it.
-  Don't reverse one in code without a superseding ADR (§7.2).
+- A value is locked when its ADR is accepted, not before. The items listed as open in §1.2 are not
+  locked. Don't reverse a lock in code without a superseding ADR (§7.2).
 - **On drift, the code constant wins and the doc is stale — fix the doc, never silently change the
   code value.**
-- For **V2**, the items listed as open in §1.2 are not locked. They become locks when their ADR is
-  accepted, not before.
 
 ## 4. Code rules
 
@@ -123,10 +135,10 @@ Locked values are not restated here. They live in:
 ### 4.2 File layout
 
 - Code that's part of the project package: `src/fanopt/<area>/<module>.py`.
-  Importable as `fanopt.<area>.<module>`. There is **one package**: V2 work
-  goes in new modules inside it, not in a parallel package. Modules that
-  only serve the V1 blade move to `src/fanopt/v1/` when their V2 replacement
-  lands, in a move-only change (§5.4).
+  Importable as `fanopt.<area>.<module>`. There is **one package**: new work
+  goes in new modules inside it, not in a parallel package. There is no
+  `v1/` package: code that is removed is deleted from `main` and stays
+  available at the tag `v1-final` (ADR-0013, decision 1).
 - CLI scripts: `scripts/<script>.py`. Flat layout. Not importable as a
   package. Each script has a `main(argv=None) -> int` entry point and is
   callable as `python3 scripts/<script>.py` from the repo root.
@@ -135,23 +147,25 @@ Locked values are not restated here. They live in:
   non-trivial logic, refactor into a module.
 - Templates: `configs/<tool>/<template>.cfg.j2` paired with a renderer in
   `src/fanopt/<tool>/configs.py`. Templates are Jinja2; renderers validate
-  inputs and emit text. Never inline a cfg in Python code.
+  inputs and emit text. Never inline a cfg in Python code. (No templates
+  are on `main` at present; the rule applies when one is added.)
 - Notebooks: `notebooks/<purpose>.ipynb`. **Logic in notebooks is forbidden**
   beyond ~50 lines of orchestration. Everything substantive lands in
   `src/fanopt/` or `scripts/` first, with tests, and the notebook calls into
-  it.
+  it. (No notebooks are on `main` at present.)
 
 ### 4.3 Naming
 
 - Constants in `SCREAMING_SNAKE_CASE`. Floats with SI units carry the unit in
-  the name (`PIVOT_BOSS_RADIUS_M`, not `PIVOT_BOSS_RADIUS`). Locked constants
-  live in `src/fanopt/geometry/schema.py` (geometry, kinematics) and
-  `src/fanopt/cfd/configs.py` (CFD tier dicts). Don't re-declare locked
-  constants in other modules — import them.
+  the name (`PIVOT_BOSS_RADIUS_M`, not `PIVOT_BOSS_RADIUS`). A locked constant
+  lives in one place: the module that owns it, set by the ADR that locks it
+  (§3). Don't re-declare locked constants in other modules — import them.
 - Round-internal labels (CRIT-N, HIGH-N, MED-N, LOW-N) MUST NOT appear bare
   in code. Use either an explicit round prefix (`Round-9 HIGH-12`) or the
-  absorbed global label (`C12`, `H16`). The retired-phrase audit gate
-  enforces this on `src/fanopt/**/*.py`.
+  absorbed global label (`C12`, `H16`). These labels belong to the V1
+  plans, now in `docs/archive/`; new code has no reason to cite them. (The
+  audit gate that enforced this was retired by ADR-0013, decision 10; the
+  rule stands and is checked in review.)
 
 ### 4.4 Comments + docstrings
 
@@ -172,9 +186,9 @@ reference are the right level.
 
 - **Dependencies flow in one direction within `src/fanopt/`.** Lower-level
   modules (locked constants, pure-data dataclasses, math helpers) don't
-  import higher-level ones. Concretely: `geometry/schema.py` doesn't import
-  from `bo/` or `cfd/`; `cfd/configs.py` may import from
-  `geometry/schema.py` but not the reverse; `utils/` is the lowest layer
+  import higher-level ones. Concretely: `topopt/material.py` doesn't import
+  from `bo/` or `cfd/`; `topopt/fea.py` may import from
+  `topopt/material.py` but not the reverse; `utils/` is the lowest layer
   and depends on nothing in the package.
 - **Scripts depend on `src/fanopt/`, never the reverse.** A module in
   `src/fanopt/` must never `import` from `scripts/`. Scripts are consumers,
@@ -226,7 +240,7 @@ reference are the right level.
 
 - One assertion per test where practical; clear test names that describe the
   invariant being checked.
-- Optional-dependency tests (gmsh, SU2, FEniCSx, BoTorch) use
+- Optional-dependency tests (for example gmsh, BoTorch) use
   `importlib.util.find_spec` at module top + `pytest.skip(...,
   allow_module_level=True)`. Do NOT lazy-import inside a fixture or test
   function to gate availability.
@@ -234,12 +248,15 @@ reference are the right level.
   systems (subprocess, network, filesystem-with-cost) only at the boundary.
 - Float comparisons via `pytest.approx`.
 
-### 5.3 Audit gate
+### 5.3 Audit gate (retired)
 
-- Don't bypass `tests/test_audit/test_no_stale_architecture_refs.py` if it
-  fires. Either fix the code-comment phrasing or extend the catalog's
-  allow-list disclaimer with a justified note. Do not delete the catalog
-  entry.
+- The retired-phrase audit gate was retired on 2026-12-18 (ADR-0013,
+  decision 10): 36 of its 37 patterns matched nothing, and it banned the
+  names of checks that should exist. Its catalogue and tests are kept, not
+  run, in `docs/archive/audit_gate/`. Nothing replaces it as an automated
+  gate. What keeps documents and code in step now is §7.2 (decisions are
+  ADRs), §7.6 (the vetting ledger) and §7.7 (`docs/direction.md` is updated
+  with every ADR).
 
 ### 5.4 Existing tests are not bent to fit new code
 
@@ -300,10 +317,12 @@ verification pass is:
    incorrect lock references, plan-vs-code drift.
 2. **Run the full test suite** — `pytest`. Zero failures, no new skips
    without a documented reason. New code paths exercised by new tests.
-3. **Run the audit gate** — `pytest tests/test_audit/`. Zero violations.
+3. *(Retired.)* This step was "run the audit gate". The gate was retired by
+   ADR-0013, decision 10 (§5.3). The number is kept so that references to
+   step 4 still hold.
 4. **Coverage check** — at least the new modules report >80% line coverage.
 
-If any of 1–4 fails, the work is not done. Fix and re-verify.
+If any of 1, 2 or 4 fails, the work is not done. Fix and re-verify.
 
 ### 7.2 Decisions are ADRs
 
@@ -326,18 +345,21 @@ If any of 1–4 fails, the work is not done. Fix and re-verify.
 - `docs/adr/README.md` is the index of current decisions; it is updated with
   every ADR.
 
-### 7.3 Plan and audit-catalog boundaries
+### 7.3 Direction, roadmap and archive boundaries
 
-- `docs/report-final.md` is the V1 plan and is history. **Claude does not
-  edit it** except when the operator explicitly authorizes a specific
-  additive edit.
-- `docs/V2_plan.md` is the V2 roadmap. Claude edits it only to record what the
-  operator decided or asked for; never to change a decision on its own.
-- `docs/retired_phrases.yaml` is the audit-catalog source of truth. **Claude
-  does not edit the catalog to silence the gate.** If a catalog entry fires
-  on Claude's code, the right move is fix the code's phrasing — not widen
-  the allow-list. The operator authors catalog edits when prose conventions
-  evolve.
+- `docs/direction.md` is the overview of the direction. Every statement in
+  it cites an accepted ADR or a dated statement of the operator's. Claude
+  edits it only to record what the operator decided, in the same change as
+  the ADR (§7.7); never to change a decision on its own.
+- `docs/roadmap.md` is the roadmap, once the operator has accepted it
+  (ADR-0013, decision 15). Claude edits it only to record what the operator
+  decided or asked for; never to change a decision on its own.
+- **Nothing under `docs/archive/` is edited.** It holds the V1 plans
+  (`report-final.md` among them), the V1 process documents, the retired audit
+  catalogue and withdrawn data, as they were when archived.
+- Files under `docs/adr/retired/` follow §7.2: only the status line changes,
+  plus path-only link fixes when a document they point at moves (ADR-0013,
+  decision 16).
 
 ### 7.4 Measurement before change
 
@@ -375,21 +397,26 @@ built on in V2 work until it has been vetted, and the result recorded:
 
 - **The record** is the vetting ledger,
   `docs/research/v1_code_vetting_2026-12-18/README.md`: one row per module with
-  a verdict (verified / correct but V1-bound / defect / unverified / retire),
-  the independent check that was run, and the action.
+  the vetting verdict (verified / V1-bound / defect / unverified / retire) and
+  the module's outcome under ADR-0013 (kept — verified / kept frozen until a
+  named change / kept with a named fix / kernels extracted to a new module /
+  removed). The independent check that was run is in the area reports beside
+  it.
 - **Vetted means checked against something independent of the code and its own
   tests:** an analytic result, a hand calculation, a conservation or symmetry
   property, a published benchmark, or a measurement. Reading the code and
   finding it plausible is not vetting.
-- **Before importing a V1 module from new code,** check its row. `verified`
-  may be reused as is. `correct but V1-bound` and `defect` need the listed fix
-  first, under an ADR where a decision changes. `unverified` is vetted first.
-  `retire` is not reused.
+- **Before importing a module from new code,** check its row. `kept —
+  verified` may be built on as it is. `kept frozen` is not built on until
+  the listed change is made under the ADR named. `kept with fix` is not
+  built on until the row says the fix has landed. `removed` code is not on
+  `main`; anything brought back from `v1-final` is V1 code and is vetted
+  first, under an ADR where a decision changes.
 - **A module's tests are vetted with it.** A test that pins the code's own
   output, or a behaviour a new decision has changed, is listed in the ledger;
   it changes only by §5.4.
-- **The ledger row is updated in the same change** that fixes, re-vets or
-  moves a module.
+- **The ledger row is updated in the same change** that fixes, re-vets,
+  moves or removes a module.
 
 ### 7.7 Reviews and briefs cite written sources
 
@@ -411,6 +438,10 @@ built on in V2 work until it has been vetted, and the result recorded:
 - When unsure about scope, ask before implementing.
 - When something is blocked by missing operator input, say so clearly — don't
   invent values or paper over gaps with placeholders that look real.
+- **No self-attribution, anywhere** (operator, 2026-12-18). Commit messages
+  carry no `Co-Authored-By` line and no session link or other trailer naming
+  Claude. Pull-request descriptions carry no "Generated with Claude Code"
+  line and no session link.
 
 ## 8. Where things go
 
@@ -420,13 +451,14 @@ built on in V2 work until it has been vetted, and the result recorded:
 | A throwaway experiment | `spikes/<yyyy-mm>-<slug>/` |
 | A physical measurement or spike result | `docs/phase_logs/` |
 | A research or review report | `docs/research/<topic>_<date>/` |
+| The stages of work | `docs/roadmap.md` (operator accepts changes, §7.3) |
+| A change to the direction | An ADR first, then `docs/direction.md` in the same change (§7.7) |
+| A document that no longer describes current work | `docs/archive/`, by `git mv`, keeping its name |
+| A rejected, superseded or retired ADR | `docs/adr/retired/`, by `git mv`, keeping its name |
+| A module's vetting outcome | Its row in `docs/research/v1_code_vetting_2026-12-18/README.md` (§7.6) |
 | New BO acquisition strategy | `src/fanopt/bo/` |
-| New CadQuery primitive | `src/fanopt/geometry/primitives.py` or `fields.py` |
-| New SU2 config template | `configs/su2/*.cfg.j2` + renderer in `src/fanopt/cfd/configs.py` |
-| New locked geometry constant | `src/fanopt/geometry/schema.py` + a test in `tests/test_geometry/test_schema.py` |
-| New CFD tier constant | `src/fanopt/cfd/configs.py` `TIER_SPECIFIC` or `CROSS_TIER` |
-| New retired phrase to gate | `docs/retired_phrases.yaml` + verify `tests/test_audit/test_no_stale_architecture_refs.py` |
-| New Pareto objective | `src/fanopt/bo/pareto.py` + tests |
+| New locked constant | The accepted ADR that sets it + a code constant in the module that owns it, with a test (§3) |
+| New solver config template | `configs/<tool>/*.cfg.j2` + a renderer in `src/fanopt/<tool>/configs.py` (§4.2), under the simulation ADR |
 | New JSONL ledger field | `src/fanopt/utils/ledger.py` `LedgerRow` dataclass + bump `SCHEMA_VERSION` |
 | A print build | `print_ready/`, under a new versioned filename |
 
@@ -438,8 +470,8 @@ built on in V2 work until it has been vetted, and the result recorded:
   code pass (§5.4).
 - Don't rank designs with, or build on, the V1 simulation results as wind
   data (§1.2).
-- Don't build on a V1 module that the vetting ledger has not marked verified
-  (§7.6).
+- Don't build on a module that the vetting ledger does not mark
+  "kept — verified" (§7.6).
 - Don't add a non-printed part to the fan while a printed alternative is
   untested (§1.1 tiers).
 - Don't use inline imports, anywhere, ever — including inside `try`/`except`,
@@ -449,17 +481,19 @@ built on in V2 work until it has been vetted, and the result recorded:
 - Don't introduce circular imports. Push the shared piece down into a
   lower-level module.
 - Don't put logic in notebooks. Refactor into `src/fanopt/` + tests first.
-- Don't edit `docs/report-final.md` without explicit operator authorization
-  for a specific additive edit.
-- Don't edit `docs/retired_phrases.yaml` to make a test pass.
+- Don't edit anything under `docs/archive/`. Don't edit a file under
+  `docs/adr/retired/` beyond its status line and path-only link fixes (§7.3).
+- Don't treat anything under `docs/archive/` or `docs/adr/retired/` as a
+  plan, a rule or a result.
 - Don't declare work "done" until the §7.1 verification pass completes.
-- Don't bypass `tests/test_audit/test_no_stale_architecture_refs.py` if a
-  catalog regex fires — either fix the code's phrasing or extend the
-  allow-list with a justified disclaimer; do not delete the entry.
 - Don't invent values to fill in missing measurements, citations, or
   reference data. Mark the gap and surface it.
-- Don't sign or add yourself to commit messages, for example never add 'Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>'
-- In code for the V1 / V1.1 fan (until a V2 architecture ADR says otherwise):
-  don't drill a pivot hole through the rib; don't add `rib_base_width` /
-  `rib_tip_width` as BO variables (locked to 4 mm / 6 mm per H12); don't
-  reintroduce 14-blade or rib-crank architectures.
+- Don't attribute work to yourself anywhere (operator, 2026-12-18): no
+  `Co-Authored-By` line, session link or other trailer naming Claude in a
+  commit message, and no "Generated with Claude Code" line or session link
+  in a pull-request description.
+- Don't carry a V1 design constraint into new design work as if it were a
+  rule. The V1 constraints (no pivot hole through the rib, fixed rib widths,
+  no 14-blade or rib-crank layouts) applied to the V1 / V1.1 fan, whose code
+  is at `v1-final`. The next fan's constraints are set by the architecture
+  ADR (§3).

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "fanopt"
 version = "1.0.0"
-description = "3D-printed folding hand fan designed by Bayesian optimization over 3D CFD plus per-blade topology optimization"
+description = "Folding 3D-printed hand fan designed by optimization: the vetted modules kept after the V1 retirement (docs/direction.md, ADR-0013)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -23,11 +23,6 @@ classifiers = [
 dependencies = [
     "numpy>=1.26",
     "scipy>=1.11",
-    "matplotlib>=3.8",
-    "pyyaml>=6.0",
-    "jinja2>=3.1",
-    "jsonschema>=4.21",
-    "tqdm>=4.66",  # progress bars (phase 4 campaign + phase 5 verification)
 ]
 
 [project.optional-dependencies]
@@ -39,17 +34,15 @@ bo = [
     "numpyro>=0.13",
 ]
 cfd = [
-    "vtk>=9.3",
-    "meshio>=5.3",
+    "gmsh>=4.12",
 ]
 topopt = [
-    # FEniCSx is conda-only on macOS; install via environment.yml.
     "scikit-fem>=9",
 ]
 stl = [
-    # marching cubes for the TO density field -> printable watertight STL (geometry/to_stl.py, print_blade.py).
+    # marching cubes for the TO density field -> printable watertight STL (geometry/to_stl.py, voxel_mesh.py).
     "scikit-image>=0.22",
-    # manifold-preserving mesh simplification for the print blade (geometry/print_blade.py).
+    # manifold-preserving mesh simplification for the print blade (geometry/voxel_mesh.py).
     "manifold3d>=3.0",
 ]
 dev = [
@@ -62,9 +55,6 @@ dev = [
     "pre-commit>=3.7",
 ]
 
-[project.urls]
-"Plan (R11)" = "docs/plan_R11.md"
-
 [tool.setuptools]
 package-dir = { "" = "src" }
 
@@ -75,12 +65,6 @@ include = ["fanopt*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config -n auto"
-markers = [
-    "slow: marks tests as slow (deselect with -m 'not slow')",
-    "cfd: requires SU2 binary on PATH",
-    "topopt: requires FEniCSx / CalculiX",
-    "audit: prose-vs-locks gates run as part of Round-N reviews",
-]
 
 [tool.coverage.report]
 # Lines we don't expect tests to hit: __main__ guards (run-as-script only)

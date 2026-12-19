@@ -93,3 +93,16 @@ def test_failed_export_raises(tmp_path, monkeypatch, fake):
             model=tmp_path / "m.stl", out=tmp_path / "t.3mf", machine="M", process="P", filament="F",
             bambu=tmp_path / "bambu", profiles=_profiles(tmp_path / "prof"),
         )  # fmt: skip
+
+
+def test_refuses_to_overwrite_an_existing_template(tmp_path, monkeypatch):
+    fake = _FakeBambu()
+    monkeypatch.setattr(make_bambu_template.subprocess, "run", fake)
+    out = tmp_path / "t.3mf"
+    out.write_text("an earlier template")
+    with pytest.raises(FileExistsError):
+        make_bambu_template.run(
+            model=tmp_path / "m.stl", out=out, machine="M", process="P", filament="F",
+            bambu=tmp_path / "bambu", profiles=_profiles(tmp_path / "prof"),
+        )  # fmt: skip
+    assert out.read_text() == "an earlier template" and fake.calls == []

@@ -26,6 +26,7 @@ The first quarter-stroke starts from rest impulsively, so it may read higher tha
 
 - Mesh: the saved V1 flat-blade probe mesh, `data/stage2_probe/flat_coarse/blade.su2` (19,095 points,
   97,735 cells; not tracked in git, so `runs/` holds a copy and is ignored).
+- Tracked copy of that mesh (ADR-0013 decision 21): `mesh/blade.su2.gz`; unpack with `gunzip -c mesh/blade.su2.gz > runs/blade.su2`.
 - Solver: SU2 v8.0.1, local single-process build (`~/su2-local/extracted/bin/SU2_CFD`).
 - `cases/flat_v1_settings_20steps.cfg` — the V1 probe settings, 20 steps, as the control.
 - `cases/flat_air_compressible.cfg` — the same compressible solver with these changes only:

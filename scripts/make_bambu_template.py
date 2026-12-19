@@ -37,7 +37,12 @@ def run(
     bambu: Path = BAMBU_APP,
     profiles: Path = BAMBU_PROFILES,
 ) -> Path:
-    """Flatten the three presets, slice ``model`` with them and keep Bambu Studio's exported project."""
+    """Flatten the three presets, slice ``model`` with them and keep Bambu Studio's exported project.
+
+    An existing ``out`` is never overwritten; the check runs before Bambu Studio is started.
+    """
+    if out.exists():
+        raise FileExistsError(f"refusing to overwrite {out}")
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         paths = {}
