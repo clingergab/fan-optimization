@@ -73,7 +73,7 @@ Claims re-checked directly in the repo before this ledger was written:
 | Claim | Check | Result |
 |---|---|---|
 | Valid designs at the thickness bounds are rejected by `blade.feasible` | Decoded every BO-sourced NaN row of the campaign ledger and called `feasible` | 29 of 29 rejected (610 BO rows) |
-| The 0.6d spike recorded a failed physics check as a pass | Read `data/spike_0_6d/results.json` | `closed_form_factor_f1 = 1.11e12` against a tolerance of 2; `closed_form_advisory_ok = false`; `overall_passed = true` |
+| The 0.6d spike recorded a failed physics check as a pass | Read `data/spike_0_6d/results.json` (now `docs/archive/v1_data/spike_0_6d/results.json`) | `closed_form_factor_f1 = 1.11e12` against a tolerance of 2; `closed_form_advisory_ok = false`; `overall_passed = true` |
 | The trust region is centred on one objective's best point | Read `bo/backbone.py:291` | Confirmed (`argmax(y[:, incumbent_objective])`) |
 | The overhang check is inverted | Read `geometry/manufacturability_cad.py:109-121` | Confirmed: flags a down-facing normal only when its downward component is small, so a flat ledge passes |
 | `fan_pose` uses 13.3° per seam | Read imports and `schema.py:239` | Confirmed (`INTER_BLADE_ANGLE_DEG = 13.3`); 13.09 is not in `src/` |

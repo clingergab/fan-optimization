@@ -15,6 +15,8 @@
 >   The magnet test (item 5) is a last-tier option and is not planned.
 > - **Code paths** (`blade_detent.py`, here and in the four reports) name code removed from `main`; it is
 >   at tag `v1-final`.
+> - **Paths and labels in the four reports are as of 2026-11-29.** "W0" and `V2_plan.md` belong to the old
+>   V2 plan, which is superseded.
 
 Question: is the V1.1 seam strip the best way to stop, seal and tie the 11 seams of fan 00, or is
 there something better? Three agent reports and a follow-up note, written in this order:

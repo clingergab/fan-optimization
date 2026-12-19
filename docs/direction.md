@@ -7,7 +7,7 @@ If this page and an accepted ADR disagree, the ADR wins and this page is wrong.
 **Reviews, agent briefs and plans compare against this page and the ADRs it cites, not against a summary
 written for the occasion** (`CLAUDE.md` §7.7).
 
-Last updated: 2026-12-18 (ADR-0014).
+Last updated: 2026-12-18 (ADR-0014 accepted; ADR-0013 carried out).
 
 ## 1. The fan
 
@@ -106,8 +106,11 @@ The binding rules are in `CLAUDE.md`. In brief [ADR-0014 F1–F8]:
 |---|---|---|
 | 2026-12-18 | The direction baseline: sections 1–4 above. Accepted by the operator | ADR-0014 |
 | 2026-12-18 | V1 retired: what is kept, fixed, archived and removed | ADR-0013 |
+| 2026-12-18 | ADR-0013 carried out: verified kernels extracted; 74 modules, the simulation templates, 43 scripts and all notebooks removed from `main` (preserved at tag `v1-final`); V1 documents and withdrawn data moved to `docs/archive/`; the documents that stay corrected. Still to do under it: the six named fixes (its decision 4) and `docs/roadmap.md` (its decision 15) | ADR-0013; `docs/archive/README.md`; the vetting ledger |
+| 2026-12-18 | ADR-0001 to ADR-0005, ADR-0007 and ADR-0008 retired. ADR-0006 (a switch of simulation regime, proposed since 2026-08) rejected in favour of the simulation ADR to come | ADR-0013 decision 18; `docs/adr/retired/` |
+| 2026-12-18 | ADR-0009, ADR-0010 and ADR-0012 stay accepted for the V1.1 comfort-test fan only, until that test is logged | ADR-0013 decisions 18 and 22 |
 | 2026-12-18 | ADR rules, test rule, spikes, vetting rule | `CLAUDE.md` §5.4, §7.2, §7.5, §7.6 |
-| 2026-12-18 | ADR-0011 (V1 data stays valid) rejected | ADR-0011 |
+| 2026-12-18 | ADR-0011 (V1 data stays valid) rejected | ADR-0011 (`docs/adr/retired/`) |
 
 Decisions still to come, each after its evidence: objective (after the evening tests), simulation (after
 the solver spike), architecture (after the print coupons), structure, optimization, measurement.
@@ -120,7 +123,12 @@ the solver spike), architecture (after the print coupons), structure, optimizati
 | Every decision and its status | [`adr/README.md`](adr/README.md) |
 | The operator's statements, verbatim | [`adr/0014-direction-baseline.md`](adr/0014-direction-baseline.md), appendix |
 | Why the direction changed | [`research/architecture_review_2026-12-18/README.md`](research/architecture_review_2026-12-18/README.md) |
-| Which V1 code can be reused | [`research/v1_code_vetting_2026-12-18/README.md`](research/v1_code_vetting_2026-12-18/README.md) |
+| Which V1 code was kept, and what may be built on | [`research/v1_code_vetting_2026-12-18/README.md`](research/v1_code_vetting_2026-12-18/README.md) |
+| What is where under `docs/` | [`README.md`](README.md) |
+| Retired and rejected decisions | [`adr/retired/`](adr/retired/), listed in [`adr/README.md`](adr/README.md) |
+| V1 plans, reviews and spike documents (not current) | [`archive/README.md`](archive/README.md) |
+| V1 result files kept as records (not wind data) | [`../data/README.md`](../data/README.md) |
+| V1 code | The git tag `v1-final` |
 | Experiments in progress | [`../spikes/README.md`](../spikes/README.md) |
 | Measurements of the printed fans | [`phase_logs/v2_w0_ground_truth.md`](phase_logs/v2_w0_ground_truth.md) |
 | The stages of work | `roadmap.md` (to be written under ADR-0013, decision 15); until then, the review's roadmap section |
