@@ -62,9 +62,9 @@ jobs:
         # A per-test limit, so a test that stalls fails by name instead of hanging the job.
         run: >
           python -m pytest -q --timeout=180 --timeout-method=thread --durations=15
-          --cov=fanopt --cov=scripts --cov-report=
+          --cov=fanopt --cov=scripts --cov-branch --cov-report=
 
-      - name: Coverage of each file (CLAUDE.md 5.1, more than 80 % of lines)
+      - name: Coverage of each file (CLAUDE.md 5.1, more than 80 % of lines and branches)
         # File by file, because a threshold on the total lets one well-covered file hide another.
         # A file that no test imports has no data, or 0 %, and fails too.
         run: |
