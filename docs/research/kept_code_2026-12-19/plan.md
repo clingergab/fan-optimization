@@ -1106,6 +1106,14 @@ by coverage already (section 0).
 | ruff, black, mypy | Configured in pre-commit; not run in CI; not installed locally, so their state on `main` is **not measured** | Out of this plan's scope; noted |
 | Pre-commit hook versions (ruff 0.4.8, black 24.4.2, mypy 1.10.0) | Pinned by `rev` | No change |
 
+**Done 2026-12-19:** rows 1, 2 and 4. `types-PyYAML` removed from the mypy hook (nothing imports `yaml`).
+`pytest-timeout>=2` added to the `dev` extra, pinned at 2.4.0 in `constraints-ci.txt` (the version in the
+"Environment record" step of the last green run on `main`, run 50476581057) and dropped from the
+workflow's install line. The `stl` extra's comment names `voxel_mesh.py` only. Also pinned:
+`coverage==7.18.0`, the version that same run resolved, because the gate of 5.1 now depends on it. 5.2:
+no marker is declared and none is used, so there was nothing to remove. Left as they are, as the table
+says: the version and "Beta" classifier, ruff/black/mypy in CI, the hook versions.
+
 ### 5.5 Python floor against the numpy pin
 
 Checked against package metadata, not memory [M]: numpy 2.4.6 `Requires-Python >=3.11`; so do scipy
