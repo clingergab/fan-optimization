@@ -37,6 +37,7 @@ test, what is open) read [`../direction.md`](../direction.md), which cites these
 | ADR | Decision | Scope and status |
 |---|---|---|
 | [ADR-0013](0013-v1-retirement.md) — Retire V1: what is kept, fixed, archived and removed | 16 modules stay on `main` (5 verified, 5 kept frozen until a listed change, 6 with a named fix); verified kernels were extracted from 4 more into 3 new modules; 74 modules, every SU2 template, 43 scripts and all notebooks were removed with their tests; V1 documents moved to [`../archive/`](../archive/README.md); ADR-0001 to 0005, 0007 and 0008 were retired and ADR-0006 rejected. File lists (an execution record, not part of the decision): [`0013-v1-retirement-lists.md`](0013-v1-retirement-lists.md). Where the outcome differs from the ADR's text: [the execution record](../research/adr_0013_execution_2026-12-18/README.md) | **Accepted** by the operator on 2026-12-19 in its amended text ("accept the revision"); the first draft on 2026-12-18 ("yep im ok with both ADRs"). Removed code is preserved at the tag `v1-final`. Still to do under it: the six named fixes (its decision 4), `docs/roadmap.md` (its decision 15) and the archiving of `V2_plan.md` and `V2_backlog.md` that follows the roadmap |
+| [ADR-0014](0014-direction-baseline.md) — Direction baseline: the operator's statements of 2026-11-25 to 2026-12-19 | What the fan is, what is being optimized and how the work is done, as rows marked Decided, Working assumption, Pending or Open, each Decided row tied to the operator's words (quoted verbatim in its appendix). Summarised row for row in [`../direction.md`](../direction.md) | **Accepted** (operator, 2026-12-19: "otherwise i think im good with the ADR", after one change: the pivot pin may be a non-printed part). Only its rows marked Decided are decisions; the others are working assumptions, pending or open |
 | [ADR-0009](0009-v1-1-tail-below-the-pivot.md) — V1.1: a tail below the pivot | The V1 blade is extended below the pin with a flat tail that rests in the palm | **Accepted**, for the **V1.1 comfort-test fan only**. See the note below |
 | [ADR-0010](0010-v1-1-open-stop-and-seam-seal.md) — V1.1: open stop at the design angle, and seam sealing | A strip across each seam to stop the fan at its design angle and seal the gaps. Its first decision (moving the detent) was superseded by ADR-0012 | **Accepted**, for the **V1.1 comfort-test fan only**. See the note below |
 | [ADR-0012](0012-v1-1-settled-tail-and-detent.md) — V1.1 settled: a 22 mm tail, and the detent unchanged | Settles ADR-0009's tail at 22 mm and keeps the V1 detent | **Accepted**, for the **V1.1 comfort-test fan only**. See the note below |
@@ -46,7 +47,7 @@ does not amend them. An accepted ADR is changed only by a later accepted ADR, th
 
 - They apply to the **V1.1 fan only**. They are not decisions about the next fan's design.
 - **The V1.1 fan has not been printed.** Its flat version is to be printed once, without the glued strip,
-  as a test of the tail (ADR-0014, proposed, row H1): the operator left the choice to Claude, so this is a
+  as a test of the tail (ADR-0014 row H1): the operator left the choice to Claude, so this is a
   working assumption, not an operator decision. The test is defined in `spikes/2026-12-tail-test/README.md`.
 - **The glued strip is not part of any fan design.** For the next fan, a
   non-printed seal is used only if it is found that there is no printed way (ADR-0014 rows A1 and D3,
@@ -68,7 +69,7 @@ ADR is right and this page is to be corrected.
 ### Decisions still to come
 
 Nothing below is decided, and no code may assume an answer (`CLAUDE.md` §7.2). Each gets its own ADR after
-its evidence is in. The rows are those of ADR-0014, which is itself proposed; the state of every row is in
+its evidence is in. The rows are those of ADR-0014; the state of every row is in
 [`../direction.md`](../direction.md).
 
 | Subject | Rows of ADR-0014 not yet decided | Waits on |
@@ -86,9 +87,7 @@ its evidence is in. The rows are those of ADR-0014, which is itself proposed; th
 
 ## Proposals
 
-| ADR | What it proposes | Status |
-|---|---|---|
-| [ADR-0014](0014-direction-baseline.md) — Direction baseline: the operator's statements of 2026-11-25 to 2026-12-19 | What the fan is, what is being optimized and how the work is done, as rows marked Decided, Working assumption, Pending or Open, each Decided row tied to the operator's words (quoted verbatim in its appendix). Summarised row for row in [`../direction.md`](../direction.md) | **Proposed** (2026-12-18; revised 2026-12-19 after the secondary review; awaiting the operator's acceptance in words). It was marked as in force on 2026-12-18 on the strength of a merge, which is not acceptance |
+None at present.
 
 ---
 

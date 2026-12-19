@@ -3,16 +3,17 @@
 This is the single overview of the project's direction. It summarises
 [ADR-0014](adr/0014-direction-baseline.md) row for row, and is updated in the same change as any ADR.
 
-**ADR-0014 is proposed and is awaiting the operator's acceptance in words.** It was revised on 2026-12-19
-after a secondary review found that the first text overstated what the operator had said. Until it is
-accepted, this page is a summary of a proposal: the rows marked Decided are the ones that quote the
-operator, and those quotes (in ADR-0014's appendix) are the authority. If this page and an ADR disagree,
+**ADR-0014 was accepted by the operator on 2026-12-19** ("otherwise i think im good with the ADR", after
+one change: the pivot pin may be a non-printed part). It had been revised that day after a secondary review
+found that the first text overstated what the operator had said. The rows marked Decided are the ones that
+quote the operator, and those quotes (in ADR-0014's appendix) are the authority; rows in any other state
+are not decisions. If this page and an ADR disagree,
 the ADR wins and this page is wrong. If an ADR and a quote disagree, the quote wins.
 
 **Reviews, agent briefs and plans compare against this page and the ADRs it cites, not against a summary
 written for the occasion** (`CLAUDE.md` §7.7).
 
-Last updated: 2026-12-19 (ADR-0014 revised and proposed again; ADR-0013 accepted in its amended text).
+Last updated: 2026-12-19 (ADR-0014 accepted; ADR-0013 accepted in its amended text).
 
 ## How to read the states
 
@@ -48,7 +49,7 @@ optimization.
 | A6 | The printer is a Bambu Lab H2C. Two nozzles is the operator's "i think"; the build volume of about 330 × 320 × 325 mm is the review's figure and has not been checked against the printer | Fact |
 | A7 | An optimized fan "should at least be as good as a store bought fan" | Decided |
 | A8 | How "at least as good as a store-bought fan" is measured: which store fans, and which quantities | Open (measurement ADR) |
-| A9 | Whether the pivot pin may be a non-printed part. Nobody has asked the operator | Open |
+| A9 | The pivot pin, the part inserted to hold the blades, may be a non-printed part, such as a bought metal pin | Decided |
 
 ## 2. What is being optimized
 
@@ -161,7 +162,7 @@ The binding rules are in `CLAUDE.md`.
 | 2026-12-18 | ADR-0009, ADR-0010 and ADR-0012 stay accepted for the V1.1 fan only | ADR-0013 decisions 18 and 22 |
 | 2026-12-19 | A secondary review found that ADR-0014 overstated the operator; the operator answered seven questions | [`research/adr_0013_execution_2026-12-18/`](research/adr_0013_execution_2026-12-18/README.md), files 4–7 |
 | 2026-12-19 | ADR-0013 accepted in its amended text ("accept the revision") | ADR-0013 status line |
-| 2026-12-19 | ADR-0014 revised against the operator's answers and proposed again. Not accepted yet | ADR-0014 |
+| 2026-12-19 | ADR-0014 revised against the operator's answers, then accepted by the operator with one change (the pivot pin may be a non-printed part) | ADR-0014 |
 
 Decisions still to come, each as its own ADR after its evidence: objective, simulation, architecture, TO
 formulation, optimization, measurement. What each waits on is in [`adr/README.md`](adr/README.md).

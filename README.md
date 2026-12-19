@@ -28,8 +28,8 @@ What followed:
 - **The direction is written down.** [`docs/direction.md`](docs/direction.md) and
   [ADR-0014](docs/adr/0014-direction-baseline.md) record what the fan is, what is optimized (wind forward,
   from the fan's base to its tip, and swing effort) and how the work is done, each line marked by whether
-  the operator decided it. ADR-0014 is a proposal: it was revised on 2026-12-19 and awaits the operator's
-  acceptance. Nothing about the next fan's architecture, the simulation or the exact objective (including
+  the operator decided it. ADR-0014 was revised on 2026-12-19 and accepted by the operator that
+  day. Nothing about the next fan's architecture, the simulation or the exact objective (including
   how wind and effort are combined) is decided yet; each waits for its own decision record after its
   evidence is in.
 - **V1 is retired** ([ADR-0013](docs/adr/0013-v1-retirement.md)). Every module that stays on `main` was

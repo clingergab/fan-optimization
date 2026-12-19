@@ -4,6 +4,8 @@
 seal the seams). The numbers marked *provisional* are set by the tests listed under Open. Superseded in
 part by [ADR-0012](0012-v1-1-settled-tail-and-detent.md): decision 1 (shifting and tightening the detent)
 no longer holds; the detent stays as in V1 and the seam strip sets the open angle. Decisions 2–3 stand.
+Superseded in part by [ADR-0014](0014-direction-baseline.md) (2026-12-19): decisions 2–3 apply to the V1.1
+fan only, and the glued strip is not part of any fan design (rows A1, D3).
 **Related:** ADR-0009 (tail), ADR-0011 (reference fan),
 `docs/research/seam_options_2026-11-29/` (options, reviews and the half-pitch strip).
 

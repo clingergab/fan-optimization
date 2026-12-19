@@ -15,12 +15,12 @@ proposal and is not in force.
 
 ## 1. Project
 
-### 1.1 Vision (a summary of ADR-0014, which is proposed)
+### 1.1 Vision (a summary of ADR-0014)
 
 **The full statement of the direction is [`docs/direction.md`](docs/direction.md):** each line is marked
 Decided, Working assumption, Pending or Open, and cites its row of `docs/adr/0014-direction-baseline.md`.
-The operator's own words are in that ADR's appendix. **ADR-0014 is proposed and awaits the operator's
-acceptance in words** (§7.2). This section is a summary written by Claude; if it differs from
+The operator's own words are in that ADR's appendix. **ADR-0014 was accepted by the operator on
+2026-12-19** (§7.2); only its rows marked Decided are decisions. This section is a summary written by Claude; if it differs from
 `docs/direction.md`, that page wins, and if either differs from a quote of the operator's, the quote wins.
 
 A folding hand fan, ideally **completely 3D printed**, comfortable to hold and
@@ -480,7 +480,7 @@ checks).
 ### 7.7 Reviews and briefs cite written sources
 
 - A review, an agent brief or a plan compares against `docs/direction.md` and
-  the accepted ADRs, read from the repository. While ADR-0014 is proposed, its
+  the accepted ADRs, read from the repository. ADR-0014's
   rows are compared against with their states: a Decided row by its quote, the
   others as not decided. It does not rely on a summary
   of the direction written for the occasion, or on what a session remembers.

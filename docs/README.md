@@ -10,7 +10,7 @@ decisions are in the ADRs, and [`direction.md`](direction.md) summarises them.
 |---|---|
 | [`direction.md`](direction.md) | The direction in one place: what is decided, what is a working assumption, what is waiting on a test, what is open, and the order of work. Start here |
 | [`adr/README.md`](adr/README.md) | The index of decision records (ADRs): which are in force, which decisions are still to come, and which are retired |
-| [`adr/0014-direction-baseline.md`](adr/0014-direction-baseline.md) | The direction baseline, with the operator's statements verbatim. **Proposed** (revised 2026-12-19); it awaits the operator's acceptance in words |
+| [`adr/0014-direction-baseline.md`](adr/0014-direction-baseline.md) | The direction baseline, with the operator's statements verbatim. **Accepted** by the operator on 2026-12-19 (revised that day after the secondary review) |
 | [`adr/0013-v1-retirement.md`](adr/0013-v1-retirement.md) | The retirement of V1: what was kept, fixed, archived and removed |
 | [`../CLAUDE.md`](../CLAUDE.md) | The binding rules for decisions, code, tests and experiments |
 | [`research/architecture_review_2026-12-18/README.md`](research/architecture_review_2026-12-18/README.md) | The review that reset the direction: its findings are the evidence. A note at its top lists what has been decided since |

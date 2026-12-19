@@ -1,7 +1,9 @@
 # ADR-0014 — Direction baseline: the operator's statements of 2026-11-25 to 2026-12-19
 
-**Status:** Proposed (2026-12-18; revised 2026-12-19 after the secondary review; awaiting the operator's acceptance in words)
-**Supersedes:** nothing while it is Proposed. If the operator accepts it, it supersedes **in part**
+**Status:** Accepted (operator, 2026-12-19). The operator's words, after one change (the pivot pin may be a
+non-printed part, row A9): "otherwise i think im good with the ADR" (Q36). First proposed 2026-12-18;
+revised 2026-12-19 after the secondary review.
+**Supersedes:** **in part**
 ADR-0009 (its section "Why the V1 optimization results still apply") and ADR-0010 (decisions 2–3, for any
 fan other than V1.1). ADR-0009, ADR-0010 and ADR-0012 stay in force for the V1.1 fan only; how this ADR
 relates to them is the section "Relation to ADR-0009, ADR-0010 and ADR-0012" below.
@@ -63,7 +65,7 @@ give where.
 | A6 | The printer is a Bambu Lab H2C. Two nozzles is the operator's "i think". The build volume of about 330 × 320 × 325 mm is the figure used in the review; it is not from the operator and has not been checked against the printer | Fact (the model: the operator, Q4. The nozzle count and build volume are unchecked) | Q4; review README |
 | A7 | An optimized fan "should at least be as good as a store bought fan" | Decided | Q19 |
 | A8 | How "at least as good as a store-bought fan" is measured: which store fans, and which quantities | Open (measurement ADR) | — |
-| A9 | Whether the pivot pin may be a non-printed part. Nobody has asked the operator | Open | — |
+| A9 | The pivot pin, the part inserted to hold the blades, may be a non-printed part, such as a bought metal pin | Decided | Q36 |
 
 ### B. The objective
 
@@ -401,3 +403,11 @@ which took them from the secondary review):
   blades builds (which also gives some minimal baseline comparison against store fans - although i'd mark it
   unreliable for wind and such since it still relies on our V1 rules and assumptions and will probably have
   gaps and such...), or just test it on the new blade. what do you think is most useful?"
+- **Q36 (2026-12-19), on the pivot pin and on accepting this ADR:** "for the ADR 14: the Pin (thats inserted
+  to hold the blades) can be non printed, like a metalic item i buy... otherwise i think im good with the
+  ADR"
+- **Q37 (2026-12-19), on the tail's shape,** recorded because it bears on row A3 and on the tail test (H1):
+  "i dont love that the tail is just an extention parallel (top and bottom) to the plate ... unlike the
+  angle of the rest of blade... i feel that the tail should maybe somewhat continue the angle of the blade,
+  or be adjusted so its not just a continuation of the bottom while ignoring the top... or something...
+  not sure... you can advise, i just dont think the current version works..."
