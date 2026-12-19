@@ -22,11 +22,11 @@ from scipy.sparse import csc_matrix
 from scipy.sparse.linalg import spsolve
 
 __all__ = [
-    "SHEAR_CORRECTION",
     "DOF_PER_NODE",
+    "SHEAR_CORRECTION",
     "PlateMesh",
-    "element_stiffness_unit",
     "assemble_global_stiffness",
+    "element_stiffness_unit",
     "solve_displacements",
 ]
 

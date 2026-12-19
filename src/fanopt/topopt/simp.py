@@ -20,11 +20,11 @@ import numpy as np
 from scipy.sparse import csr_matrix
 
 __all__ = [
-    "simp_modulus",
-    "build_density_filter",
     "apply_filter",
+    "build_density_filter",
     "oc_update",
     "oc_update_unstructured",
+    "simp_modulus",
 ]
 
 

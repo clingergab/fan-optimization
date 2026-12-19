@@ -14,7 +14,7 @@ import hashlib
 import json
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -22,16 +22,16 @@ from typing import Any
 import numpy as np
 
 __all__ = [
-    "SCHEMA_VERSION",
     "DEFAULT_HASH_PRECISION",
-    "Tier",
-    "Status",
+    "SCHEMA_VERSION",
     "FailureCode",
     "LedgerRow",
-    "design_hash",
+    "Status",
+    "Tier",
     "append_row",
-    "read_rows",
     "dedupe_by_design_hash",
+    "design_hash",
+    "read_rows",
 ]
 
 
@@ -51,7 +51,8 @@ class Tier(int, Enum):
     TIER_ONE = 1  # 3D unsteady CFD
 
 
-class Status(str, Enum):
+# Not StrEnum: that changes str() and format() of the members, which rows on disk depend on.
+class Status(str, Enum):  # noqa: UP042
     """Final status of an evaluation row."""
 
     OK = "ok"
@@ -61,7 +62,7 @@ class Status(str, Enum):
     REJECTED_PRE_CFD = "rejected_pre_cfd"
 
 
-class FailureCode(str, Enum):
+class FailureCode(str, Enum):  # noqa: UP042
     """Enum of expected failure modes. None if status == OK.
 
     Add new codes here as failure modes are discovered; do NOT use bare
@@ -308,9 +309,9 @@ def _timestamp_instant(row: dict[str, Any]) -> datetime:
     """
     text = row.get("timestamp_iso")
     if not text:
-        return datetime.min.replace(tzinfo=timezone.utc)
+        return datetime.min.replace(tzinfo=UTC)
     parsed = datetime.fromisoformat(text)
-    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=timezone.utc)
+    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=UTC)
 
 
 def dedupe_by_design_hash(

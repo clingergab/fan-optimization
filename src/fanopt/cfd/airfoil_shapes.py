@@ -13,10 +13,10 @@ from __future__ import annotations
 import math
 
 __all__ = [
-    "NACA0012_T",
     "NACA0012_CHORD",
-    "naca0012_y",
+    "NACA0012_T",
     "airfoil_polyline",
+    "naca0012_y",
 ]
 
 

@@ -23,15 +23,15 @@ from __future__ import annotations
 import numpy as np
 
 __all__ = [
-    "orthotropic_stiffness",
-    "transversely_isotropic_stiffness",
-    "isotropic_stiffness",
-    "in_plane_shear_modulus",
-    "stress_bond_matrix",
-    "rotate_stiffness",
-    "weak_axis_normal_stress",
-    "interlaminar_shear",
     "failure_index",
+    "in_plane_shear_modulus",
+    "interlaminar_shear",
+    "isotropic_stiffness",
+    "orthotropic_stiffness",
+    "rotate_stiffness",
+    "stress_bond_matrix",
+    "transversely_isotropic_stiffness",
+    "weak_axis_normal_stress",
 ]
 
 # Voigt slot of the material-frame build (weak) axis normal stress σ33.

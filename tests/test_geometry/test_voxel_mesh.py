@@ -206,7 +206,7 @@ def _shells():
 
 
 def test_drop_sliver_shells_removes_the_speck():
-    v, f = drop_sliver_shells(*_shells())
+    v, _ = drop_sliver_shells(*_shells())
     assert v.max() < 6 * MM
 
 

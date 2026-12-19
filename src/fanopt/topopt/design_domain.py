@@ -27,14 +27,15 @@ from scipy.spatial import cKDTree
 
 __all__ = [
     "DesignDomain",
-    "tet_centroids_and_volumes",
     "build_density_filter_unstructured",
     "classify_frozen_skin",
-    "revolution_material_frames",
     "global_material_frame",
+    "revolution_material_frames",
+    "tet_centroids_and_volumes",
 ]
 
 _PIN_AXIS = np.array([0.0, 0.0, 1.0])
+_RADIAL_DIR = np.array([1.0, 0.0, 0.0])
 
 
 @dataclass(frozen=True)
@@ -190,7 +191,7 @@ def revolution_material_frames(
 
 
 def global_material_frame(
-    radial_dir: np.ndarray = np.array([1.0, 0.0, 0.0]), pin_axis: np.ndarray = _PIN_AXIS
+    radial_dir: np.ndarray = _RADIAL_DIR, pin_axis: np.ndarray = _PIN_AXIS
 ) -> np.ndarray:
     """Single material frame for every element: weak axis = width at ``radial_dir``.
 

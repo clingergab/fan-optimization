@@ -18,12 +18,12 @@ from scipy.optimize import least_squares
 __all__ = [
     "BladeSheet",
     "PrintMassModel",
-    "mean_thickness_m",
     "areal_density_kg_m2",
     "blade_mass_kg",
-    "fit_print_mass_model",
-    "fan_inertia_wrist_kgm2",
     "fan_com_wrist_m",
+    "fan_inertia_wrist_kgm2",
+    "fit_print_mass_model",
+    "mean_thickness_m",
 ]
 
 

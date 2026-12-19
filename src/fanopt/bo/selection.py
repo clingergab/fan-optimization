@@ -11,7 +11,7 @@ import numpy as np
 
 from fanopt.cfd.correlation import kendall_tau, spearman_rho
 
-__all__ = ["non_dominated_mask", "select_diverse", "FidelityAgreement", "ranking_agreement"]
+__all__ = ["FidelityAgreement", "non_dominated_mask", "ranking_agreement", "select_diverse"]
 
 
 def non_dominated_mask(y_max: np.ndarray) -> np.ndarray:

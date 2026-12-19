@@ -10,8 +10,8 @@ import numpy as np
 from scipy import stats
 
 __all__ = [
-    "pearson_r2",
     "kendall_tau",
+    "pearson_r2",
     "spearman_rho",
 ]
 

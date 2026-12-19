@@ -24,6 +24,8 @@ def _profiles(root: Path) -> Path:
 
 
 class _FakeBambu:
+    calls: list
+
     def __init__(self, returncode: int = 0, export: bool = True):
         self.returncode, self.export, self.calls = returncode, export, []
 

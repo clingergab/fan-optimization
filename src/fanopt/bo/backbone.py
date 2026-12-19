@@ -35,16 +35,16 @@ from gpytorch.mlls import ExactMarginalLogLikelihood
 __all__ = [
     "SAASBO_DIM_THRESHOLD",
     "TrustRegionState",
-    "to_maximization",
-    "sanitize_objectives",
-    "normalize_objectives",
     "apply_objective_norm",
-    "infer_reference_point",
-    "pareto_mask",
-    "hypervolume",
     "fit_gp",
     "fit_saas_gp",
+    "hypervolume",
+    "infer_reference_point",
+    "normalize_objectives",
+    "pareto_mask",
     "propose_candidates",
+    "sanitize_objectives",
+    "to_maximization",
 ]
 
 _DTYPE = torch.double

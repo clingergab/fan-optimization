@@ -17,14 +17,14 @@ from pathlib import Path
 import numpy as np
 
 __all__ = [
-    "object_model_xml",
+    "filament_density_kg_m3",
     "model_settings_xml",
+    "object_model_xml",
     "plate_centre_mm",
     "resolve_bambu_preset",
-    "write_bambu_project",
-    "with_project_settings",
     "sliced_filament_g",
-    "filament_density_kg_m3",
+    "with_project_settings",
+    "write_bambu_project",
 ]
 
 _OBJECT_PATH = "3D/Objects/object_1.model"
