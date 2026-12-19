@@ -45,15 +45,13 @@ test, what is open) read [`../direction.md`](../direction.md), which cites these
 does not amend them. An accepted ADR is changed only by a later accepted ADR, through its status line.
 
 - They apply to the **V1.1 fan only**. They are not decisions about the next fan's design.
-- **The V1.1 fan has not been printed, and whether it is printed at all is open** (ADR-0014, proposed,
-  row H1): the operator asked "is there any point in printing the v1.1 with the patching, given the
-  failures we discovered? or just move forward with our new vision?". Claude's recommendation, which is
-  not a decision: print the curved V1.1 once without the glued strip, to test the tail; skip the flat
-  control.
-- **Until the operator decides, the glued strip is not part of any fan design.** For the next fan, a
+- **The V1.1 fan has not been printed.** Its flat version is to be printed once, without the glued strip,
+  as a test of the tail (ADR-0014, proposed, row H1): the operator left the choice to Claude, so this is a
+  working assumption, not an operator decision. The test is defined in `spikes/2026-12-tail-test/README.md`.
+- **The glued strip is not part of any fan design.** For the next fan, a
   non-printed seal is used only if it is found that there is no printed way (ADR-0014 rows A1 and D3,
   which quote the operator). For the V1.1 fan, ADR-0010 decisions 2–3 and ADR-0012 call for the strip;
-  it is not fitted until the operator decides row H1.
+  it is not fitted to the tail-test print (row H1).
 - **Where they disagree with later decisions:** ADR-0009's section "Why the V1 optimization results still
   apply" is contradicted by ADR-0013 (the V1 results are not trusted as wind data; ADR-0014 row E1). All
   three name ADR-0011, which is rejected, and code that has been removed. ADR-0014 says how it relates
@@ -62,7 +60,7 @@ does not amend them. An accepted ADR is changed only by a later accepted ADR, th
 - **The code that builds this fan is at the tag `v1-final`,** not on `main`. The print files already exist
   in `print_ready/`.
 - Under ADR-0013 (decision 18 and "Open") they are retired when the V1.1 comfort test is logged. That
-  test has no written protocol (ADR-0014 row H2), and whether it happens depends on row H1.
+  test is the tail test of ADR-0014 rows H1 and H2 (`spikes/2026-12-tail-test/README.md`).
 
 This table is an index. The ADR files are the authority: if this page and an accepted ADR disagree, the
 ADR is right and this page is to be corrected.
@@ -78,11 +76,11 @@ its evidence is in. The rows are those of ADR-0014, which is itself proposed; th
 | **Objective** | How wind and effort are combined (B5, open); how far from the fan and over how large a zone forward wind is counted (B6, open); the direction weights and the real stroke (B7, open); effort weighted by direction (B3, working assumption) | Evening tests T1 (the stroke video), T2 (up against down) and T9 (the tuft test) |
 | **Simulation** | The simulation regime (E6, open); starting on printed fans and switching to the simulator once it reproduces measured differences (E3, E5, working assumptions) | The solver go/no-go spike; the first comparison of simulated against measured differences between printed fans |
 | **Architecture** | Whether the printed seal, open stop and hold work (D1, pending); the order of seals to try if they do not (D2, open); blade length, count, overlap, tip outline, thickness (D4, open); whether a co-printed flexible part counts as printed (D5, working assumption); whether the pin may be non-printed (A9, open) | The print coupons C1–C6 |
-| **The grip** | A tail below the pivot that rests in the palm (A3, pending) | A comfort test of a fan with the tail; whether the V1.1 fan is printed for it is open (H1), and the test has no protocol yet (H2) |
+| **The grip** | A tail below the pivot that rests in the palm (A3, pending) | The tail test: the flat V1.1 fan against fan 00 (H1, H2; `spikes/2026-12-tail-test/README.md`) |
 | **TO formulation** (structure) | What TO varies (C2, open); constraints including the seam-gap figure, element type, material model for printed plastic (C4, open) | — |
 | **Optimization** | Design parameterization, optimizer, surrogate models, how AO and TO are coupled (E6, open) | — |
 | **Measurement** | How "at least as good as a store-bought fan" is measured (A8, open); whether and when a swing rig is built (E4, open: deferred by the operator) | The evening tests (how repeatable hand measurements are) |
-| **For the operator** | Whether the V1.1 fan is printed (H1); lights in a later version (A5, to be confirmed); the working rules F5 and F6 | The operator |
+| **For the operator** | Lights in a later version (A5, to be confirmed); the working rules F5 and F6 | The operator |
 
 ---
 

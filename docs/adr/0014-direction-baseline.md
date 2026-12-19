@@ -148,8 +148,8 @@ the operator's exception.
 
 | # | Item | State | Source |
 |---|---|---|---|
-| H1 | Whether the V1.1 fan is printed and tested at all, and if so with or without the glued strip. The operator asked this back: "is there any point in printing the v1.1 with the patching, given the failures we discovered? or just move forward with our new vision?" **Claude's recommendation (a recommendation, not a decision):** print the curved V1.1 once without the glued strip, to test the tail (A3); skip the flat control | Open (the operator's decision) | Q27 |
-| H2 | What the "V1.1 comfort test" is. No document defines a protocol or a pass criterion; ADR-0009 says only "waving V1.1 against fan 00" | Open (with H1) | ADR-0009 |
+| H1 | Whether a V1.1 fan is printed and tested, and how. The operator asked ("is there any point in printing the v1.1 with the patching, given the failures we discovered? or just move forward with our new vision?") and then left the choice to Claude ("i'll let you decide ... what do you think is most useful?"). **Chosen by Claude under that delegation:** print the **flat** V1.1 blade once, twelve blades with the 22 mm tail and **no glued strip**, as a test of the tail (A3). It also gives two rough comparisons, flat against curved and against the store fans, whose wind readings are indications only. The curved V1.1 files are not printed unless the tail result needs them | Working assumption (chosen by Claude under the operator's delegation, 2026-12-19; confirmed or changed by the operator on reading this, and by the tail test itself) | Q27, Q35 |
+| H2 | What the comfort test is: `spikes/2026-12-tail-test/README.md` defines it (swing time until it hurts, fan 00 against the tailed fan, both orders, with a stated pass criterion) | Working assumption (protocol written by Claude; the operator may change it) | Q35, ADR-0009 |
 
 ## Relation to ADR-0009, ADR-0010 and ADR-0012
 
@@ -166,8 +166,8 @@ here in three places:
 - While this ADR is Proposed it supersedes nothing, and a note in the index does not amend an accepted
   ADR. If the operator accepts this ADR, the status lines of ADR-0009 and ADR-0010 are pointed forward to
   it in the same change (`CLAUDE.md` §7.2), for the parts named in the header.
-- **Until the operator decides H1, the glued strip is not part of any fan design:** not of the next fan
-  (A1, D3), and it is not fitted to a V1.1 print.
+- **The glued strip is not part of any fan design:** not of the next fan (A1, D3), and it is not fitted to
+  the V1.1 tail-test print (H1).
 - ADR-0012 keeps the V1 detent unchanged because "the seam strip sets the open angle". Without the strip
   the V1.1 fan has no open stop. That is one of the things H1 has to weigh.
 
@@ -395,3 +395,8 @@ which took them from the secondary review):
   row D3; not in the answers file): the operator pasted text of another Claude session that read "The new
   rule ... puts the ADR-0010 film strip on hold for the fan. Using paper strips as a test tool is still
   fine.", with the words "i thik this is all good".
+- **Q35 (2026-12-19), on which V1.1 test, if any:** "I think i see your point about testing the move of the
+  pins point/tail addition. but i'll let you decide if its worth testing on the curved V1 test, or on a flat
+  blades builds (which also gives some minimal baseline comparison against store fans - although i'd mark it
+  unreliable for wind and such since it still relies on our V1 rules and assumptions and will probably have
+  gaps and such...), or just test it on the new blade. what do you think is most useful?"

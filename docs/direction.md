@@ -42,7 +42,7 @@ optimization.
 |---|---|---|
 | A1 | Ideally the fan is completely 3D printed, as long as that gives a truly optimized printed fan. If it is found that printing alone cannot give a design that folds and opens with no gaps, or cannot give an optimized fan (A7), adding a non-printed part such as the seal is fine. The operator named a second route in the same sentence: "or we do the research". The operator's expectation: "i think from your current findings that it should be possible" | Decided |
 | A2 | A folding hand fan that has to be comfortable to hold and swing. Comfort and the fold are taken into account to set the limits on size | Decided |
-| A3 | The grip is designed for the hand: the pivot sits above a tail that rests in the palm (the direction of ADR-0009 and ADR-0012) | Pending (a comfort test of a fan with the tail; whether the V1.1 fan is printed for it is Open, H1) |
+| A3 | The grip is designed for the hand: the pivot sits above a tail that rests in the palm (the direction of ADR-0009 and ADR-0012) | Pending (a comfort test of a fan with the tail; the flat V1.1 fan is printed for it, H1) |
 | A4 | A cap on total weight: 300 g to start with, counted as the sum of the blades. The operator's reasons: more "will hinder longer usage", and the large store fan "was around 250 or less from what i can recall" (it was weighed at 126.4 g) | Decided |
 | A5 | Lights in the blades come in a later version, without compromising the optimized design. Carried from a superseded document; no statement of the operator's is on record | Open (to be confirmed by the operator in words) |
 | A6 | The printer is a Bambu Lab H2C. Two nozzles is the operator's "i think"; the build volume of about 330 × 320 × 325 mm is the review's figure and has not been checked against the printer | Fact |
@@ -110,11 +110,11 @@ is not filled in unless filling it improves our goal and main objectives..."):
 
 | Row | What | State |
 |---|---|---|
-| H1 | Whether the V1.1 fan is printed and tested at all, and if so with or without the glued strip. The operator asked this back: "is there any point in printing the v1.1 with the patching, given the failures we discovered? or just move forward with our new vision?" **Claude's recommendation (a recommendation, not a decision):** print the curved V1.1 once without the glued strip, to test the tail (A3); skip the flat control | Open (the operator's decision) |
-| H2 | What the "V1.1 comfort test" is. No document defines a protocol or a pass criterion | Open (with H1) |
+| H1 | A V1.1 fan is printed once as a test of the tail: the **flat** blade, twelve with the 22 mm tail, **no glued strip**. Its wind readings against fan 00 and the store fans are indications only. The operator left the choice to Claude | Working assumption (chosen by Claude under the operator's delegation, 2026-12-19) |
+| H2 | The comfort test is defined in `spikes/2026-12-tail-test/README.md` | Working assumption (protocol written by Claude) |
 
-**Until the operator decides H1, the glued strip is not part of any fan design:** not of the next fan
-(A1, D3), and it is not fitted to a V1.1 print. ADR-0009, ADR-0010 and ADR-0012 stay in force for the V1.1
+**The glued strip is not part of any fan design:** not of the next fan (A1, D3), and it is not fitted to
+the V1.1 tail-test print (H1). ADR-0009, ADR-0010 and ADR-0012 stay in force for the V1.1
 fan only; where they differ from the rows above is set out in ADR-0014, "Relation to ADR-0009, ADR-0010
 and ADR-0012".
 
@@ -127,7 +127,7 @@ and ADR-0012".
 | Effort was not in the objective | Minimizing swing effort is part of the goal [B1, Decided]. How it is weighted by direction is a working assumption [B3]; how it is combined with wind is open [B5] | The operator, 2026-12-18 (ADR-0014 Q2) |
 | TO: stiffest shape at a fixed amount of material | Least swing inertia and held weight under the cap [C1, Decided]; integrity includes staying stiff enough to keep the seams closed [C3, Decided]. What TO varies is open [C2] | The operator (ADR-0014 Q7, Q26); the printed blades bent and the seams opened |
 | Seams, stop and grip were assumed to work | Printed seal, stop and hold are the working direction, tested by coupons [D1, Pending] | The printed fan gapped at the seams, had no open stop and hurt the palm |
-| A glued strip was adopted for V1.1 | A non-printed seal only if there is found to be no printed way [A1, D3, Decided]. Whether V1.1 is printed at all is open [H1] | The operator (ADR-0014 Q1, Q19, Q27) |
+| A glued strip was adopted for V1.1 | A non-printed seal only if there is found to be no printed way [A1, D3, Decided]. The flat V1.1 fan is printed once without it, as a tail test [H1] | The operator (ADR-0014 Q1, Q19, Q27) |
 | Decisions lived in plans and chat | Decisions are ADRs, accepted by the operator in words before code depends on them [F2, Decided] | The operator (ADR-0014 Q15, Q22) |
 | About 2,000 tests, none running the solver | Tests are not bent to fit code; V1 code is vetted before reuse; the kept code is brought to the testing requirements before building again [F3, F4, F9, Decided] | The operator (ADR-0014 Q15, Q16, Q23); the tests passed while the simulation was wrong |
 | V1 code and plans on `main` | Only vetted code stays; the rest is removed or archived [F1, Decided; ADR-0013] | The operator (ADR-0014 Q14) |
@@ -205,4 +205,4 @@ architecture review (its stages R0–R5) is a review's proposal and is not in fo
 3. **The decisions that follow from them,** each as an ADR after its evidence: objective, simulation,
    architecture, TO formulation, optimization, measurement.
 
-**Deferred:** the swing rig [E4]. **Open, for the operator:** whether the V1.1 fan is printed [H1].
+**Deferred:** the swing rig [E4]. **Tail test:** the flat V1.1 fan, printed once, without the glued strip [H1, working assumption].

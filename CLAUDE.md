@@ -63,9 +63,10 @@ Whether the pivot pin may be a non-printed part has not been asked (ADR-0014 A9)
 - **V1 is built.** A 12-blade rigid PLA fan (blade design 00) was optimized by
   Bayesian optimization over 3D unsteady SU2 CFD, hollowed by per-design 3D
   SIMP, and printed. **V1.1** (the same blade with a tail below the pin) has
-  print files and has not been printed. Whether it is printed at all, and
-  with or without the glued strip, is open (ADR-0014 H1); until the operator
-  decides, the glued strip is not part of any fan design.
+  print files and has not been printed. Its flat version is to be printed
+  once, without the glued strip, as a test of the tail (ADR-0014 H1, a working
+  assumption; `spikes/2026-12-tail-test/`). The glued strip is not part of any
+  fan design.
 - **V1 is retired (ADR-0013).** The code that designed and built the V1 and
   V1.1 fans is removed from `main` and preserved at the tag `v1-final`. `main`
   holds only code that was vetted (§7.6). Until new modules are written under
