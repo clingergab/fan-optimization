@@ -104,7 +104,7 @@ The binding rules are in `CLAUDE.md`. In brief [ADR-0014 F1–F8]:
 
 | Date | Decision | Record |
 |---|---|---|
-| 2026-12-18 | The direction baseline: sections 1–4 above | ADR-0014 |
+| 2026-12-18 | The direction baseline: sections 1–4 above. Accepted by the operator | ADR-0014 |
 | 2026-12-18 | V1 retired: what is kept, fixed, archived and removed | ADR-0013 |
 | 2026-12-18 | ADR rules, test rule, spikes, vetting rule | `CLAUDE.md` §5.4, §7.2, §7.5, §7.6 |
 | 2026-12-18 | ADR-0011 (V1 data stays valid) rejected | ADR-0011 |
