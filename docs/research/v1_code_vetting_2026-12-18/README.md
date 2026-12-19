@@ -158,7 +158,7 @@ Each row keeps the vetting verdict of 2026-12-18 and gives the module's **outcom
 |---|---|---|
 | `voxel_mesh.py` (new, 2026-12-18) | verified kernels | **Kernels extracted here** from `print_blade.py`: the voxel rebuild and marching-cubes mesh core, with no import of the V1 detent or tail. Coverage 99 %. Known gap: it rasterizes and meshes, but the thresholding step that turns the rasterized field into a solid sat inside V1-specific code and was not extracted; a caller has to supply it |
 | `thickness_squeeze.py` | verified | **Kept — verified** |
-| `to_stl.py` | `write_binary_stl` verified; `carved_blade_mesh` and `laplacian_smooth` defect | **Kept with fix:** remove `carved_blade_mesh` and `laplacian_smooth` (they inflate volume by 1.28×); keep `write_binary_stl`. Fix not yet made |
+| `to_stl.py` | `write_binary_stl` verified; `carved_blade_mesh` and `laplacian_smooth` defect | **Kept — verified** (fix made 2026-12-19): `carved_blade_mesh` and `laplacian_smooth` (they inflated volume by 1.28×) are removed, with their scipy and scikit-image imports and their six tests; `write_binary_stl` is the module's only function. Was: kept with fix (ADR-0013 decision 4) |
 | `bambu_3mf.py` | V1-bound | **Kept frozen until** it sets a per-part extruder for two materials, under the architecture ADR. Its overwrite guard is part of the removal change |
 | `print_plate.py` | V1-bound | **Kept frozen until** it has a bed-fit and overlap check, under the architecture ADR |
 | `print_blade.py` | V1-bound | **Kernels extracted to `geometry/voxel_mesh.py`;** the rest removed (tag `v1-final`); side walls, tip cap and leveling change with the new blade |

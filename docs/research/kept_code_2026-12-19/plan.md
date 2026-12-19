@@ -631,6 +631,10 @@ untouched. Collected count: −6.
 **Risk if not done.** A function documented as "does not alter the geometry" that adds 28 % volume stays
 importable.
 
+**Done 2026-12-19.** Both functions removed; the six tests deleted and `test_write_binary_stl_size_and_count`
+edited as listed; `test_module_exports_only_the_writer` added. Collected 403 → 398. The module docstring
+(2.12) is not yet corrected.
+
 ### 3.7 `utils/ledger.py`: the five named fixes
 
 **Wrong today.** [M, each re-run]
