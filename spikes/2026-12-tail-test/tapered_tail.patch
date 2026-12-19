@@ -1,0 +1,44 @@
+diff --git a/src/fanopt/geometry/blade_tail.py b/src/fanopt/geometry/blade_tail.py
+index 77fa392..78656bd 100644
+--- a/src/fanopt/geometry/blade_tail.py
++++ b/src/fanopt/geometry/blade_tail.py
+@@ -31,6 +31,9 @@ class TailSpec:
+     # Reaches this far past the pin into the blade, so the union is one body.
+     root_overlap_m: float = 0.0005
+     arc_segments: int = 16
++    # Rise of the top edge per metre toward the blade (0 = parallel to the bed). Set to the blade's
++    # own taper so the tail continues both of the blade's edge lines and narrows away from the pin.
++    top_slope: float = 0.1773
+ 
+ 
+ DEFAULT_TAIL_SPEC = TailSpec()
+@@ -52,14 +55,26 @@ def tail_profile_xz(
+     if max(c, r) > spec.length_m:
+         raise ValueError("chamfer and fillet must fit within the tail length")
+     x_end, x_root = pin_x_m - spec.length_m, pin_x_m + spec.root_overlap_m
+-    arc = np.linspace(np.pi, np.pi / 2.0, spec.arc_segments + 1)
+-    fillet = np.column_stack([x_end + r + r * np.cos(arc), width - r + r * np.sin(arc)])
++    slope = spec.top_slope
++    alpha = float(np.arctan(slope))
++
++    def top_z(x: float) -> float:
++        return width + slope * (x - pin_x_m)
++
++    end_height = top_z(x_end)
++    if slope < 0.0 or c + r > end_height:
++        raise ValueError("chamfer + fillet must fit within the tail's end height")
++    # Fillet tangent to the vertical end wall and to the sloped top edge.
++    xc = x_end + r
++    zc = top_z(xc) - r / np.cos(alpha)
++    arc = np.linspace(np.pi, np.pi / 2.0 + alpha, spec.arc_segments + 1)
++    fillet = np.column_stack([xc + r * np.cos(arc), zc + r * np.sin(arc)])
+     pts = [
+         (x_root, 0.0),
+         (x_end + c, 0.0),
+         (x_end, c),
+         *(map(tuple, fillet)),
+-        (x_root, width),
++        (x_root, top_z(x_root)),
+     ]
+     poly = np.array(pts, dtype=float)
+     poly = poly[np.r_[True, np.any(np.abs(np.diff(poly, axis=0)) > 1e-12, axis=1)]]

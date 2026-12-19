@@ -7,13 +7,35 @@ palm. Does adding a 22 mm tail below the pivot make the fan comfortable to hold 
 **Why now:** the new blade's grip depends on the answer (`docs/adr/0014-direction-baseline.md`, row A3), and
 the new blade is weeks away.
 
-**What is printed:** twelve **flat** blades with the 22 mm tail, one plate:
+**What is printed:** twelve **flat** blades with a 22 mm **tapered** tail, one plate:
 
-`print_ready/H2C_plate12_00-FLAT-CONTROL_2026-12-19_V1.1-tail-22_brim-ears.3mf`
+`print_ready/H2C_plate12_00-FLAT_2026-12-19_tail-22-tapered_brim-ears.3mf`
+
+(single blade: `print_ready/P2C_blade_00-FLAT_2026-12-19_tail-22-tapered_thin-20pct_open-13.09_flat-overlap_PLA-15pct.3mf`;
+picture of both tail shapes: `print_ready/tail_shape_comparison_2026-12-19.png`)
 
 Same material and settings as fan 00 (PLA, 15 % infill). **No glued strip.** Check in the slicer preview
 that the plate fits the bed before printing: the layout tool has no bed-fit check, and the file has not been
 sliced. By arithmetic the blades span about 53–297 mm across the bed and 72–248 mm front to back.
+
+**The tail's shape.** The first V1.1 tail (ADR-0012) kept its top edge parallel to its bottom edge, so the
+blade's outline had a kink at the pin. The operator did not think that version works ("the tail should maybe
+somewhat continue the angle of the blade, or be adjusted so its not just a continuation of the bottom while
+ignoring the top", ADR-0014 Q37). In this build both of the blade's edge lines carry on through the pin, so
+the tail narrows away from the pin: 12 mm wide at the pin, about 8 mm at its end, with the same rounded top
+corner and the same 45° corner on the bed side so it still prints without supports. The earlier
+parallel-tail files are kept (`…FLAT-CONTROL_2026-12-18_V1.1-tail-22…` and its plate of
+2026-12-19) and are not the ones to print.
+
+**How it was built.** The blade builder was removed from `main` (ADR-0013), so this was built from the code
+at tag `v1-final` in a scratch checkout, with `tapered_tail.patch` (in this folder) applied to
+`src/fanopt/geometry/blade_tail.py`. The patch adds a slope to the tail's top edge equal to the blade's own
+taper (39 mm of width over 220 mm of length). Command, at `v1-final` with the patch:
+`scripts/build_print_blades.py --name 00_ffe19f9e3e7fa81ba847bbe8 --rib-width-mm 2.0 --thickness-scale 0.8
+--open-pitch-deg 13.09 --flatten-overlap --material pla --flat-meridian --template-settings-only
+--tail-mm 22`, with the shards, TO folder and template as in `docs/print_guide.md`. Checked: the mesh is
+closed, 243.4 × 4.0 × 50.8 mm, 16.86 g at the report's density; identical to the parallel-tail blade from
+the pin to the tip.
 
 **Why the flat one** (chosen by Claude under the operator's delegation, 2026-12-19, ADR-0014 row H1): the part
 held in the hand is the same on the flat and the curved V1.1 blades, so either tests the tail. The flat one
