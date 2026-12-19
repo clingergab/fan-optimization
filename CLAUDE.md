@@ -259,7 +259,10 @@ reference are the right level.
 - Tests mirror the source tree: `tests/test_<area>/test_<module>.py` for
   `src/fanopt/<area>/<module>.py`; `tests/test_scripts/test_<script>.py` for
   `scripts/<script>.py`.
-- Target **>80% line coverage** on every new module. Hard rule: every
+- Target **>80% coverage of lines and branches** on every module (the
+  operator, 2026-12-19: "the goal is to test logic, not lines"; a branch is
+  each way a decision in the code can go). The automated run checks every
+  file separately. Hard rule: every
   **critical path** + every **main business-logic branch** must be covered.
   "Critical" = code that consumes a project lock, gates a decision, or
   produces a print or campaign artifact.
@@ -351,7 +354,8 @@ verification pass is:
 3. *(Retired.)* This step was "run the audit gate". The gate was retired by
    ADR-0013, decision 10 (§5.3). The number is kept so that references to
    step 4 still hold.
-4. **Coverage check** — at least the new modules report >80% line coverage.
+4. **Coverage check** — every module reports >80% coverage of lines and
+   branches.
 
 If any of 1, 2 or 4 fails, the work is not done. Fix and re-verify.
 
