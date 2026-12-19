@@ -20,6 +20,8 @@ decisions are in the ADRs, and [`direction.md`](direction.md) summarises them.
 | [`phase_logs/v2_w1_inertial_effort.md`](phase_logs/v2_w1_inertial_effort.md) | The as-printed mass model, which stands. Its re-ranking of V1 designs is withdrawn (see the note at its top) |
 | [`../spikes/`](../spikes/README.md) | Experiments in progress, each with its question, its prediction and its result |
 | [`../data/README.md`](../data/README.md) | The V1 result files that are kept as records. Not wind data |
+| [`backlog.md`](backlog.md) | Ideas and candidates carried forward from the old V2 plan and backlog, written against the current direction. A list, not a plan: nothing is built from it without an ADR |
+| [`research/v2_plan_review_2026-12-19/`](research/v2_plan_review_2026-12-19/README.md) | The review of the old V2 plan and backlog against the current direction: what agrees, what conflicts, what is carried forward |
 
 ## 2. Being replaced
 

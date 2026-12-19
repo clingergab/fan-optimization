@@ -561,6 +561,7 @@ file. These rules cover what lies between sessions.
 | A throwaway experiment | `spikes/<yyyy-mm>-<slug>/` |
 | A physical measurement or spike result | `docs/phase_logs/` |
 | A research or review report | `docs/research/<topic>_<date>/` |
+| An idea for later, or a candidate for a decision still to come | `docs/backlog.md` (a list, not a plan; nothing is built from it without an ADR) |
 | The stages of work | `docs/roadmap.md` (to be written; the operator accepts it and its changes, §7.3). Until then, the "Order of work" section of `docs/direction.md` |
 | A change to the direction | An ADR first, then `docs/direction.md` in the same change (§7.7) |
 | A document that no longer describes current work | `docs/archive/`, by `git mv`, keeping its name |
