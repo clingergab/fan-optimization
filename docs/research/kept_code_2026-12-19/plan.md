@@ -925,6 +925,10 @@ scope, and where "bring it to the standard" and "frozen until its ADR" pull apar
   right answer an acceptable way for a frozen module to meet the standard until its ADR? The alternative
   is to leave the cantilever untested until then, which is the state the vetting criticised ("the
   cantilever test asserts only that the deflection is positive").
+- **Done 2026-12-19** (the operator's answer, `approval_2026-12-19.md`: yes). The pair of 2.5 is in
+  `tests/test_topopt/test_fea.py`: `test_thin_cantilever_stiffness_error_is_recorded_known_limitation`
+  (0.355 ± 0.01; measured again 0.3546) and `test_thin_cantilever_matches_beam_theory` (strict expected
+  failure, on an assertion error only). `fea.py` is unchanged. Collected +2, one of them expected to fail.
 
 ### 4.2 `topopt/simp.py` — reserved: a new optimizer for the minimum-inertia formulation
 

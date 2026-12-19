@@ -476,3 +476,59 @@ def test_fea_model_uses_the_frames_so_that_a_bar_along_y_is_weak_at_theta_zero_a
     end = np.nonzero(nodes[:, 1] > 1.0 - 1e-12)[0]
     expected = 50.0e3 * 1.0 / modulus_along_y
     assert u[model.basis.nodal_dofs[1, end]] == pytest.approx(expected, rel=1e-9)
+
+
+# --- Added on 2026-12-19 (plan sections 2.5 and 4.1; the operator's answer: state it openly) --
+# The frozen module's known bending error, as a pair: the error as it is, and the right answer
+# as a strict expected failure. fea.py is not changed.
+
+
+def _thin_cantilever_deflection_over_beam_theory() -> float:
+    """Tip deflection ÷ beam theory for a thin strip bent about its weak axis.
+
+    100 × 6 × 2 mm, E = 1.3 GPa, ν = 0 (example values), clamped at x = 0, end shear P spread
+    over the end face along the 2 mm thickness; 50 × 3 × 2 divisions (1,800 elements, two
+    through the thickness). Textbook value (Timoshenko beam): δ = PL³/(3EI) + PL/(κGA) with
+    I = b·t³/12 = 0.006 · 0.002³ / 12 = 4e-12 m⁴, A = b·t = 1.2e-5 m², G = E/2, κ = 5/6.
+    For P = 1 N: 1 · 0.1³ / (3 · 1.3e9 · 4e-12) + 1 · 0.1 / ((5/6) · 0.65e9 · 1.2e-5)
+    = 0.0641026 + 0.0000154 = 0.0641179 m. The deflection read off the model is the
+    work-conjugate one, fᵀu / P.
+    """
+    length, width, thickness, modulus, load = 0.1, 0.006, 0.002, 1.3e9, 1.0
+    inertia = width * thickness**3 / 12.0
+    area = width * thickness
+    theory = load * length**3 / (3.0 * modulus * inertia) + load * length / (
+        (5.0 / 6.0) * (modulus / 2.0) * area
+    )
+    nodes, tets = _box((length, width, thickness), (50, 3, 2))
+    support = np.nonzero(nodes[:, 0] < 1e-12)[0]
+    model = build_fea_model(nodes, tets, isotropic_stiffness(modulus, 0.0), support)
+    forces = _face_traction_forces(nodes, tets, 0, length, [0.0, 0.0, load / area])
+    u, f = solve_displacements(model, forces)
+    return compliance(u, f) / load / theory
+
+
+def test_thin_cantilever_stiffness_error_is_recorded_known_limitation():
+    """A recorded error, not a pass mark. Beam theory says 1.0.
+
+    Linear tetrahedra read 0.355 of it at two elements through the thickness (3_topopt.md
+    §3.1: 0.26–0.85 at the meshes V1 used). This test exists so the error cannot change
+    unnoticed. When the structure ADR replaces the element this test is removed, not loosened.
+    The band ±0.01 is the plan's (measured 0.3546); it keeps the record apart from any ratio a
+    bending-capable element would give.
+    """
+    assert _thin_cantilever_deflection_over_beam_theory() == pytest.approx(0.355, abs=0.01)
+
+
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason=(
+        "ADR-0013 decision 3: linear tetrahedra are too stiff in bending; fea.py is frozen "
+        "until the structure ADR (still to come) replaces the element. When this passes, "
+        "remove the mark and the recorded-error test beside it."
+    ),
+)
+def test_thin_cantilever_matches_beam_theory():
+    """The right answer: tip deflection within 5 % of Timoshenko beam theory."""
+    assert _thin_cantilever_deflection_over_beam_theory() == pytest.approx(1.0, rel=0.05)
