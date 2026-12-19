@@ -29,6 +29,29 @@
 >   ADRs are under `docs/adr/retired/`; most code they name is removed from `main` (tag `v1-final`).
 >   `data/stage2_probe/…` was never tracked in git.
 
+> **Note added 2026-12-19, after the secondary review**
+> (`docs/research/adr_0013_execution_2026-12-18/6_review_adrs_and_direction.md`) **and the operator's
+> answers** (`7_operator_answers_2026-12-19.md` in the same folder). The review below is still left as
+> written. Read it with these corrections:
+>
+> - **ADR-0014 is proposed, not accepted.** The note above says "The operator has since decided"; that
+>   holds for ADR-0013. ADR-0014 was revised on 2026-12-19 and awaits the operator's acceptance in words.
+>   Each of its rows says whether the operator decided it.
+> - **"Also agreed in discussion: build the swing rig before the first batch of printed fans ... the
+>   simulator is the main line if it passes"** (after the operator's answers). The operator did not agree
+>   to the rig: their words were "altough im not sure about this: it doesnt actually mimmic or test my own
+>   effort over time, and not sure the effor to build this is worth its findings...", and on 2026-12-19 "my
+>   feeling is the rig is not a high priority and can come later". The rig is deferred (ADR-0014 row E4).
+>   "The simulator is the main line if it passes" was text of another Claude session that the operator
+>   pasted, not the operator's sentence.
+> - **The roadmap table (stages R0–R5) is a proposal and is not in force.** `docs/roadmap.md` does not
+>   exist yet. Until the operator accepts one, the order of work is the last section of
+>   [`../../direction.md`](../../direction.md).
+> - **The operator's answers as summarised here** ("Co-printed flexible lip: test it first", "ML: both.
+>   Start on printed fans with a rig ...") **harden what the operator said.** The operator's words and the
+>   state of each item are in ADR-0014 (rows D5, E3 and B3 are working assumptions chosen by Claude under
+>   the operator's delegation, not operator decisions).
+
 Requested by the operator after the V1 print exposed flaws that were being patched one at a time
 (seam strip, tail, open stop). This file is the synthesis of two rounds. It records a review, not a
 decision: nothing here changes `V2_plan.md` or any ADR until the operator decides.

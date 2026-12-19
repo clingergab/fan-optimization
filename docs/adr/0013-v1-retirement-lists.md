@@ -1,5 +1,11 @@
 # ADR-0013 — file lists
 
+**This file is the execution record of ADR-0013. It is not part of the frozen decision** (`CLAUDE.md`
+§7.2, companion files): it states what was done, and it is corrected when it is found to be wrong. Where
+the outcome differs from the ADR's frozen text, see also
+[`../research/adr_0013_execution_2026-12-18/README.md`](../research/adr_0013_execution_2026-12-18/README.md).
+Counts corrected on 2026-12-19 against the tree (measured: 315 tests collected, 21 test files).
+
 Lists for `docs/adr/0013-v1-retirement.md`, regenerated after the removal (step 2) so that they state
 what was done. Where an earlier version of this file differed from the ADR text, the ADR text was
 followed; the differences are in the last section. Test counts are collected tests
@@ -237,10 +243,12 @@ imported or re-exported a removed name.
 | Deleted from the one split file | — | 5 |
 | **Collected after the removal** | **23** | **316** |
 | Added with the overwrite guards | — | 3 |
-| **Collected at the end of step 2** | **23** | **319** |
+| Moved to `docs/archive/audit_gate/test_audit/` with the audit gate (decision 10) | 2 | 4 |
+| **Collected at the end of step 2** | **21** | **315** |
 
-2,064 − 1,170 − 236 − 337 − 5 = 316, and 137 − 69 − 8 − 37 = 23 files. The 23 files include the two under `tests/test_audit/` (4 tests),
-which are still in place and move with the audit gate (decision 10).
+2,064 − 1,170 − 236 − 337 − 5 = 316; + 3 = 319; − 4 = 315. Files: 137 − 69 − 8 − 37 = 23; − 2 = 21.
+Measured on 2026-12-19: `pytest --collect-only -q` reports 315 tests, and `tests/` holds 21 test files
+(29 tracked `.py` files counting the package `__init__.py` files and the two `conftest.py`).
 
 ### Kept, existing tests unchanged (18 files, 267 tests)
 
@@ -439,21 +447,24 @@ out"): `select_diverse` kept two tests, and the mass-model fit has none.
 - `tests/test_scripts/test_smoke_test.py` (8)
 - `tests/test_scripts/test_spike_0_2_analyze.py` (14)
 
-### Still in place, for the document half of step 2 (decision 10)
+### Moved to the archive with the audit gate (decision 10)
 
-- `tests/test_audit/__init__.py`
-- `tests/test_audit/test_audit_scope.py` (3)
-- `tests/test_audit/test_no_stale_architecture_refs.py` (1); it imports `yaml`, which is no longer a
-  declared dependency
+No longer under `tests/` and no longer collected:
+
+- `tests/test_audit/__init__.py` → `docs/archive/audit_gate/test_audit/__init__.py`
+- `tests/test_audit/test_audit_scope.py` (3) → `docs/archive/audit_gate/test_audit/test_audit_scope.py`
+- `tests/test_audit/test_no_stale_architecture_refs.py` (1) →
+  `docs/archive/audit_gate/test_audit/test_no_stale_architecture_refs.py`; it imports `yaml`, which is no
+  longer a declared dependency
 
 ### Test support files, unchanged
 
 `tests/__init__.py`, `tests/conftest.py`, the seven package `__init__.py` files under `tests/test_*/`
-(the audit one aside), and `tests/test_scripts/conftest.py`.
+and `tests/test_scripts/conftest.py`.
 
 ## Line coverage after the removal
 
-`pytest --cov=fanopt`, 319 tests: 96 % overall. Below 80 %: `bo/backbone.py` 70 % (the five lost tests
+`pytest --cov=fanopt`, 315 tests: 96 % overall. Below 80 %: `bo/backbone.py` 70 % (the five lost tests
 above) and `physical/mass_properties.py` 79 % (the mass-model fit; decision 5, "as carried out"). All
 other modules are at 96 % or above.
 
@@ -474,7 +485,8 @@ The earlier version of this file was generated before the sweep amendments. What
    which 12 remain in place, 35 had already been carried into the three new files, and 206 are removed;
    69 files and exactly 1,170 tests are removed with their modules; 37 of the 39 script test files are
    removed.
-5. **`main` holds 319 tests after step 2,** not the 450–550 the ADR's consequences section estimated.
+5. **`main` holds 315 tests in 21 files after step 2,** not the 450–550 the ADR's consequences section
+   estimated. `src/fanopt` is 3,597 lines, not the "about 4,200" estimated.
 6. **Added to the removed set** (decision 20, not in the earlier lists): `notebooks/README.md`, the five
    non-template files under `configs/`, and `environment.yml`.
 7. **The three extracted modules and their test files** did not exist when the earlier lists were made.

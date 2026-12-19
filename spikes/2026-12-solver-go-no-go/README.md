@@ -8,7 +8,13 @@ decides how much of V2 can be simulation-driven.
 fluid of density 7.9e6 kg/m³, stopped the inner solver at its minimum iteration count on almost every
 step, and produced a force that follows the blade's acceleration.
 
-**Status:** in progress. Nothing here changes `src/`, `configs/` or `tests/` (`CLAUDE.md` §7.5).
+**Status:** in progress. The three-cycle run of the corrected case is done (see "Result: three cycles");
+no go or no-go is declared yet. Nothing here changes `src/`, `configs/` or `tests/` (`CLAUDE.md` §7.5).
+
+**Note on direction (2026-12-19).** This spike and its go/no-go criteria were written around the force
+**across the blade's face**. The operator has since defined the wind that counts as wind forward, in the
+direction from a blade's base to its tip (ADR-0014 row B2). The force along the blade's length is
+therefore reported below as well. The criteria have not been rewritten.
 
 ## Prediction (written before the first corrected run)
 
@@ -62,19 +68,67 @@ stops at inner iteration 10. About 4 s per time step on one core.
   only about 2.2 orders, short of the 3 asked for. Better than V1's 0.76, not yet good enough.
 - About 17 s per time step on one core (the local build ignores `-t`), so three cycles take about 3 hours.
 
+## Result: three cycles
+
+The corrected case (`cases/flat_air_compressible.cfg`) run for three full cycles. Values are from
+`runs/c_air_3cycles/history.csv` (git-ignored run output), computed by the coordinating session on
+2026-12-19. Force in newtons = coefficient × 0.01519. 1 mN is a thousandth of a newton, about the weight
+of a tenth of a gram.
+
+| Question | Measured |
+|---|---|
+| Do the cycles repeat? | Cycles 2 and 3 differ by at most 0.2 % of the peak force |
+| Is the average push across the face zero for a flat blade? | Mean signed force across the face −0.8 mN, against a mean absolute force of 26.9 mN: about 3 % |
+| How large is the peak? | 47.7 mN, against the strip estimate of 13–27 mN |
+| Does the force follow speed or acceleration? | Correlation with speed squared (drag-like) 0.98; with acceleration 0.17 |
+| Is there a steady force along the blade's length? | −3.55 mN on the blade, which means air is pushed toward the tip. About 43 mN for twelve blades if they simply added |
+| Did each time step converge? | No. Every step used 53–59 of the 60 inner iterations, and the mean drop of the relative residual was 2.34 orders against the 3 asked for |
+| What did it cost? | About 23 s per time step; 3.8 hours for the run |
+
+**What this shows.** In real air, with physical units, the solver gives a force history that repeats from
+cycle to cycle, follows the blade's speed and not its acceleration, and nearly cancels over a cycle for a
+flat blade. That is the behaviour predicted above, and unlike the V1 histories. It also gives a
+small steady force along the blade, in the direction that pushes air toward the tip.
+
+**What this does not show.**
+
+- It is **one isolated flat blade**, not a fan of blades next to each other. "43 mN for twelve blades" is
+  simple multiplication; neighbouring blades change the flow, so it is not a prediction for a fan.
+- The **mesh is coarse** (the saved V1 probe mesh). No finer mesh has been run, so it is not known how
+  much any of these numbers change with resolution.
+- **No time step reached the convergence target** (2.34 orders against 3). Whether the numbers move when
+  the target is met has not been tested. The along-blade force is small, so it is the number most at risk.
+- The peak is 1.8× the top of the strip estimate and 3.7× the bottom of it; the go criterion below says
+  "within about 2×". The estimate is itself rough.
+- **Nothing measured exists to compare with.** No force, wind speed or stroke has been measured for this
+  blade and motion, and the ±40°, 2 Hz stroke is an assumption the evening tests have yet to check.
+- The domain ends 0.15 m past the tip, so the run says nothing about wind at a distance ahead of the fan.
+
+No go or no-go is declared on this result.
+
 ## Still to do
 
-1. Three full cycles of the corrected case: do cycles 2 and 3 repeat, is the force drag-phased, what is
-   the cycle-mean signed force for a flat blade (it should be near zero), and what is the mean of |force|.
-2. Per-step convergence: more inner iterations or a different CFL, and whether the force history changes
-   when the residual target is met.
-3. The incompressible solver (`INC_NAVIER_STOKES`) on the same mesh and motion, compared with (1).
-4. A known-answer check against published oscillating-plate drag at this Keulegan–Carpenter number.
-5. Velocity output where the user would be (the current domain ends 0.15 m past the tip, so it cannot
-   hold a target zone; note what a larger domain needs).
-6. The same corrected case on blade 00 in both orientations, to compare with the physical flip test.
+1. Three full cycles of the corrected case: done; see "Result: three cycles".
+2. Per-step convergence: more inner iterations or a different CFL, and whether the force history (the
+   force across the face and the force along the blade) changes when the residual target is met.
+3. A finer mesh of the same case, to see how much the result depends on resolution.
+4. The incompressible solver (`INC_NAVIER_STOKES`) on the same mesh and motion, compared with the result
+   above.
+5. A known-answer check against published oscillating-plate drag at this Keulegan–Carpenter number (the
+   ratio of how far the blade travels to how wide it is).
+6. Velocity output ahead of the tip, in the forward direction (ADR-0014 row B2). How far ahead and over
+   how large a zone is open (row B6). The current domain ends 0.15 m past the tip, so it cannot hold a
+   target zone; note what a larger domain needs.
+7. The same corrected case on blade 00 in both orientations, to compare with the physical flip test
+   (evening test T6).
+8. More than one blade, since the along-blade force of an isolated blade cannot simply be multiplied.
+9. Revisit the go/no-go criteria below against wind forward, once rows B5 and B6 are decided.
+10. When the spike is concluded, record the result in a phase log under `docs/phase_logs/` (`CLAUDE.md`
+    §7.5).
 
 ## Go / no-go
+
+Not declared. The criteria, as written before the three-cycle run:
 
 **Go** if cycles repeat, the flat blade's signed mean is near zero, the force is drag-phased with a
 magnitude within about 2× of the strip estimate or of published data, and the result does not move when

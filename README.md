@@ -1,9 +1,11 @@
 # fan-optimization
 
-A folding hand fan, ideally built entirely by 3D printing, comfortable to hold and swing, and designed by
-optimization: the most wind forward for the least swing effort over continuous up-and-down swinging. The
-full statement of what is decided, what is waiting on a test and what is open is
-[`docs/direction.md`](docs/direction.md).
+A folding hand fan, comfortable to hold and swing, and designed by optimization: maximum wind forward and
+minimum swing effort over continuous up-and-down swinging. Ideally it is completely 3D printed, as long
+as that gives a truly optimized fan, one that in the operator's words "should at least be as good as a store
+bought fan"; if printing alone cannot do that, or cannot give a fan that folds and opens with no gaps, a
+non-printed part is acceptable. The full statement of what is decided, what is a working assumption, what
+is waiting on a test and what is open is [`docs/direction.md`](docs/direction.md).
 
 <p align="center">
   <img src="docs/images/fan_deployed.png" alt="The V1 fan, open: 12 blades" height="400">
@@ -25,20 +27,30 @@ What followed:
 
 - **The direction is written down.** [`docs/direction.md`](docs/direction.md) and
   [ADR-0014](docs/adr/0014-direction-baseline.md) record what the fan is, what is optimized (wind forward,
-  from the fan's base to its tip, against swing effort) and how the work is done. Nothing about the next
-  fan's architecture, the simulation or the exact objective is decided yet; each waits for its own
-  decision record after its evidence is in.
-- **V1 is retired** ([ADR-0013](docs/adr/0013-v1-retirement.md)). Only code that was checked against
-  something independent of its own tests stays on `main`. The rest is removed and preserved at the git
-  tag `v1-final`. **Nothing on `main` can build a blade, run a simulation, run a campaign or build a print
-  file** until the new modules are written under their decision records.
+  from the fan's base to its tip, and swing effort) and how the work is done, each line marked by whether
+  the operator decided it. ADR-0014 was revised on 2026-12-19 and accepted by the operator that
+  day. Nothing about the next fan's architecture, the simulation or the exact objective (including
+  how wind and effort are combined) is decided yet; each waits for its own decision record after its
+  evidence is in.
+- **V1 is retired** ([ADR-0013](docs/adr/0013-v1-retirement.md)). Every module that stays on `main` was
+  checked against something independent of its own tests; the rest is removed and preserved at the git
+  tag `v1-final`. That check did not find everything that stays to be sound: of the 19 modules, 5 are
+  kept as verified, 3 hold verified functions extracted from removed modules, 5 are correct but frozen
+  until a named change, and 6 have a named defect or leftover whose fix has not been made yet (see
+  [the vetting ledger](docs/research/v1_code_vetting_2026-12-18/README.md)). **Nothing on `main` can build
+  a blade, run a simulation, run a campaign or build a print file** until the new modules are written
+  under their decision records.
+- **Next: the kept code is brought up to the testing requirements** (80 % or more coverage, and code that
+  passes its tests rather than tests bent to pass the code) before anything new is built.
 - **The work now starts from measurements:** physical tests of the printed fans, printed test pieces for
   the seal, open stop and hold, and a go/no-go test of the solver. They are in [`spikes/`](spikes/README.md).
-- **V1.1** (V1 blade 00 with a 22 mm tail below the pin, and a matching flat control) has print files for
-  a comfort test. The [print guide](docs/print_guide.md) is kept for that fan only.
+- **V1.1** (V1 blade 00 with a 22 mm tail below the pin, and a matching flat control) has print files
+  and has not been printed. Whether it is printed at all is open. The
+  [print guide](docs/print_guide.md) is kept for that fan only.
 
 Decisions are recorded as [ADRs](docs/adr/README.md). The stages of work will be in `docs/roadmap.md`,
-which is still to be written; until then they are in the review's roadmap section.
+which does not exist yet; until the operator accepts one, the order of work is the last section of
+[`docs/direction.md`](docs/direction.md).
 
 ## What V1 built (history; code at tag `v1-final`)
 
@@ -90,7 +102,7 @@ test run uses is in [`.github/workflows/`](.github/workflows/). To read or run V
 
 | For | Read |
 |---|---|
-| The direction: decided, pending, open | [`docs/direction.md`](docs/direction.md) |
+| The direction: decided, working assumption, pending, open | [`docs/direction.md`](docs/direction.md) |
 | Every decision and its status | [`docs/adr/README.md`](docs/adr/README.md) |
 | What is where under `docs/` | [`docs/README.md`](docs/README.md) |
 | The working rules | [`CLAUDE.md`](CLAUDE.md) |

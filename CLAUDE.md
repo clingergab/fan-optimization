@@ -4,51 +4,69 @@ This file is binding instruction for Claude Code working in this repo. Read it
 before any session. It is the source of truth for **how** work is done here:
 how decisions are recorded, and how code is written, tested and shipped.
 **What** the project builds is decided in ADRs (`docs/adr/`), summarised in
-`docs/direction.md`, and planned in `docs/roadmap.md` (to be written under
-ADR-0013, decision 15; until the operator accepts it, the roadmap section of
-`docs/research/architecture_review_2026-12-18/README.md` stands in).
+`docs/direction.md`, and will be planned in `docs/roadmap.md`. That file does
+not exist yet (it is to be written under ADR-0013, decision 15, and takes
+effect when the operator accepts it); until then the "Order of work" section
+of `docs/direction.md` stands in. The stage table in
+`docs/research/architecture_review_2026-12-18/README.md` is a review's
+proposal and is not in force.
 
 ---
 
 ## 1. Project
 
-### 1.1 Vision (operator, 2026-12-18)
+### 1.1 Vision (a summary of ADR-0014)
 
-**The full statement of the direction is [`docs/direction.md`](docs/direction.md):** what is decided, what
-is pending a test and what is open, each line citing an ADR. The operator's own words are in the appendix
-of `docs/adr/0014-direction-baseline.md`. This section is a summary; if it differs from `docs/direction.md`,
-that page wins.
+**The full statement of the direction is [`docs/direction.md`](docs/direction.md):** each line is marked
+Decided, Working assumption, Pending or Open, and cites its row of `docs/adr/0014-direction-baseline.md`.
+The operator's own words are in that ADR's appendix. **ADR-0014 was accepted by the operator on
+2026-12-19** (§7.2); only its rows marked Decided are decisions. This section is a summary written by Claude; if it differs from
+`docs/direction.md`, that page wins, and if either differs from a quote of the operator's, the quote wins.
 
-A folding hand fan, ideally **entirely 3D printed**, at least as good as a
-store-bought fan, designed by optimization:
+A folding hand fan, ideally **completely 3D printed**, comfortable to hold and
+swing, designed by optimization:
 
 - **Aerodynamic optimization (AO)** finds the shape for maximum wind.
-- **Topology optimization (TO)** removes material for minimum swing inertia and
-  held weight while preserving structural integrity. Total mass is a stand-in
-  for effort and is held under a cap, not minimized for its own sake.
-- **The objective** is wind forward (base to tip) over continuous up-and-down swinging,
-  per unit of effort over the same time. Both strokes contribute their own
-  wind. Effort is weighted by direction and includes gravity; the stroke may be
-  faster one way than the other. The optimizer decides whether a cup or any
-  other shape is worth it.
-- **The ML-driven version is the real objective**: surrogates and GPUs
-  searching a large design space, shape and structure together, with printed
-  fans as physical checkpoints.
+- **Topology optimization (TO)** decides where material goes and how much. It
+  minimizes swing inertia and the weight held, under a cap on total weight
+  (300 g to start with, the sum of the blades), while preserving structural
+  integrity, which includes staying stiff enough to keep the seams closed.
+  Total mass is only a stand-in for effort.
+- **The objective** is to maximize wind forward and minimize swing effort over
+  continuous up-and-down swinging. **Forward** is the direction from the base
+  of a blade to its tip: with the open fan aimed at the face, it is the
+  direction from the hand to the face. Both strokes contribute their own wind.
+  **How wind and effort are combined is open** (ADR-0014 B5): do not write it
+  as a ratio or any other formula. That effort is weighted by direction
+  (pulling down is easier for a person than pushing up, so effort on the up
+  stroke counts for more), includes gravity, and that the stroke may be faster
+  down than up, is a working assumption (B3), not a decision. The optimizer
+  decides whether a cup or any other shape is worth it.
+- **ML** is used to find the optimal design with AO and TO; the operator's
+  ideal is the two working in tandem, shape and structure together.
 
-**Printing tiers**, in order of preference:
+**Printing**, in order of preference:
 
-1. **Tier 1** — single-material FDM print, plus the pivot pin.
-2. **Tier 2** — multi-material FDM print (rigid plus flexible), nothing glued.
-3. **Tier 3** — non-printed parts (film, fabric, glue, magnets). Only when
-   printed tests have shown Tiers 1–2 cannot give a fan that folds and opens
-   without gaps.
+1. **Tier 1** — a single-material print.
+2. **Tier 2** — a multi-material print (rigid plus flexible), nothing glued.
+   That a co-printed flexible part counts as printed is a working assumption
+   (ADR-0014 D5), tested by print coupon C1.
+3. **Tier 3** — non-printed parts (film, fabric, glue, magnets). Only if it is
+   found that printing alone cannot give a fan that folds and opens with no
+   gaps, or cannot give an optimized fan; in the operator's words an optimized
+   fan "should at least be as good as a store bought fan".
+
+Whether the pivot pin may be a non-printed part has not been asked (ADR-0014 A9).
 
 ### 1.2 Where the project stands
 
 - **V1 is built.** A 12-blade rigid PLA fan (blade design 00) was optimized by
   Bayesian optimization over 3D unsteady SU2 CFD, hollowed by per-design 3D
   SIMP, and printed. **V1.1** (the same blade with a tail below the pin) has
-  print files and is the comfort test.
+  print files and has not been printed. Its flat version is to be printed
+  once, without the glued strip, as a test of the tail (ADR-0014 H1, a working
+  assumption; `spikes/2026-12-tail-test/`). The glued strip is not part of any
+  fan design.
 - **V1 is retired (ADR-0013).** The code that designed and built the V1 and
   V1.1 fans is removed from `main` and preserved at the tag `v1-final`. `main`
   holds only code that was vetted (§7.6). Until new modules are written under
@@ -61,15 +79,28 @@ store-bought fan, designed by optimization:
   line in five knobs. Read
   `docs/research/architecture_review_2026-12-18/README.md` before relying on
   any V1 ranking, the `J_fan` objective, or `data/campaign_trapezoid/`.
-- **Open until its ADR is accepted** — do not write code that assumes an answer:
-  - the objective definition (where delivered wind is counted; the effort measure);
-  - the V2 blade architecture (overlap and tip outline, printed seal, open stop
-    and hold, blade count, blade length);
-  - the simulation regime and its validation against printed fans.
-- `docs/roadmap.md` will be the roadmap (ADR-0013, decision 15). `docs/V2_plan.md`
-  and `docs/V2_backlog.md` predate the review, are superseded, and move to
-  `docs/archive/` when the roadmap is accepted. The V1 plan is
-  `docs/archive/report-final.md` and is history.
+- **The next stage of work** (operator, 2026-12-19; ADR-0014 F9): before
+  anything new is built, the kept code is brought back to the testing
+  requirements — 80 % or more coverage, and code that passes its tests rather
+  than tests bent to pass the code.
+- **Open until its ADR is accepted** — do not write code that assumes an answer
+  (the full list is ADR-0014's "Open" section):
+  - the objective definition (how wind and effort are combined; how far from
+    the fan and over how large a zone forward wind is counted; the effort
+    weights and the real stroke);
+  - how "at least as good as a store-bought fan" is measured;
+  - the blade architecture of the next fan (overlap and tip outline, printed
+    seal, open stop and hold, blade count, blade length);
+  - the TO formulation (what it varies, its constraints, element and material
+    model);
+  - the simulation regime and its validation against printed fans;
+  - the design parameterization, the optimizer and the surrogate models;
+  - whether and when a swing rig is built (deferred by the operator).
+- `docs/roadmap.md` does not exist yet (ADR-0013, decision 15); the "Order of
+  work" section of `docs/direction.md` stands in until the operator accepts a
+  roadmap. `docs/V2_plan.md` and `docs/V2_backlog.md` predate the review, are
+  superseded, and move to `docs/archive/` when the roadmap is accepted. The V1
+  plan is `docs/archive/report-final.md` and is history.
 
 ## 2. Stack
 
@@ -329,6 +360,20 @@ If any of 1, 2 or 4 fails, the work is not done. Fix and re-verify.
 - **Decisions are ADRs in `docs/adr/`, written from `0000-template.md`.**
 - **An ADR is accepted before code depends on it.** Only the operator accepts
   or rejects an ADR.
+- **What acceptance is.** An ADR is Accepted only when the operator says so in
+  words, about that ADR. The status line records the date and quotes the
+  words. Merging a pull request is not acceptance, and neither is the
+  operator not objecting. If the text changes after the operator's words, the
+  changed text is not accepted until the operator says so again.
+- **Rows inside an ADR.** An ADR may mark its rows Decided, Working
+  assumption, Pending or Open (as ADR-0014 does). Code and documents may not
+  depend on a Pending, Working-assumption or Open row as if it were decided,
+  whatever the status of the ADR that holds it.
+- **Companion files.** A companion file of an ADR (for example a lists file)
+  is an execution record, not part of the frozen decision, and says so at its
+  top. It may be corrected to state what was done. Where the outcome differs
+  from the ADR's frozen text, the difference is recorded outside the ADR (the
+  companion or an execution record), never by editing the ADR's body.
 - **Statuses:** proposed, accepted, rejected, superseded, retired. *Superseded*
   names the later ADR that replaces it. *Retired* means the decision was
   carried out and what it governed has since been taken off `main` with no
@@ -348,12 +393,16 @@ If any of 1, 2 or 4 fails, the work is not done. Fix and re-verify.
 ### 7.3 Direction, roadmap and archive boundaries
 
 - `docs/direction.md` is the overview of the direction. Every statement in
-  it cites an accepted ADR or a dated statement of the operator's. Claude
+  it cites an ADR row with that row's state, or a dated statement of the
+  operator's, and it says so at its top while the ADR it summarises is still
+  proposed. Claude
   edits it only to record what the operator decided, in the same change as
   the ADR (§7.7); never to change a decision on its own.
-- `docs/roadmap.md` is the roadmap, once the operator has accepted it
-  (ADR-0013, decision 15). Claude edits it only to record what the operator
-  decided or asked for; never to change a decision on its own.
+- `docs/roadmap.md` is the roadmap, once it has been written and the operator
+  has accepted it (ADR-0013, decision 15). It does not exist yet; until then
+  the "Order of work" section of `docs/direction.md` stands in, and holds only
+  what is decided or delegated. Claude edits either only to record what the
+  operator decided or asked for; never to change a decision on its own.
 - **Nothing under `docs/archive/` is edited.** It holds the V1 plans
   (`report-final.md` among them), the V1 process documents, the retired audit
   catalogue and withdrawn data, as they were when archived.
@@ -366,8 +415,11 @@ If any of 1, 2 or 4 fails, the work is not done. Fix and re-verify.
 The project's earlier pivots each came from finding that a model had left out
 what mattered, after the work built on it was done. To stop that repeating:
 
-1. No plan or ADR change without a new measurement or a new check of saved
-   data behind it.
+1. No change to a technical decision (how something is designed, simulated,
+   optimized or measured), in a plan or an ADR, without a new measurement or a
+   new check of saved data behind it. A statement of the operator's goals
+   (what the fan is for and what is wanted from it) is itself the source and
+   needs no measurement; it is recorded with the operator's words (§7.2).
 2. The prediction is written down before each test or spike is run.
 3. A standing physical control set is kept and re-measured with every new
    batch of fans.
@@ -392,24 +444,31 @@ A spike is a throwaway experiment that produces the evidence a decision needs.
 
 ### 7.6 V1 code is vetted before it is reused
 
-Passing tests are not evidence that V1 code is correct (§5.5). No V1 module is
-built on in V2 work until it has been vetted, and the result recorded:
+Passing tests are not evidence that V1 code is correct (§5.5). No module
+carried over from V1 is built on in new work until it has been vetted, and
+the result recorded. **This section governs code carried over from V1 only.**
+A module written new under an accepted ADR has no ledger row and needs none:
+it is governed by §5 (its own tests, coverage and known-answer physics
+checks).
 
 - **The record** is the vetting ledger,
   `docs/research/v1_code_vetting_2026-12-18/README.md`: one row per module with
   the vetting verdict (verified / V1-bound / defect / unverified / retire) and
   the module's outcome under ADR-0013 (kept — verified / kept frozen until a
-  named change / kept with a named fix / kernels extracted to a new module /
-  removed). The independent check that was run is in the area reports beside
+  named change / kept with a named fix / kernels extracted here / kernels
+  extracted to a new module / removed). The independent check that was run is in the area reports beside
   it.
 - **Vetted means checked against something independent of the code and its own
   tests:** an analytic result, a hand calculation, a conservation or symmetry
   property, a published benchmark, or a measurement. Reading the code and
   finding it plausible is not vetting.
-- **Before importing a module from new code,** check its row. `kept —
-  verified` may be built on as it is. `kept frozen` is not built on until
-  the listed change is made under the ADR named. `kept with fix` is not
-  built on until the row says the fix has landed. `removed` code is not on
+- **Before importing a module carried over from V1 from new code,** check
+  its row. `kept — verified` may be built on as it is. `kernels extracted
+  here` (a new module holding verified V1 functions) may be built on, within
+  the known gaps its row lists. `kept frozen` is not built on until the
+  listed change is made under the ADR named. `kept with fix` is not built on
+  until the row says the fix has landed; when it lands, the row becomes
+  `kept — verified` with the date of the fix. `removed` code is not on
   `main`; anything brought back from `v1-final` is V1 code and is vetted
   first, under an ADR where a decision changes.
 - **A module's tests are vetted with it.** A test that pins the code's own
@@ -421,7 +480,9 @@ built on in V2 work until it has been vetted, and the result recorded:
 ### 7.7 Reviews and briefs cite written sources
 
 - A review, an agent brief or a plan compares against `docs/direction.md` and
-  the accepted ADRs, read from the repository. It does not rely on a summary
+  the accepted ADRs, read from the repository. ADR-0014's
+  rows are compared against with their states: a Decided row by its quote, the
+  others as not decided. It does not rely on a summary
   of the direction written for the occasion, or on what a session remembers.
 - A brief to a reviewer names the files to read and the ADR rows to check
   against. If the brief needs to state something that is in no document, that
@@ -451,7 +512,7 @@ built on in V2 work until it has been vetted, and the result recorded:
 | A throwaway experiment | `spikes/<yyyy-mm>-<slug>/` |
 | A physical measurement or spike result | `docs/phase_logs/` |
 | A research or review report | `docs/research/<topic>_<date>/` |
-| The stages of work | `docs/roadmap.md` (operator accepts changes, §7.3) |
+| The stages of work | `docs/roadmap.md` (to be written; the operator accepts it and its changes, §7.3). Until then, the "Order of work" section of `docs/direction.md` |
 | A change to the direction | An ADR first, then `docs/direction.md` in the same change (§7.7) |
 | A document that no longer describes current work | `docs/archive/`, by `git mv`, keeping its name |
 | A rejected, superseded or retired ADR | `docs/adr/retired/`, by `git mv`, keeping its name |
@@ -464,14 +525,19 @@ built on in V2 work until it has been vetted, and the result recorded:
 
 ## 9. What NOT to do
 
-- Don't write code that depends on a decision whose ADR is not accepted.
+- Don't write code or documents that depend on a decision whose ADR is not
+  accepted, or on a row an ADR marks Pending, Working assumption or Open
+  (§7.2).
+- Don't mark an ADR Accepted without the operator's words, quoted in its
+  status line. A merged pull request is not acceptance (§7.2).
 - Don't edit an accepted ADR beyond its status line.
 - Don't change, weaken, skip, rename or delete an existing test to make new
   code pass (§5.4).
 - Don't rank designs with, or build on, the V1 simulation results as wind
   data (§1.2).
-- Don't build on a module that the vetting ledger does not mark
-  "kept — verified" (§7.6).
+- Don't build on a module carried over from V1 that the vetting ledger does
+  not mark "kept — verified" or "kernels extracted here" (§7.6). New modules
+  are governed by §5.
 - Don't add a non-printed part to the fan while a printed alternative is
   untested (§1.1 tiers).
 - Don't use inline imports, anywhere, ever — including inside `try`/`except`,

@@ -3,7 +3,8 @@
 **Status:** ✅ Accepted (operator, 2026-12-18): option (a), keep the optimized blade and add a tail.
 The tail's dimensions below are proposed and still open. Tail dimensions settled by
 [ADR-0012](0012-v1-1-settled-tail-and-detent.md): 22 mm long, boss-wide, chamfered bed corner, filleted
-top corner.
+top corner. Superseded in part by [ADR-0014](0014-direction-baseline.md) (2026-12-19): the section "Why the
+V1 optimization results still apply" no longer holds; this ADR applies to the V1.1 fan only.
 **Supersedes in part:** ADR-0005's root definition, "root width = 12 mm (= boss diameter) starting at
 the pivot centre r = 0", which leaves nothing below the pin. Everything ADR-0005 decides for r ≥ 0 stays.
 **Related:** ADR-0010 (open stop and seam seal), ADR-0011 (V1.1 as the reference fan for V2).

@@ -1,9 +1,10 @@
 # V1 code vetting ledger — 2026-12-18
 
-> **Note added 2026-12-18, after ADR-0013 and ADR-0014 were accepted.** The vetting below was written
-> before the retirement of V1 was decided. [ADR-0013](../../adr/0013-v1-retirement.md) then decided what
-> happens to each module, and [ADR-0014](../../adr/0014-direction-baseline.md) records the direction.
-> What that changes on this page:
+> **Note added 2026-12-18, corrected 2026-12-19.** The vetting below was written before the retirement of
+> V1 was decided. [ADR-0013](../../adr/0013-v1-retirement.md) then decided what happens to each module
+> (accepted by the operator in its amended text on 2026-12-19).
+> [ADR-0014](../../adr/0014-direction-baseline.md), the direction baseline, is proposed and awaits the
+> operator's acceptance. What that changes on this page:
 >
 > - **The ledger tables are kept current** (this is the working ledger of `CLAUDE.md` §7.6). Each row
 >   now gives the module's outcome under ADR-0013. Where the vetting recommended something else, the
@@ -21,8 +22,9 @@
 >   of work replaces the section "Order of work this implies". The headline's test counts and coverage
 >   describe the suite before the removal.
 
-The record required by `CLAUDE.md` §7.6: no V1 module is built on in V2 work until its row here says
-`verified`. Each area was reviewed by an independent reviewer told not to trust the existing tests and to
+The record required by `CLAUDE.md` §7.6: no module carried over from V1 is built on in new work until its
+row here says **kept — verified** or **kernels extracted here**. (A module written new under an accepted
+ADR has no row here; it is governed by `CLAUDE.md` §5.) Each area was reviewed by an independent reviewer told not to trust the existing tests and to
 check the code against something outside it (analytic results, hand calculations, conservation and
 symmetry properties, known-answer benchmarks, the saved data).
 
@@ -92,7 +94,10 @@ Each row keeps the vetting verdict of 2026-12-18 and gives the module's **outcom
 - **kept frozen until …**: on `main` and correct, but nothing new is built on it until the named change is
   made under the named ADR.
 - **kept with fix …**: on `main`; the named fix is its own change with a known-answer test (ADR-0013
-  decision 4). Until the row says the fix has landed, it has not.
+  decision 4). Until the row says the fix has landed, it has not, and the module is not built on. When
+  the fix lands, the row becomes **kept — verified** with the date of the fix.
+- **kernels extracted here**: a new module that holds verified functions moved out of a removed V1
+  module. It may be built on, within the known gaps the row lists.
 - **kernels extracted to …**: the verified functions were moved to the named new module; the rest of the
   module was removed.
 - **removed**: deleted from `main`; preserved at the tag `v1-final`.
@@ -120,7 +125,7 @@ Each row keeps the vetting verdict of 2026-12-18 and gives the module's **outcom
 
 | Module | Vetting verdict | Outcome under ADR-0013 |
 |---|---|---|
-| `selection.py` (new, 2026-12-18) | verified kernels | **Kernels extracted here** from `results.py` and `redo_validation.py`: `non_dominated_mask`, `select_diverse`, `ranking_agreement`. Coverage 96 %. Known gap: `select_diverse` now requires its `span_bounds` argument (the default came from the removed V1 codec), and four of its old tests, which needed that codec for inputs, were not carried over |
+| `selection.py` (new, 2026-12-18) | verified kernels | **Kernels extracted here** from `results.py` and `redo_validation.py`: `non_dominated_mask`, `select_diverse`, `ranking_agreement`. Coverage 96 %. Known gap: `select_diverse` now requires its `span_bounds` argument (the default came from the removed V1 codec), and four of its old tests, which needed that codec for inputs, were not carried over. It imports `kendall_tau` and `spearman_rho` from `cfd/correlation.py`, a module that is kept with a fix not yet made; those two are functions the fix keeps. `CLAUDE.md` §7.6 has no exception for this, so it is settled when the `correlation.py` fix lands |
 | `backbone.py` | defect | **Kept with fix:** a single-objective path; the trust region off by default and no longer centred on one objective; every random source seeded. Hypervolume, Pareto and `fit_gp` are sound. Fix not yet made |
 | `results.py` | V1-bound | **Kernels extracted to `bo/selection.py`** (`non_dominated_mask`, `select_diverse`); the rest removed (tag `v1-final`) |
 | `redo_validation.py` | V1-bound | **Kernels extracted to `bo/selection.py`** (`ranking_agreement`); the rest removed (tag `v1-final`) |
@@ -142,9 +147,9 @@ Each row keeps the vetting verdict of 2026-12-18 and gives the module's **outcom
 | `fea.py` | V1-bound | **Kept frozen until** it has an element that is not too stiff in bending (linear tetrahedra read 0.26–0.85 of beam theory at the meshes used) and mass-matrix, modal and buckling solves, under the structure ADR. Correct as mathematics |
 | `simp.py` | V1-bound | **Kept frozen:** for benchmarks only. The minimum-inertia formulation needs a new optimizer, under the structure ADR |
 | `design_domain.py` | defect | **Kept with fix:** material frames follow the element (they are transposed today). Filter and volumes are sound. Fix not yet made |
-| `blade_topopt.py` | defect | **Removed** (tag `v1-final`). Its batch, resume and durable-write plumbing was not carried over; it is rewritten with the new structural driver (ADR-0013 decision 19) |
-| `loadcases.py` | V1-bound | **Removed** (tag `v1-final`) |
-| `blade_fea_mesh.py` | V1-bound | **Removed** (tag `v1-final`) |
+| `blade_topopt.py` | defect | **Removed** (tag `v1-final`). The defects found: the inertial load was held at the full-solid mass, and an unreachable target was reported as converged. Its batch, resume and durable-write plumbing was not carried over; it is rewritten with the new structural driver (ADR-0013 decision 19) |
+| `loadcases.py` | V1-bound | **Removed** (tag `v1-final`). What a replacement has to get right, from the vetting: the pivot, gravity, the centripetal term, and the measured stroke |
+| `blade_fea_mesh.py` | V1-bound | **Removed** (tag `v1-final`). What was tied to V1, from the vetting: the 20 mm clamp, the skin tagging, and the element order |
 | `pressure_map.py`, `solver.py`, `loads.py` | retire | **Removed** (tag `v1-final`) |
 
 ### Geometry and print — `src/fanopt/geometry/`
@@ -196,8 +201,10 @@ removed.
   modules. The other 43 are removed (tag `v1-final`). The vetting had suggested keeping 8; ADR-0013
   decisions 8 and 19 give the reason for each one not kept.
 - **Notebooks (22):** all removed (tag `v1-final`), with `notebooks/README.md`. The vetting had suggested
-  keeping 2. Two notebooks pushed PASS markers to `main` with a stored secret; **that secret should be
-  revoked by the operator** (ADR-0013 decision 9).
+  keeping 2. Two notebooks pushed PASS markers to `main` with a stored secret. ADR-0013
+  decision 9 names that secret as something for the operator to deal with; the operator's answer
+  (2026-12-18): "if we need a new token we can create one, the old one will expire...". No action is
+  asked.
 - **Spike PASS files** (`data/spike_0_6c`, `data/spike_0_6d`) and `data/phase3_sweep/`: withdrawn and
   moved to `docs/archive/v1_data/`, with a README there. The 0.6d result records a factor of 1.1e12
   against the analytic value as an advisory failure with an overall pass.
