@@ -36,7 +36,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.7.1"
-          python -m pip install -c constraints-ci.txt -e ".[bo,cfd,topopt,stl,dev]" cadquery gmsh trimesh
+          python -m pip install -c constraints-ci.txt -e ".[bo,cfd,topopt,stl,dev]" cadquery gmsh trimesh pytest-timeout
 
       - name: Environment record
         run: |
@@ -59,7 +59,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Tests
-        run: python -m pytest -q
+        # A per-test limit, so a test that stalls fails by name instead of hanging the job.
+        run: python -m pytest -q --timeout=180 --timeout-method=thread --durations=15
 
       - uses: actions/upload-artifact@v4
         if: always()
