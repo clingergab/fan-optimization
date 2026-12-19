@@ -1,0 +1,163 @@
+# Evening facts — physical spikes with no printing
+
+**Question:** what are the real stroke, the real meter behaviour and the real effect of fan 00's shape,
+before any design or simulation work builds on assumptions about them?
+
+**Source:** `docs/research/architecture_review_2026-12-18/README.md` (spikes S1–S7, S10).
+**Time:** one evening, about 2–3 hours. **Cost:** none, or a luggage scale (about 10 USD).
+**Record results in:** `docs/phase_logs/v2_w0_ground_truth.md`.
+
+Fill in every **Prediction** line before running that test (`CLAUDE.md` §7.4). A prediction that turns
+out wrong is the useful result.
+
+Fans: **00** (212 g, printed), **small** (23.6 g store fan), **party** (126 g store fan).
+
+---
+
+## T1 — The real stroke (do this first)
+
+**Why:** every calculation so far assumes a ±40°, 2 Hz swing about the wrist. The meter read more than
+that stroke's tip speed, so the assumption is probably wrong.
+
+**Steps**
+1. Prop the phone side-on to your swing, in slow motion (240 fps), far enough to see elbow to fan tip.
+   Put a ruler or the open-angle template in the plane of the swing for scale.
+2. Fan yourself naturally for 20 s with each fan (00, small, party). Do not think about the stroke.
+3. Take one front-on clip of the same, showing where your face is relative to the fan.
+
+**Read off the video, per fan**
+- swings per second (count 10 full cycles, divide by the time);
+- swing angle, end to end, in degrees;
+- what moves: wrist only, forearm about the elbow, or both;
+- the plane of the swing (up-and-down, side-to-side, or tilted) and which way the flat of the fan faces;
+- time for the down half and for the up half of one cycle;
+- distance from fan tip to your face, and whether your face is in front of the flat or beyond the tip.
+
+**Prediction (write before filming):** frequency ______ Hz; angle ______°; pivot ______; down half is
+faster / slower / same: ______.
+
+**Decides:** the stroke the simulation and the rig must use; where delivered wind is counted.
+
+## T2 — Up against down
+
+**Why:** people pull down harder than up, and gravity helps one way. If one stroke is cheaper, effort
+must be weighted by direction.
+
+**Steps**
+1. From the T1 video: down-half time ÷ up-half time, for each fan.
+2. Strength: hook a luggage scale (or press a kitchen scale) at the grip. With the same wrist motion as
+   your fanning, pull **down** as hard as is comfortable for 3 s, three times; then **up**, three times.
+3. Hold: hold fan 00 open and still in your fanning position for 60 s. Note where it tires or hurts.
+   Repeat with the blade pointing up, level, and hanging down.
+
+**Prediction:** down ÷ up strength ______; down stroke is ______ % faster with fan 00; ______ % with the
+small fan.
+
+**Decides:** the direction weights in the effort measure; whether the stroke should be asymmetric in the
+simulation.
+
+## T3 — What the meter measures
+
+**Why:** a vane meter may read the same whichever way the air goes, and may over-read to-and-fro air.
+
+**Steps**
+1. Blow through the front, then through the back. Does it read both ways? Does the display show a sign?
+2. In still air, move the meter itself back and forth about 10 cm each way at 2 Hz for 10 s (use a
+   metronome app at 240 beats per minute). Note the average.
+
+**Prediction:** reads both directions: yes / no; moving the meter reads ______ m/s.
+
+**Decides:** whether past readings are net wind or to-and-fro air speed. A reading near 0 in step 2 means
+it measures net flow; near 0.8 m/s means it measures average speed regardless of direction.
+
+## T4 — Inertia by pendulum
+
+**Why:** swing inertia is the main effort term and has only been calculated.
+
+**Steps**
+1. Hang each fan, open, from a thin pin through its pivot hole (or pinch the pivot between two fingertips)
+   so it swings freely in its own plane.
+2. Pull it about 10° aside, release, time 10 full swings. Repeat three times.
+3. Balance the open fan on a ruler edge to find its balance point; measure pivot to balance point.
+
+**Prediction:** fan 00: ______ s for 10 swings; small: ______; party: ______.
+
+**Decides:** measured inertia of each fan (from the period, the mass and the balance distance).
+
+## T5 — What weight costs
+
+**Why:** isolates the effect of inertia on wind and feel, with everything else the same.
+
+**Steps**
+1. Tape coins to the small store fan's sticks, about two-thirds of the way out, until its T4 swing time
+   matches fan 00's. Note the added weight.
+2. Fan yourself with it, bare and loaded: 5 runs of 20 s each way, alternating. Meter at a marked spot.
+3. Note the reading, and film one run of each to read the stroke as in T1.
+
+**Prediction:** loaded reading is ______ % of bare; loaded stroke is ______ % slower.
+
+**Decides:** how much of the store fan's advantage is its low inertia.
+
+## T6 — Does fan 00's shape do anything (flip test)
+
+**Why:** the simulation scored fan 00 on pushing air more to one side than the other. Same fan, same
+weight, same seams; only the direction the shape faces changes.
+
+**Steps**
+1. Tape every seam of fan 00, as in the earlier sealed test.
+2. Mark the two faces A and B. Fix the meter on its tripod at a marked spot, 25–30 cm from the fan.
+3. Metronome at your T1 frequency. Runs of 20 s in the order A, B, B, A, repeated five times
+   (20 runs). Swap faces by turning the fan over in your hand, not by moving yourself.
+4. Do the same A, B, B, A pattern with the small store fan (it is symmetric, so A and B should match;
+   this shows how big a difference appears by chance).
+5. If someone can help: they fan you with eyes closed, face A and face B in random order, 10 trials. Say
+   which felt stronger each time.
+
+**Prediction:** A ÷ B reading for fan 00: ______; for the store fan: ______; you pick the same face
+______ of 10 times.
+
+**Decides:** whether the V1 shape has any real directional effect. A difference under 10 % with the
+store fan showing the same scatter means it does not.
+
+## T7 — Sealing against locking (seal-only test)
+
+**Why:** duct tape both sealed the seams and locked the blades into one sheet. This separates the two.
+
+**Steps**
+1. Hold fan 00 open with the small holding tape used before (holds the angle, seals nothing).
+2. Cover every seam with a loose strip of thin plastic bag, about 10–15 mm wider than the seam, taped
+   continuously along both edges so the middle stays slack.
+3. Blocks of 5 runs of 20 s, metronome on, meter at the marked spot: holding tape only; loose strips;
+   fully taped. One party-fan run at the start of each block as a reference.
+
+**Prediction:** holding tape ______ m/s; loose strips ______ m/s; fully taped ______ m/s.
+
+**Decides:** whether a seal that lets the blades move is enough, or the blades must be held together.
+
+## T8 — The blades themselves
+
+**Why:** whether the seam gaps come from the blade's shape, from bending, or from tilt at the hub decides
+which printed fix can work.
+
+**Steps**
+1. **Feeler check.** Take two blades off the pin. Stack them closed on a flat table: slide paper or a
+   feeler gauge between them at the pin, mid-blade and tip. Then offset them to the open position (one
+   seam apart) and repeat. Note the gap at each spot in both positions.
+2. **Flatness.** Lay four separate blades on a flat table, each face down then face up. Note any rocking
+   and the gap under the tip.
+3. **Tip stiffness.** Clamp one blade by its boss in a vice (or under a heavy book at the table edge).
+   Hang a 5 g weight (a nickel) from the tip; measure the drop with a ruler. Repeat with the blade on the
+   pin in the assembled, tightened fan.
+
+**Prediction:** closed gap at tip ______ mm; open gap at tip ______ mm; tip drop under 5 g: ______ mm
+clamped, ______ mm on the pin.
+
+**Decides:** if the open gap is the same on every pair, a designed twist can cancel it; the clamped
+versus on-pin difference separates blade bending from hub tilt.
+
+---
+
+## Results
+
+Add a dated section to `docs/phase_logs/v2_w0_ground_truth.md` with the numbers, the predictions beside
+them, and the video filenames.
