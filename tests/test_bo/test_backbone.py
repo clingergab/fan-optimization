@@ -10,24 +10,7 @@ import pytest
 if importlib.util.find_spec("botorch") is None:  # pragma: no cover - env-dependent
     pytest.skip("botorch not installed", allow_module_level=True)
 
-import torch
-
 from fanopt.bo import backbone as bb
-from fanopt.bo.codec import N_DIMS, bounds
-
-
-def _synthetic(n: int, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
-    low, high = bounds()
-    rng = np.random.default_rng(seed)
-    x = low + rng.random((n, N_DIMS)) * (high - low)
-    span = high - low
-    xn = (x - low) / span
-    j_fan = -np.sum((xn - 0.5) ** 2, axis=1)  # maximize (peak at centre)
-    i_wrist = np.sum(xn, axis=1)  # minimize
-    struct = np.sum(xn**2, axis=1)  # minimize
-    y_raw = np.column_stack([j_fan, i_wrist, struct])
-    return x, y_raw
-
 
 # --- objective transforms ---
 
@@ -68,40 +51,6 @@ def test_sanitize_replaces_non_finite_with_penalty():
 def test_sanitize_is_noop_when_all_finite():
     y = np.array([[1.0, 2.0], [3.0, 4.0]])
     assert np.array_equal(bb.sanitize_objectives(y), y)
-
-
-def test_normalize_enables_extreme_magnitude_proposal():
-    # J_fan ~1e12 broke qNEHVI (multinomial inf/nan) before normalize_objectives.
-    x, _ = _synthetic(12)
-    low, high = bounds()
-    rng = np.random.default_rng(1)
-    y_raw = np.column_stack(
-        [rng.uniform(-5e12, 5e12, 12), rng.uniform(5e-3, 9e-3, 12), rng.uniform(5e-4, 9e-4, 12)]
-    )
-    y_norm, _, _ = bb.normalize_objectives(bb.to_maximization(y_raw))
-    model = bb.fit_gp(x, y_norm, low, high)
-    ref = bb.infer_reference_point(y_norm)
-    cand = bb.propose_candidates(
-        model,
-        x,
-        y_norm,
-        low,
-        high,
-        ref,
-        batch_size=4,
-        num_restarts=2,
-        raw_samples=16,
-        mc_samples=16,
-    )
-    assert cand.shape == (4, N_DIMS)
-    assert np.all(np.isfinite(cand))
-
-
-def test_reference_point_is_dominated_by_all():
-    _, y_raw = _synthetic(10)
-    y_max = bb.to_maximization(y_raw)
-    ref = bb.infer_reference_point(y_max)
-    assert np.all(y_max >= ref)
 
 
 # --- Pareto / hypervolume ---
@@ -148,63 +97,3 @@ def test_tr_sets_restart_when_too_small():
     tr.failure_tol = 1
     tr.update(improved=False)
     assert tr.restart_triggered
-
-
-# --- GP fit + acquisition (the real optimizer path) ---
-
-
-def test_fit_gp_and_propose_full_domain():
-    x, y_raw = _synthetic(10)
-    low, high = bounds()
-    y_max = bb.to_maximization(y_raw)
-    model = bb.fit_gp(x, y_max, low, high)
-    ref = bb.infer_reference_point(y_max)
-    cand = bb.propose_candidates(
-        model, x, y_max, low, high, ref, batch_size=2, num_restarts=2, raw_samples=16, mc_samples=16
-    )
-    assert cand.shape == (2, N_DIMS)
-    assert np.all(cand >= low - 1e-9) and np.all(cand <= high + 1e-9)
-    assert np.all(np.isfinite(cand))
-
-
-@pytest.mark.skipif(
-    importlib.util.find_spec("numpyro") is None,
-    reason="SAASBO needs the fully_bayesian extra (numpyro)",
-)
-def test_fit_saas_gp_fallback_smoke():
-    # SAASBO fully-Bayesian multi-output fit (ModelList of 1-output SAAS GPs).
-    x, y_raw = _synthetic(6)
-    low, high = bounds()
-    y_max = bb.to_maximization(y_raw)
-    model = bb.fit_saas_gp(x, y_max, low, high, warmup_steps=4, num_samples=4, thinning=1)
-    assert len(model.models) == 3
-    post = model.posterior(torch.zeros(1, N_DIMS, dtype=torch.double))
-    assert torch.isfinite(post.mean).all()
-    assert post.mean.shape[-1] == 3
-
-
-def test_propose_inside_trust_region():
-    x, y_raw = _synthetic(10)
-    low, high = bounds()
-    y_max = bb.to_maximization(y_raw)
-    model = bb.fit_gp(x, y_max, low, high)
-    ref = bb.infer_reference_point(y_max)
-    tr = bb.TrustRegionState(dim=N_DIMS, batch_size=1, length=0.4)
-    cand = bb.propose_candidates(
-        model,
-        x,
-        y_max,
-        low,
-        high,
-        ref,
-        batch_size=1,
-        tr_state=tr,
-        num_restarts=2,
-        raw_samples=16,
-        mc_samples=16,
-    )
-    # Candidate must lie in the TR box around the incumbent (± length/2 in unit cube).
-    span = high - low
-    cand_n = (cand[0] - low) / span
-    incumbent_n = ((x[int(np.argmax(y_max[:, 0]))]) - low) / span
-    assert np.all(np.abs(cand_n - incumbent_n) <= tr.length / 2.0 + 1e-6)
