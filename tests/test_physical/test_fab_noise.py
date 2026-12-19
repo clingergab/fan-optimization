@@ -304,3 +304,12 @@ def test_per_measurement_cv_is_frozen() -> None:
     cv = PerMeasurementCV(metric_name="x", mean=1.0, std=0.0, cv_pct=0.0, passed=True)
     with pytest.raises(dataclasses.FrozenInstanceError):
         cv.cv_pct = 99.0  # type: ignore[misc]
+
+
+# --- Added by the kept-code work, 2026-12-19 (plan section 2.11). ---
+
+
+# By hand: mean 10.1; deviations −0.1, +0.4, −0.3; squares sum to 0.26; sample variance 0.26/2 = 0.13;
+# √0.13 = 0.360555; 100·0.360555/10.1 = 3.5699 % (5_physical_utils.md §2.8 has the same figure).
+def test_cv_of_three_readings_by_hand() -> None:
+    assert coefficient_of_variation_pct([10.0, 10.5, 9.8]) == pytest.approx(3.5699, abs=1e-4)
