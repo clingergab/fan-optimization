@@ -153,50 +153,64 @@ def write_bambu_project(
     The mesh is centred on its bounding box, lifted so its lowest point sits on the bed and placed at
     ``plate_xy_mm`` (default: the centre of the bed every nozzle can reach). Only the root model, the
     content types and the two configs are taken from the template; the rest is stale and dropped.
-    An existing ``out`` is never overwritten.
+    An existing ``out`` is never overwritten, and a write that fails leaves no file behind.
     """
     if out.exists():
         raise FileExistsError(f"refusing to overwrite {out}")
     v = np.asarray(verts_mm, dtype=float)
     v = v - (v.max(axis=0) + v.min(axis=0)) / 2.0
     lift = float(-v[:, 2].min())
-    with zipfile.ZipFile(template) as zin, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        cfg = json.loads(zin.read(_SETTINGS_PATH))
-        cfg.update(settings)
-        xy = plate_centre_mm(cfg) if plate_xy_mm is None else plate_xy_mm
-        for item in zin.infolist():
-            n = item.filename
-            if n not in _KEPT:
-                continue
-            data = zin.read(n)
-            if n == "3D/3dmodel.model":
-                data = _root_model(data.decode("utf-8"), xy, lift).encode("utf-8")
-            elif n == "Metadata/model_settings.config":
-                data = model_settings_xml(name, len(faces), lift).encode("utf-8")
-            elif n == _SETTINGS_PATH:
-                data = json.dumps(cfg, indent=4).encode("utf-8")
-            z.writestr(item, data)
-        z.writestr(_PACKAGE_RELS_PATH, _rels_xml("/3D/3dmodel.model"))
-        z.writestr(_RELS_PATH, _rels_xml(f"/{_OBJECT_PATH}"))
-        z.writestr(_OBJECT_PATH, object_model_xml(v, faces))
+    part = out.with_name(out.name + ".part")
+    try:
+        with zipfile.ZipFile(template) as zin, zipfile.ZipFile(
+            part, "w", zipfile.ZIP_DEFLATED
+        ) as z:
+            cfg = json.loads(zin.read(_SETTINGS_PATH))
+            cfg.update(settings)
+            xy = plate_centre_mm(cfg) if plate_xy_mm is None else plate_xy_mm
+            for item in zin.infolist():
+                n = item.filename
+                if n not in _KEPT:
+                    continue
+                data = zin.read(n)
+                if n == "3D/3dmodel.model":
+                    data = _root_model(data.decode("utf-8"), xy, lift).encode("utf-8")
+                elif n == "Metadata/model_settings.config":
+                    data = model_settings_xml(name, len(faces), lift).encode("utf-8")
+                elif n == _SETTINGS_PATH:
+                    data = json.dumps(cfg, indent=4).encode("utf-8")
+                z.writestr(item, data)
+            z.writestr(_PACKAGE_RELS_PATH, _rels_xml("/3D/3dmodel.model"))
+            z.writestr(_RELS_PATH, _rels_xml(f"/{_OBJECT_PATH}"))
+            z.writestr(_OBJECT_PATH, object_model_xml(v, faces))
+    except BaseException:
+        part.unlink(missing_ok=True)
+        raise
+    part.rename(out)
     return out
 
 
 def with_project_settings(src: Path, out: Path, settings: dict[str, object]) -> Path:
     """Copy the project ``src`` to ``out`` with ``settings`` applied to its project config.
 
-    An existing ``out`` is never overwritten.
+    An existing ``out`` is never overwritten, and a write that fails leaves no file behind.
     """
     if out.exists():
         raise FileExistsError(f"refusing to overwrite {out}")
-    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for item in zin.infolist():
-            data = zin.read(item.filename)
-            if item.filename == _SETTINGS_PATH:
-                cfg = json.loads(data)
-                cfg.update(settings)
-                data = json.dumps(cfg, indent=4).encode("utf-8")
-            z.writestr(item, data)
+    part = out.with_name(out.name + ".part")
+    try:
+        with zipfile.ZipFile(src) as zin, zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED) as z:
+            for item in zin.infolist():
+                data = zin.read(item.filename)
+                if item.filename == _SETTINGS_PATH:
+                    cfg = json.loads(data)
+                    cfg.update(settings)
+                    data = json.dumps(cfg, indent=4).encode("utf-8")
+                z.writestr(item, data)
+    except BaseException:
+        part.unlink(missing_ok=True)
+        raise
+    part.rename(out)
     return out
 
 

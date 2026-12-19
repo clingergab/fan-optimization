@@ -48,10 +48,12 @@ def test_rows_are_centred_where_both_nozzles_reach(project, tmp_path):
     assert rep["row_y_mm"] == [152.0, 168.0] and xs == pytest.approx([175.0, 175.0])
 
 
-def test_main_writes_twelve_copies(project, tmp_path, capsys):
-    rc = make_print_plate.main(["--project", str(project), "--out", str(tmp_path / "o.3mf")])
+def test_main_writes_the_copies_asked_for(project, tmp_path, capsys):
+    rc = make_print_plate.main(
+        ["--project", str(project), "--out", str(tmp_path / "o.3mf"), "--copies", "5", "--pitch-mm", "16"]
+    )  # fmt: skip
     rep = json.loads(capsys.readouterr().out)
-    assert rc == 0 and rep["copies"] == 12 and len(rep["ear_points_object_mm"]) == 3
+    assert rc == 0 and rep["copies"] == 5 and len(rep["ear_points_object_mm"]) == 3
 
 
 # --- Added by the kept-code work, 2026-12-19 (plan section 2.9). ---
@@ -64,3 +66,15 @@ def test_copies_argument_sets_the_number_of_rows(project, tmp_path, capsys):
     root = zipfile.ZipFile(out).read("3D/3dmodel.model").decode()
     rep = json.loads(capsys.readouterr().out)
     assert (len(re.findall(r"<item\b", root)), len(rep["row_y_mm"]), rep["copies"]) == (5, 5, 5)
+
+
+# --- Added when --copies stopped having a default, 2026-12-19 (plan section 3.10). ---
+
+
+# Requirement: the number of copies is the caller's to give (blade count is open, ADR-0014 row D4), so
+# leaving it out is a usage error from the argument parser, and nothing is written.
+def test_main_requires_copies(project, tmp_path):
+    out = tmp_path / "o.3mf"
+    with pytest.raises(SystemExit):
+        make_print_plate.main(["--project", str(project), "--out", str(out), "--pitch-mm", "16"])
+    assert not out.exists()

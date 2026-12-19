@@ -198,3 +198,22 @@ def test_two_ears_sit_at_the_inset_ends():
 def test_object_vertices_are_exactly_what_was_written(project):
     corners = [[x, y, z] for x in (-100.0, 100.0) for y in (-1.5, 1.5) for z in (-20.0, 20.0)]
     assert object_vertices_mm(project).tolist() == corners
+
+
+# --- Added with the overwrite-guard follow-ups, 2026-12-19 (plan section 3.9). ---
+
+
+# Requirement: a plate write that fails leaves the folder as it was (the template, the project and the
+# project without an instance that the test put there), so the refusal to overwrite never ends up
+# protecting a broken file. The root model is written before the failing member is reached.
+def test_failed_plate_write_leaves_no_file(project, tmp_path):
+    bare = tmp_path / "bare.3mf"
+    with zipfile.ZipFile(project) as zin, zipfile.ZipFile(bare, "w") as z:
+        for i in zin.infolist():
+            data = b"<config/>" if i.filename == "Metadata/model_settings.config" else zin.read(i)
+            z.writestr(i, data)
+    with pytest.raises(ValueError, match="instance"):
+        write_plate(
+            bare, tmp_path / "x.3mf", [(0.0, 0.0)], ear_points_mm=np.zeros((1, 3)), ear_radius_mm=5.0
+        )
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["bare.3mf", "p.3mf", "t.3mf"]

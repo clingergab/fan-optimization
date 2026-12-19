@@ -346,3 +346,47 @@ def test_namespace_is_not_declared_twice(written):
 # What was put in comes back byte for byte.
 def test_content_types_member_is_copied_unchanged(written):
     assert written.read("[Content_Types].xml") == _CONTENT_TYPES.encode()
+
+
+# --- Added with the overwrite-guard follow-ups, 2026-12-19 (plan section 3.9). The expected values are
+# the requirement itself: a write that fails leaves the folder as it was, so the refusal to overwrite
+# never ends up protecting a broken file. ---
+
+
+def _template_without_settings(path):
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr("3D/3dmodel.model", _ROOT)
+        z.writestr("Metadata/model_settings.config", "<config/>")
+    return path
+
+
+# Requirement: after the failure the folder holds the template that was put there and nothing else.
+def test_failed_project_write_leaves_no_file(tmp_path):
+    bad = _template_without_settings(tmp_path / "bad.3mf")
+    with pytest.raises(KeyError):
+        write_bambu_project(bad, tmp_path / "o.3mf", _TET_V, _TET_F, name="b", settings={})
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["bad.3mf"]
+
+
+# Requirement, as above. The settings member is not JSON and comes second, so one member is already
+# written when the copy fails.
+def test_failed_settings_copy_leaves_no_file(tmp_path):
+    src = tmp_path / "s.3mf"
+    with zipfile.ZipFile(src, "w") as z:
+        z.writestr("3D/3dmodel.model", _ROOT)
+        z.writestr("Metadata/project_settings.config", "not json")
+    with pytest.raises(json.JSONDecodeError):
+        with_project_settings(src, tmp_path / "o.3mf", {})
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["s.3mf"]
+
+
+# Requirement: the same output path is usable after a failure, the second write is a sound archive, and
+# the folder then holds the two templates and the one project (no temporary file).
+def test_a_retry_after_a_failed_write_succeeds(tmp_path):
+    out = tmp_path / "o.3mf"
+    bad = _template_without_settings(tmp_path / "bad.3mf")
+    with pytest.raises(KeyError):
+        write_bambu_project(bad, out, _TET_V, _TET_F, name="b", settings={})
+    write_bambu_project(_template(tmp_path / "t.3mf"), out, _TET_V, _TET_F, name="b", settings={})
+    names = sorted(p.name for p in tmp_path.iterdir())
+    assert (zipfile.ZipFile(out).testzip(), names) == (None, ["bad.3mf", "o.3mf", "t.3mf"])

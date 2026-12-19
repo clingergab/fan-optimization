@@ -631,6 +631,10 @@ untouched. Collected count: −6.
 **Risk if not done.** A function documented as "does not alter the geometry" that adds 28 % volume stays
 importable.
 
+**Done 2026-12-19.** Both functions removed; the six tests deleted and `test_write_binary_stl_size_and_count`
+edited as listed; `test_module_exports_only_the_writer` added. Collected 403 → 398. The module docstring
+(2.12) is not yet corrected.
+
 ### 3.7 `utils/ledger.py`: the five named fixes
 
 **Wrong today.** [M, each re-run]
@@ -761,6 +765,11 @@ as covered by that sentence once the operator says yes here; it is the operator'
 **Risk if not done.** A failed build leaves a truncated file under the build's name, which is then
 protected from being replaced by a good one.
 
+**Done 2026-12-19.** The three project writers write to `<out>.part` and rename; `write_binary_stl` refuses
+an existing path. No existing test changed. Added: `test_failed_project_write_leaves_no_file`,
+`test_failed_settings_copy_leaves_no_file`, `test_a_retry_after_a_failed_write_succeeds`,
+`test_failed_plate_write_leaves_no_file`, `test_write_binary_stl_refuses_to_overwrite`. Collected 398 → 403.
+
 ### 3.10 `scripts/make_print_plate.py`: the `--copies 12` default
 
 **Wrong today.** [M] `--copies` defaults to 12 (`make_print_plate.py:53`). Blade count is open
@@ -786,6 +795,11 @@ on the blade's thickness.
 ADR-0013 decision 18 (ADR-0005, which fixed twelve blades, is retired) and ADR-0014 row D4.
 
 **Risk if not done.** The next plate laid out without thinking gets twelve copies.
+
+**Done 2026-12-19, in part.** `--copies` is required; `test_main_writes_twelve_copies` renamed and edited as
+listed; `test_main_requires_copies` added. Collected 403 → 404. **Not done:** `--pitch-mm` keeps its 16 mm
+default. Making it required fails `test_copies_argument_sets_the_number_of_rows` (added under 2.9 without
+`--pitch-mm`), a test this subsection does not list as edited, so it waits for the operator (§5.4).
 
 ### 3.11 The Python version floor
 
@@ -952,6 +966,9 @@ scope, and where "bring it to the standard" and "frozen until its ADR" pull apar
   until the simulation ADR decides its fate?
 - One partial branch (`113→112`, a mesh with only one kind of boundary) is unreachable through
   `build_volume_mesh` and stays uncovered.
+
+**Done 2026-12-19.** The operator's answer to the question was to write them now. The five tests of 2.10
+are in `tests/test_cfd/test_mesh.py`; no source change, no existing test changed. Collected 404 → 409.
 
 ### 4.6 A note on §7.6
 
