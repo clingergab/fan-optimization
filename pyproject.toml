@@ -63,6 +63,7 @@ include = ["fanopt*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]
 addopts = "-ra --strict-markers --strict-config -n auto"
 
 [tool.coverage.report]

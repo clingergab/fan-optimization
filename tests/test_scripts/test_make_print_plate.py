@@ -4,17 +4,13 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 import zipfile
-from pathlib import Path
 
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-
-import make_print_plate  # noqa: E402
-from fanopt.geometry.bambu_3mf import write_bambu_project  # noqa: E402
+import make_print_plate
+from fanopt.geometry.bambu_3mf import write_bambu_project
 
 _V = np.array([[x, y, z] for x in (0.0, 200.0) for y in (0.0, 3.0) for z in (0.0, 40.0)])
 _F = np.array(

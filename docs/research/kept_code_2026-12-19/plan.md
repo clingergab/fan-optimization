@@ -902,6 +902,18 @@ made, however small.
 
 **Risk if not done.** None to correctness. The suite keeps pointing at archived plans.
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 12). Two commits. Comments
+and docstrings: the files listed above, plus the docstring of `tests/test_geometry/test_to_stl.py`, which
+still described the removed density-field conversion; `test_fab_noise.py` had been corrected with 3.8, and
+`test_correlation.py` is corrected with that module's change. Paths: `pythonpath = ["scripts"]` added;
+the `sys.path.insert` line, the `import sys` it needed (and in `test_make_print_plate.py` the
+`from pathlib import Path` only it used) and the `# noqa: E402` marks removed from the two test files; the
+path set-up and its two unused constants removed from `tests/test_scripts/conftest.py`, which is now a
+docstring. No check, tolerance or test name changed; collected test ids identical (491 before and after,
+compared as sorted lists). The suite passes with and without `PYTHONPATH=src`; with the new setting
+switched off (`-o pythonpath=`) the two script test files fail to import, so the setting is what finds
+the scripts.
+
 ### 3.14 Optional: the 0.7 default in `ranking_agreement`
 
 Making `tau_threshold` required would remove a V1 gate value from a default, but 8 of the 11 tests in

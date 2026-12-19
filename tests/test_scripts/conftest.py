@@ -1,18 +1,8 @@
-"""Shared fixtures + path setup for scripts/ tests.
+"""Shared fixtures for the scripts/ tests. Empty at present.
 
-`scripts/` is not a Python package — it's a flat directory of CLI entry
-points imported via importlib. This conftest puts `scripts/` on sys.path so
-tests can `import make_print_plate` directly and call `main(...)` with a
-fake argv.
+`scripts/` is not a Python package. The pytest setting `pythonpath = ["scripts"]`
+in `pyproject.toml` puts it on `sys.path`, so tests can `import make_print_plate`
+directly and call `main(...)` with a fake argv.
 """
 
 from __future__ import annotations
-
-import sys
-from pathlib import Path
-
-REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPTS_DIR = REPO_ROOT / "scripts"
-
-if str(SCRIPTS_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS_DIR))

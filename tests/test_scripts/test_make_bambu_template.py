@@ -8,14 +8,11 @@ from __future__ import annotations
 
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-
-import make_bambu_template  # noqa: E402
+import make_bambu_template
 
 
 def _profiles(root: Path) -> Path:
