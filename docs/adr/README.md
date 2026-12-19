@@ -21,7 +21,7 @@ current-decision table are enough to avoid confusion.
 | **Optimization approach** (objective, fidelity, BO) | **ADR-0004** — redo on a correct 3D objective (CFz thrust, whole-fan periodic cascade, cold-start coarse→fine BO) | [`0004-optimization-3d-objective-redo.md`](0004-optimization-3d-objective-redo.md) |
 | **Blade geometry / architecture** | **ADR-0003** — aero-first solid blade (surface-of-revolution, thick rib + thin panel, N_RADIAL_SECTIONS=40) | [`../blade_architecture_redesign.md`](../blade_architecture_redesign.md) |
 | **Phase-2 structural TO** | **ADR-0007** — per-design 3D SIMP on each solid blade (freeze aero skin, carve rib/interior); supersedes the 2D representative-rib TO | [`0007-phase2-per-design-3d-blade-to.md`](0007-phase2-per-design-3d-blade-to.md) |
-| **V1.1 physical fan** (tail, open stop, seam seal, reference for V2) | **ADR-0009** tail below the pivot (supersedes ADR-0005's r = 0 root in part); **ADR-0010** open stop at 144° + seam seal; **ADR-0011** (proposed) V1.1 as the V2 reference fan and how V1 data is used | [`0009`](0009-v1-1-tail-below-the-pivot.md), [`0010`](0010-v1-1-open-stop-and-seam-seal.md), [`0011`](0011-v1-1-reference-fan-and-v1-data-in-v2.md) |
+| **V1.1 physical fan** (tail, open stop, seam seal, reference for V2) | **ADR-0009** tail below the pivot (supersedes ADR-0005's r = 0 root in part), settled by **ADR-0012** (22 mm tail; detent unchanged from V1); **ADR-0010** seam strip as the in-plane stop + seal (its detent shift superseded by ADR-0012); **ADR-0011** (proposed) V1.1 as the V2 reference fan and how V1 data is used | [`0009`](0009-v1-1-tail-below-the-pivot.md), [`0010`](0010-v1-1-open-stop-and-seam-seal.md), [`0011`](0011-v1-1-reference-fan-and-v1-data-in-v2.md), [`0012`](0012-v1-1-settled-tail-and-detent.md) |
 | **Locked constants** (geometry / kinematics / CFD) | unchanged by the pivot | [`../locks_index.md`](../locks_index.md) |
 | **Unsteady CFD regime** | **MACH=1e-9 compressible** (V1, `../locks_index.md §9.4.1`); switch to incompressible **proposed for V2** | [`0006-unsteady-cfd-regime-incompressible.md`](0006-unsteady-cfd-regime-incompressible.md) |
 | **Product scope / V1↔V2 split** | unchanged | [`../phase_logs/phase_0_signoff.md`](../phase_logs/phase_0_signoff.md) |
@@ -34,10 +34,17 @@ If two docs seem to conflict, the table above wins.
 
 ## ADR ledger (supersession chain, newest first)
 
+- **ADR-0012 — V1.1 settled: a 22 mm tail, and the detent unchanged** (2026-12-18). Doc:
+  [`0012-v1-1-settled-tail-and-detent.md`](0012-v1-1-settled-tail-and-detent.md).
+  **Status: ✅ ACCEPTED.** Settles ADR-0009's tail: 22 mm, boss-wide, bed edge on the bed, chamfered bed
+  corner, filleted top corner. Supersedes ADR-0010 decision 1: the detent stays as in V1, and the seam
+  strip glued at 144° sets the open angle. The detent holds the fan closed, holds it open against
+  closing, and preloads the strip.
 - **ADR-0011 — V1.1 is the reference fan for V2; how V1 data is used** (2026-12-18). Doc:
   [`0011-v1-1-reference-fan-and-v1-data-in-v2.md`](0011-v1-1-reference-fan-and-v1-data-in-v2.md).
-  **Status: 🕐 PROPOSED.** The V1 CFD campaign stays valid for what it models and is used as V2_plan
-  already says. V2 trains on its own simulations of the V1.1 geometry. V1.1 (blade 00 shape plus a flat
+  **Status: 🕐 PROPOSED.** The V1 CFD campaign stays valid for what it models. It feeds the failure
+  classifier, and serves as a prior only if a transfer check (V1 designs re-run in V2's setup) shows the
+  rankings agree. V2 trains on its own simulations of the V1.1 geometry. V1.1 (blade 00 shape plus a flat
   control, both on the V1.1 base) is the physical ground truth. Fan 00's data stay labelled as fan 00.
 - **ADR-0010 — V1.1: open stop at the design angle, and seam sealing** (2026-12-18). Doc:
   [`0010-v1-1-open-stop-and-seam-seal.md`](0010-v1-1-open-stop-and-seam-seal.md).

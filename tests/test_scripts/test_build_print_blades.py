@@ -313,3 +313,36 @@ def test_template_settings_only_keeps_the_template_infill(unbent_outputs):
         )
     )
     assert cfg["sparse_infill_density"] == "15%"
+
+
+@pytest.fixture(scope="module")
+def tail_outputs(tmp_path_factory):
+    rc, out = _build(
+        tmp_path_factory.mktemp("print_blades_tail"), "--detent-seats", "0", "--tail-mm", "22"
+    )
+    return rc, _report(out)
+
+
+def test_no_tail_by_default(outputs):
+    assert _report(outputs[1])["tail_mm"] is None
+
+
+def test_tail_build_succeeds(tail_outputs):
+    assert tail_outputs[0] == 0
+
+
+def test_tail_length_is_recorded(tail_outputs):
+    assert tail_outputs[1]["tail_mm"]["length"] == pytest.approx(22.0)
+
+
+def test_tail_reaches_22_mm_past_the_pin(tail_outputs):
+    pin_x = tail_outputs[1]["print_offset_mm"][0]
+    assert tail_outputs[1]["bbox_mm"][0][0] == pytest.approx(pin_x - 22.0, abs=0.01)
+
+
+def test_tail_adds_material(outputs, tail_outputs):
+    assert tail_outputs[1]["volume_cm3"] > _report(outputs[1])["volume_cm3"]
+
+
+def test_tail_keeps_the_blade_on_the_bed(tail_outputs):
+    assert tail_outputs[1]["bbox_mm"][0][2] == pytest.approx(0.0, abs=0.5)

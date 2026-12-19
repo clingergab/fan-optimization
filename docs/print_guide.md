@@ -97,6 +97,24 @@ about 8.1 h. Built with `scripts/make_print_plate.py` (§7).
 
 Weigh both fans before the test and record the weights; the effort side of the V2 objective uses them.
 
+## 1b. V1.1 fans: grip tail (2026-12-18)
+
+V1.1 (ADR-0009, ADR-0012) is blade 00 and its flat control, each with a **22 mm tail below the pin**.
+The tail is a flat plate in the boss slab, as wide as the boss (12 mm) and centred on the pin. Its bottom
+edge lies on the bed, the bed corner has a 2.5 mm 45° chamfer and the top corner a 5 mm fillet, so it
+needs no support. Nothing else changes from the printed files above: the same blade, detent, 13.09°
+opening, thinning and flat overlap, and the printed 00's own slicer project with every setting kept.
+
+| Print file | Mass (solid PLA) | Length on the bed |
+|---|---|---|
+| `P2C_blade_00_2026-12-18_V1.1-tail-22_thin-20pct_open-13.09_flat-overlap_PLA-15pct.3mf` | 17.89 g (V1: 17.28 g) | 243.4 mm (V1: 227.4 mm) |
+| `P2C_blade_00-FLAT-CONTROL_2026-12-18_V1.1-tail-22_thin-20pct_open-13.09_flat-overlap_PLA-15pct.3mf` | 16.99 g (V1: 16.37 g) | 243.4 mm (V1: 227.4 mm) |
+
+- The tail adds about 0.6 g per blade, about 7 g per fan (solid; a little less at 15 % infill).
+- The folded stack is unchanged (71.8 mm shape, 30.4 mm flat): the tails stack like the bosses.
+- Seam strips are fitted after printing (`docs/research/seam_options_2026-11-29/4_half_pitch_strip.md`),
+  glued with the fan held at 144° on the open-angle template.
+
 ## 2. Slicer settings (in the `.3mf`)
 
 | Setting | Value |
