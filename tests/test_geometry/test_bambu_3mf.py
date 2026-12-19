@@ -280,7 +280,12 @@ def written(tmp_path):
     with zipfile.ZipFile(t, "a") as z:
         z.writestr("[Content_Types].xml", _CONTENT_TYPES)
     out = write_bambu_project(
-        t, tmp_path / "w.3mf", _TET_V + [100.0, 50.0, 7.0], _TET_F, name="tet.stl", settings={}
+        t,
+        tmp_path / "w.3mf",
+        _TET_V + np.array([100.0, 50.0, 7.0]),
+        _TET_F,
+        name="tet.stl",
+        settings={},
     )
     return zipfile.ZipFile(out)
 

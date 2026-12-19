@@ -27,14 +27,15 @@ from scipy.spatial import cKDTree
 
 __all__ = [
     "DesignDomain",
-    "tet_centroids_and_volumes",
     "build_density_filter_unstructured",
     "classify_frozen_skin",
-    "revolution_material_frames",
     "global_material_frame",
+    "revolution_material_frames",
+    "tet_centroids_and_volumes",
 ]
 
 _PIN_AXIS = np.array([0.0, 0.0, 1.0])
+_RADIAL_DIR = np.array([1.0, 0.0, 0.0])
 
 
 @dataclass(frozen=True)
@@ -121,7 +122,9 @@ def build_density_filter_unstructured(
         order = np.argsort(loc, kind="stable")  # group by row so each row's entries are contiguous
         loc, col, w = loc[order], col[order], w[order]
         seg = np.bincount(loc, minlength=rows_here)
-        w = w / np.repeat(np.bincount(loc, weights=w, minlength=rows_here), seg)  # per-row normalize
+        w = w / np.repeat(
+            np.bincount(loc, weights=w, minlength=rows_here), seg
+        )  # per-row normalize
         indices[pos : pos + col.size] = col
         data[pos : pos + col.size] = w
         indptr[start + 1 : stop + 1] = pos + np.cumsum(seg)
@@ -159,7 +162,9 @@ def _frame_from_radial(radial: np.ndarray, pin: np.ndarray) -> np.ndarray:
     return np.stack([radial, thickness, width], axis=1)
 
 
-def revolution_material_frames(centroids: np.ndarray, pin_axis: np.ndarray = _PIN_AXIS) -> np.ndarray:
+def revolution_material_frames(
+    centroids: np.ndarray, pin_axis: np.ndarray = _PIN_AXIS
+) -> np.ndarray:
     """Per-element material frames for the surface of revolution about ``pin_axis``.
 
     At each element the radial direction is the centroid projected off the pin axis; the
@@ -175,8 +180,10 @@ def revolution_material_frames(centroids: np.ndarray, pin_axis: np.ndarray = _PI
     radial = c - np.outer(c @ pin, pin)  # remove the pin-axis component
     norm = np.linalg.norm(radial, axis=1, keepdims=True)
     # Elements exactly on the axis have no radial direction; fall back to a fixed one.
-    degenerate = (norm[:, 0] == 0.0)
-    radial = np.where(norm == 0.0, np.array([1.0, 0.0, 0.0]), radial / np.where(norm == 0.0, 1.0, norm))
+    degenerate = norm[:, 0] == 0.0
+    radial = np.where(
+        norm == 0.0, np.array([1.0, 0.0, 0.0]), radial / np.where(norm == 0.0, 1.0, norm)
+    )
     frames = np.stack([_frame_from_radial(r, pin) for r in radial])
     if degenerate.any():  # pragma: no cover - a centroid exactly on the axis; V1's meshes had none
         frames[degenerate] = global_material_frame(pin_axis=pin)
@@ -184,7 +191,7 @@ def revolution_material_frames(centroids: np.ndarray, pin_axis: np.ndarray = _PI
 
 
 def global_material_frame(
-    radial_dir: np.ndarray = np.array([1.0, 0.0, 0.0]), pin_axis: np.ndarray = _PIN_AXIS
+    radial_dir: np.ndarray = _RADIAL_DIR, pin_axis: np.ndarray = _PIN_AXIS
 ) -> np.ndarray:
     """Single material frame for every element: weak axis = width at ``radial_dir``.
 

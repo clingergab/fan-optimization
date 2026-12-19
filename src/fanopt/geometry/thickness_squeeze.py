@@ -18,10 +18,10 @@ from scipy import ndimage
 from scipy.interpolate import RegularGridInterpolator
 
 __all__ = [
-    "surface_z_grid",
-    "squeeze_toward_mid_surface",
-    "overlap_region",
     "cap_thickness_in_overlap",
+    "overlap_region",
+    "squeeze_toward_mid_surface",
+    "surface_z_grid",
 ]
 
 

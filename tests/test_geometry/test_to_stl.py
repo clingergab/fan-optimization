@@ -25,7 +25,9 @@ def test_write_binary_stl_scales_metres_to_mm(tmp_path):
     v = np.array([[0.0, 0, 0], [0.220, 0, 0], [0.0, 0.05, 0]])  # 0.22 m blade-scale triangle
     f = np.array([[0, 1, 2]])
     p = write_binary_stl(v, f, tmp_path / "mm.stl")
-    coords = np.frombuffer(p.read_bytes()[96:132], dtype="<f4").reshape(3, 3)  # 3 verts after the normal
+    coords = np.frombuffer(p.read_bytes()[96:132], dtype="<f4").reshape(
+        3, 3
+    )  # 3 verts after the normal
     assert coords[:, 0].max() == pytest.approx(220.0, rel=1e-4)  # 0.22 m -> 220 mm, not 0.22
 
 

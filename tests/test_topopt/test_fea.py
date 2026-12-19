@@ -21,8 +21,8 @@ from fanopt.topopt.fea import (
     assemble_global_stiffness,
     build_fea_model,
     compliance,
-    element_strains,
     element_strain_energies,
+    element_strains,
     element_stresses,
     solve_displacements,
     solve_displacements_multi,
@@ -83,7 +83,7 @@ def test_stiffness_is_symmetric():
     nodes, tets = _cube(2)
     model = build_fea_model(nodes, tets, _C_ISO, np.array([], dtype=int))
     k = assemble_global_stiffness(model)
-    assert abs((k - k.T)).max() < 1.0  # Pa-scale noise on ~1e9 entries
+    assert abs(k - k.T).max() < 1.0  # Pa-scale noise on ~1e9 entries
 
 
 def test_rigid_translation_has_no_strain_energy():
@@ -122,7 +122,7 @@ def test_multi_solve_matches_single_solve_per_load():
         loads.append(fce)
     k = assemble_global_stiffness(model)
     multi = solve_displacements_multi(model, loads, k)
-    for fce, (u_m, _) in zip(loads, multi):
+    for fce, (u_m, _) in zip(loads, multi, strict=True):
         u_s, _ = solve_displacements(model, fce, k)
         assert np.allclose(u_m, u_s, atol=1e-10)
 
@@ -141,7 +141,9 @@ def test_element_energies_sum_to_compliance():
 def test_material_frames_identity_matches_global():
     nodes, tets = _cube(1)
     frames = np.broadcast_to(np.eye(3), (len(tets), 3, 3)).copy()
-    with_frames = build_fea_model(nodes, tets, _C_ISO, np.array([], dtype=int), material_frames=frames)
+    with_frames = build_fea_model(
+        nodes, tets, _C_ISO, np.array([], dtype=int), material_frames=frames
+    )
     global_frame = build_fea_model(nodes, tets, _C_ISO, np.array([], dtype=int))
     assert np.allclose(with_frames.base_stiffness, global_frame.base_stiffness)
 

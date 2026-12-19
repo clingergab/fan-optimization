@@ -11,7 +11,7 @@ import numpy as np
 
 from fanopt.cfd.correlation import kendall_tau, spearman_rho
 
-__all__ = ["non_dominated_mask", "select_diverse", "FidelityAgreement", "ranking_agreement"]
+__all__ = ["FidelityAgreement", "non_dominated_mask", "ranking_agreement", "select_diverse"]
 
 
 def non_dominated_mask(y_max: np.ndarray) -> np.ndarray:
@@ -84,4 +84,6 @@ def ranking_agreement(
     if c.size < 2:
         return FidelityAgreement(int(c.size), None, None, None)
     tau = float(kendall_tau(c, f))
-    return FidelityAgreement(int(c.size), tau, float(spearman_rho(c, f)), bool(tau >= tau_threshold))
+    return FidelityAgreement(
+        int(c.size), tau, float(spearman_rho(c, f)), bool(tau >= tau_threshold)
+    )

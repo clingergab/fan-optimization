@@ -195,6 +195,11 @@ carried over unchanged from the modules they came from, 18 new known-answer test
 kept with a fix), 4 had their kernels extracted into the 3 new modules and were then removed, and 74 were
 removed.
 
+**State on 2026-12-19,** after the kept-code fixes (`docs/research/kept_code_2026-12-19/`): of those 16,
+11 are kept — verified and 5 are kept frozen (`cfd/mesh.py`, `topopt/fea.py`, `topopt/simp.py`,
+`geometry/bambu_3mf.py`, `geometry/print_plate.py`); none is waiting on a fix. With the 3 new modules,
+19 modules are on `main`.
+
 ### Scripts, notebooks, data
 
 - **Scripts (45):** 2 are kept, `make_bambu_template.py` and `make_print_plate.py`, which wrap kept print

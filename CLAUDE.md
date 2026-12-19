@@ -356,8 +356,11 @@ verification pass is:
    step 4 still hold.
 4. **Coverage check** — every module reports >80% coverage of lines and
    branches.
+5. **Checkers** — `black --check .`, `ruff check .` and `mypy` pass. The GitHub run
+   checks all three on every pull request, at the versions pinned in
+   `.github/workflows/tests.yml` and `.pre-commit-config.yaml`.
 
-If any of 1, 2 or 4 fails, the work is not done. Fix and re-verify.
+If any of 1, 2, 4 or 5 fails, the work is not done. Fix and re-verify.
 
 ### 7.2 Decisions are ADRs
 

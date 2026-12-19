@@ -17,14 +17,14 @@ from pathlib import Path
 import numpy as np
 
 __all__ = [
-    "object_model_xml",
+    "filament_density_kg_m3",
     "model_settings_xml",
+    "object_model_xml",
     "plate_centre_mm",
     "resolve_bambu_preset",
-    "write_bambu_project",
-    "with_project_settings",
     "sliced_filament_g",
-    "filament_density_kg_m3",
+    "with_project_settings",
+    "write_bambu_project",
 ]
 
 _OBJECT_PATH = "3D/Objects/object_1.model"
@@ -162,9 +162,10 @@ def write_bambu_project(
     lift = float(-v[:, 2].min())
     part = out.with_name(out.name + ".part")
     try:
-        with zipfile.ZipFile(template) as zin, zipfile.ZipFile(
-            part, "w", zipfile.ZIP_DEFLATED
-        ) as z:
+        with (
+            zipfile.ZipFile(template) as zin,
+            zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED) as z,
+        ):
             cfg = json.loads(zin.read(_SETTINGS_PATH))
             cfg.update(settings)
             xy = plate_centre_mm(cfg) if plate_xy_mm is None else plate_xy_mm

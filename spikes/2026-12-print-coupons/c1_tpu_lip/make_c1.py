@@ -3,22 +3,23 @@
 Usage: python3 make_c1.py <output_dir>
 Both parts of a coupon share one coordinate frame, so they line up when loaded as one object.
 """
+
 import sys
 from pathlib import Path
 
 import cadquery as cq
 
-LENGTH = 60.0          # x
-BASE_W = 12.0          # y, rigid base
-BASE_T = 2.5           # z, about one blade thickness
-LIP_W = 8.0            # y, lip beyond the base edge
-LIP_T = 0.8            # z, four 0.2 mm layers, on the bed
-KEY_DEPTH = 4.0        # y, how far the lip's keys reach into the base
-KEY_NECK = 3.0         # x width of a key where it leaves the base edge
-KEY_BACK = 5.0         # x width of a key at its deepest point (wider: a dovetail)
-PIN_D = 1.6            # rigid pin through each key
+LENGTH = 60.0  # x
+BASE_W = 12.0  # y, rigid base
+BASE_T = 2.5  # z, about one blade thickness
+LIP_W = 8.0  # y, lip beyond the base edge
+LIP_T = 0.8  # z, four 0.2 mm layers, on the bed
+KEY_DEPTH = 4.0  # y, how far the lip's keys reach into the base
+KEY_NECK = 3.0  # x width of a key where it leaves the base edge
+KEY_BACK = 5.0  # x width of a key at its deepest point (wider: a dovetail)
+PIN_D = 1.6  # rigid pin through each key
 KEY_X = [6.0 + 8.0 * k for k in range(7)]
-B_OFFSET_Y = -24.0     # coupon B sits beside coupon A
+B_OFFSET_Y = -24.0  # coupon B sits beside coupon A
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -72,8 +73,10 @@ def main(argv):
             raise FileExistsError(f"{path} exists; choose a new versioned name")
         cq.exporters.export(solid, str(path), tolerance=0.01, angularTolerance=0.1)
         bb = solid.val().BoundingBox()
-        print(f"{path.name}: volume {solid.val().Volume():.1f} mm3, "
-              f"x {bb.xmin:.1f}..{bb.xmax:.1f} y {bb.ymin:.1f}..{bb.ymax:.1f} z {bb.zmin:.1f}..{bb.zmax:.1f}")
+        print(
+            f"{path.name}: volume {solid.val().Volume():.1f} mm3, "
+            f"x {bb.xmin:.1f}..{bb.xmax:.1f} y {bb.ymin:.1f}..{bb.ymax:.1f} z {bb.zmin:.1f}..{bb.zmax:.1f}"
+        )
     return 0
 
 

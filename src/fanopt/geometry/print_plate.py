@@ -17,8 +17,8 @@ from pathlib import Path
 import numpy as np
 
 __all__ = [
-    "object_vertices_mm",
     "footprint_ear_points_mm",
+    "object_vertices_mm",
     "row_positions_mm",
     "write_plate",
 ]
@@ -80,7 +80,7 @@ def _root_with_items(root: str, positions_mm: list[tuple[float, float]]) -> str:
     item = re.search(r"<item\b[^>]*/>", root)
     if item is None:
         raise ValueError("project has no build item to copy")
-    tf = re.search(r'transform="([^"]+)"', item.group(0)).group(1).split()
+    tf = re.search(r'transform="([^"]+)"', item.group(0)).group(1).split()  # type: ignore[union-attr]  # frozen (ADR-0013)
     items = []
     for k, (x, y) in enumerate(positions_mm):
         t = " ".join([*tf[:9], f"{x:.6f}", f"{y:.6f}", tf[11]])

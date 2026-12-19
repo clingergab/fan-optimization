@@ -20,7 +20,9 @@ from fanopt.cfd.airfoil_shapes import airfoil_polyline
 from tests.test_cfd.su2_text import read_su2
 
 # Coarse case keeps the mesh cheap; the numbers only need to be structurally sane.
-_COARSE = AirfoilMeshParams(farfield_radius_chords=8.0, wall_mesh_size_m=0.02, farfield_mesh_size_m=1.0)
+_COARSE = AirfoilMeshParams(
+    farfield_radius_chords=8.0, wall_mesh_size_m=0.02, farfield_mesh_size_m=1.0
+)
 
 
 def _poly() -> np.ndarray:

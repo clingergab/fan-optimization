@@ -20,16 +20,16 @@ from skimage.measure import marching_cubes
 
 __all__ = [
     "VoxelGrid",
-    "grid_for_points",
-    "rasterize_tets",
     "boundary_shell",
+    "drop_sliver_shells",
+    "grid_for_points",
     "keep_largest_component",
-    "solid_surface_mesh",
+    "layer_thin_fraction",
     "merge_vertices",
     "mesh_volume",
-    "layer_thin_fraction",
+    "rasterize_tets",
     "simplify_manifold",
-    "drop_sliver_shells",
+    "solid_surface_mesh",
 ]
 
 _CODE_SCALE = 254.0  # uint8 code: 0 = outside the domain, 1 + round(ρ·254) inside
