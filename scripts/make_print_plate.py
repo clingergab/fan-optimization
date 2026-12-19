@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--project", type=Path, required=True, help="single-blade .3mf project")
     ap.add_argument("--out", type=Path, required=True, help="new plate project (.3mf)")
-    ap.add_argument("--copies", type=int, default=12)
+    ap.add_argument("--copies", type=int, required=True)
     ap.add_argument("--pitch-mm", type=float, default=16.0, help="distance between rows")
     ap.add_argument("--ears", type=int, default=3, help="brim ears per blade (ends + between)")
     ap.add_argument("--ear-radius-mm", type=float, default=5.0)

@@ -198,7 +198,8 @@ removed.
 ### Scripts, notebooks, data
 
 - **Scripts (45):** 2 are kept, `make_bambu_template.py` and `make_print_plate.py`, which wrap kept print
-  modules. The other 43 are removed (tag `v1-final`). The vetting had suggested keeping 8; ADR-0013
+  modules. Fixed 2026-12-19: `make_print_plate.py` no longer defaults `--copies` to V1's 12; the caller
+  gives it. Its `--pitch-mm` default of 16 mm (V1's row spacing) is still there. The other 43 are removed (tag `v1-final`). The vetting had suggested keeping 8; ADR-0013
   decisions 8 and 19 give the reason for each one not kept.
 - **Notebooks (22):** all removed (tag `v1-final`), with `notebooks/README.md`. The vetting had suggested
   keeping 2. Two notebooks pushed PASS markers to `main` with a stored secret. ADR-0013
