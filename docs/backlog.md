@@ -1,0 +1,202 @@
+# Backlog — ideas and candidates carried forward
+
+**What this is.** A list of ideas that may shape later decisions, carried forward from the old V2 plan and
+V2 backlog (written August to November 2026) after a review against the current direction
+([`research/v2_plan_review_2026-12-19/`](research/v2_plan_review_2026-12-19/README.md)), plus ideas added
+since. The list was checked line by line against its sources by an independent reviewer on 2026-12-19;
+the corrections are in that folder.
+
+**What this is not.** It is not a plan and it holds no decisions. Every entry is a candidate. Nothing is
+built from an entry here. An idea becomes work only through an accepted ADR (`CLAUDE.md` §7.2); the order
+of work is the roadmap's. Where an entry and [`direction.md`](direction.md) disagree, `direction.md` wins.
+
+**How to read an entry.** Each says what the idea is, why it may matter, and which decision picks it up.
+"Source" points to the lines of the old files (**P** = `V2_plan.md`, **B** = `V2_backlog.md`, line numbers
+as at commit `cc8ab00`) where the fuller original text is. Row letters (B2, C1 …) are rows of ADR-0014;
+a row is a decision only where `direction.md` marks it Decided. Where a sentence is Claude's reasoning
+and not in the source, it says so.
+
+**Keeping it current.** When an ADR takes up or rejects an idea, the entry is marked with that ADR and
+moved to "Settled" at the bottom. New ideas are added with their date and who raised them.
+
+---
+
+## 1. For the objective decision (how wind and effort are scored)
+
+- **Effort as work at the swing's pivot.** Three parts, in one physical unit: an inertial part (each bit
+  of mass × its distance² from the pivot, so weight near the tip costs most); an aerodynamic part (the air
+  pushing back, the same force that makes the wind); and, partly offsetting them, the blade's bending
+  storing and returning energy. The source says "wrist"; where the pivot really is, is open (row B7).
+  Source: P 78, P 86, B 398–403.
+- **Does braking count?** Stopping the fan at the end of each stroke may or may not cost the arm effort.
+  The source: with inertia alone, counting it exactly doubles every design's effort and so changes no
+  ranking; the two ways of counting differ only once the air's push is included. It records an operator
+  decision of 2026-11-24 to compute both and decide only if they rank designs differently. Claude's
+  addition: gravity and direction weights (row B3, a working assumption) would also make them differ.
+  Source: P 78, P 187–188.
+- **Report wind and effort separately as well as any single score,** so the trade between them stays
+  visible. One of the candidate forms under row B5 (open). Source: P 78.
+- **Weighting by stroke direction.** The old files proposed counting the *wind* of one stroke (the
+  "productive" one) more than the other's. Row B2 (Decided) replaces that: each stroke produces its own
+  wind. What remains live is weighting *effort* by direction (row B3, working assumption; row B7, open),
+  which waits on evening tests T1 and T2. Source: B 499–503, P 199–200.
+- **Real waving has several rotation components,** not one. Waits on the stroke video (T1). Source: B 664.
+
+## 2. For the simulation decision
+
+- **Forces in newtons, turning effort in newton-metres.** Source: P 57–58, P 86.
+- **Swing about the arm's real pivot,** not the pin. Source: P 55–56, P 84.
+- **Simulate the blade in its fan.** One blade with its neighbours repeated around it, checked against a
+  whole-fan run on a few designs. Claude's addition: this matters more now that gaps between blades are
+  known to cost wind (the operator's reason under row C3). Source: P 53–54, P 85.
+- **An incompressible solver** (air treated as not squeezable, which is true at hand-fan speeds) as the
+  candidate regime; the source expected it 2–5 times faster and free of one class of crashed runs. A
+  remaining step of the solver spike. Source: P 80.
+- **Save rich output from every run:** surface pressure, force and turning-moment over time, the
+  geometry. The moment over time is what gives the air's part of effort, the only effort term that tells
+  shapes apart under one print recipe. The V1 campaign is recorded as keeping single numbers only
+  (P 42, which itself says "confirm on Drive"). Source: P 116–118.
+- **Simulate what is printed.** The V1 search simulated solid blades over the weight cap; the printed
+  blades (hollowed, thinned, sparse infill) were never simulated. Source: P 59–60.
+- **A bend check, under both kinds of load.** Deform a blade under the real load, re-run the flow, and
+  see whether the ranking of designs changes; run it across stiff and flexible designs. The source found
+  the blade's own swinging (inertial) load bends the tip far more than the air does (about 9.8 mm against
+  1.3 mm) and says to test both. Claude's addition: the old files called the inertial bending irrelevant
+  to wind; with seams that have to stay closed (row C3) it may not be. Its result also gives a physical
+  limit on acceptable bending. Source: P 99–102, P 123–127, B 279–305.
+- **GPUs** for learned models and the structure solver; the flow solver stays on processors unless a GPU
+  solver passes the same checks. Source: P 83.
+
+## 3. For the structure (TO) decision
+
+Only the target is decided (row C1: least swing inertia and held weight). The limits, the model and what
+TO varies are open (rows C2, C4). Everything below is a candidate.
+
+- **A candidate formulation.** Least swing inertia and held weight, subject to limits on stiffness,
+  buckling and stress, in place of "stiffest shape at a fixed amount of material". (Buckling is a thin
+  wall suddenly bowing sideways under load.) Source: P 82, B 359–365.
+- **Why V1 came out as a hollow shell with no webs** (webs are inner walls joining the two faces). A
+  stiffness-only target never rewards them. The source lists what makes them appear: a buckling limit,
+  loads that shear and twist as well as bend, a mesh fine enough to form thin webs, and optionally a
+  stress limit. The same entry records an operator directive of 2026-08-06, paraphrased there without a
+  quote and written in terms of the old score. Source: B 333–357.
+- **Run the structure step until it settles.** The V1 runs stopped at 40 iterations, not converged, and
+  all eight fell back to a preset amount of material. Source: P 43, P 82.
+- **Model what the printer makes:** solid walls and a sparse core of known lower stiffness; wall count
+  and infill as design choices. Source: P 79, B 388–391.
+- **What 15 % infill showed.** The V1 fans were printed at 15 % infill and were sturdy in the hand, yet
+  the saving was only about 10 %, because a blade about 2.5 mm thick is mostly its walls. It was a hand
+  test, not a load-case check. Source: B 377–386.
+- **The 2 mm threshold (a slicer calculation, not a weighing).** For blade 00 in PLA Matte with two wall
+  loops per face, a wall up to about 2.0 mm thick prints fully solid. Below about 2 mm each 0.1 mm of
+  thickness saves about 0.9 g per blade; above it only about 0.15 g. The threshold moves with the
+  wall-loop setting. Source: P 79; `phase_logs/v2_w1_inertial_effort.md`.
+- **The thickness floor comes from printing.** The printed 2.5 mm sat below the 3 mm floor the V1 search
+  used; the final thickness was a hand decision, not an optimum. Source: P 65–69, P 79.
+- **Thin toward the tip.** Effort grows with distance² from the pivot while bending load peaks at the
+  hub. Source: P 79.
+- **Sandwich faces.** Thin solid faces on a light core; the source's figure (about 80 % of the stiffness
+  for about 55 % of the mass) is a rough estimate, and it needs a print test that the thin faces hold.
+  Source: P 82.
+- **A thickness map first.** Treat the blade as a thin skin and let the optimizer choose its thickness
+  at each point, before trying a full 3D model of the inside. Claude's addition: this fits the finding
+  that the kept 3D solver is too stiff in bending. Source: P 82, P 145–147.
+- **Calibrate with a tip-deflection test** (clamp one end, hang a known weight, measure the drop) at two
+  infills, and a thickness series, before trusting the structural model. Not yet done. Source: P 93–104,
+  B 394–396.
+- **Clamp the model where the real part is clamped.** Source: B 307–321.
+- **The outward pull on the pivot each swing, repeated many times, as a wear case.** In the source this
+  is conditional on fatigue failures being seen at the pivot. Source: B 170–180.
+
+## 4. For the architecture and parameterization decisions
+
+- **Length as length of material,** base to tip along the blade, with curvature changing the reach.
+  Source: B 323–331.
+- **What folding costs a rigid blade on a pin.** A shape that is the same all the way round the pin
+  stacks when folded; features that are not, collide; and every bulge draws on one shared budget of
+  folded thickness. Holds for as long as row D1 (pending) keeps rigid blades on a pin. Source: B 46–54.
+- **Two steps of design freedom.** First describe the blade with a set of numbers where every setting
+  gives a blade that folds and prints; later let the shape be anything, starting from the first step's
+  best and required to beat it. The size of the first step is set after the checks against printed fans
+  and the simulation checks pass. Source: P 79, P 129–132; free-form shapes in B 420–436.
+- **A validity check in the loop:** every proposed shape is tested for being a valid, foldable, printable
+  solid before it is simulated. Source: P 129–132, B 260–277.
+- **A fast fold check** in place of slow solid-geometry tests. Source: B 80–90.
+- **Two different faces,** each shaped for its stroke direction. Something the optimizer may find (row
+  B4); the description of a blade must be able to express it. Source: B 505–533.
+- **Compute simplification or product constraint?** Ask of every limit which it is; escape the first,
+  keep the second. Source: B 438–444.
+- **A printed snap as a candidate for the hold.** Source: B 164.
+- **Acceptance tests for the hold:** at least 10,000 open-and-close cycles, and 30 minutes of sustained
+  waving (the source's stroke: 2 Hz at 40°) with no unlocking. Source: B 157–168.
+
+## 5. For the optimization decision
+
+- **The ML path in order of payoff:** a fast learned stand-in for the flow simulation; one for the
+  structure; a model that proposes whole new shapes by itself (generative design); and, last, flow and
+  structure models through which improvement directions can be computed directly, so shape and structure
+  are optimized as one problem. Source: B 455–470.
+- **Data is the hard part.** The V1 runs are not training data (row E1); new data is generated with
+  active learning, sampling where the model is unsure or promising. Source: B 446–453, P 140–143.
+- **Physics has the last word:** every candidate is re-checked by simulation and structure analysis; no
+  unverified ML output is printed as a result. Source: B 452–453, P 155–157.
+- **Print candidates that differ from each other,** so that an optimizer exploiting a flaw of the
+  simulation is caught. Source: B 147.
+- **A cheap model for screening only if it ranks like the expensive one;** the gap between them is the
+  error bar a learned model is judged against. Source: P 81, B 27–28.
+- **A cheap analytic filter** to discard hopeless designs before simulation, used as a filter and not to
+  rank. Source: B 31–32.
+- **A learned predictor of failed runs.** Source: B 27–28.
+- **Shape and thickness may separate.** The old hypothesis: under one print recipe and one outline,
+  shape barely changes weight (measured by the slicer: 17.9 g against 17.69 g per blade), so shape and
+  thickness could be searched apart, linked only by bending. Two cautions: its "tested" half used the V1
+  score and is withdrawn (row E1); and with outline, length and blade count open (row D4) the "one
+  outline" premise no longer holds, so it would have to be shown again. Source: P 159–173.
+- **Alternating shape and structure** for a few passes as a candidate first form of coupling; fully joint
+  later. How the two are coupled is open (row E6). Source: P 149–153, B 198–258.
+- **Following the solver's own improvement directions.** The solver can report how the score changes when
+  each part of the surface is nudged; the best design is refined by following that. Source: B 666.
+- **Recorded from the kept-code work, 2026-12-19:** recommend a design by the model's estimate, not its
+  best single reading; the option that confines the search to a small box around the best result so far
+  misleads when readings are noisy; and when the optimizer's own inner search fails it passes on its best
+  guess with only a warning (found common and harmless in the cases measured). Source:
+  `research/kept_code_2026-12-19/plan.md`.
+
+## 6. For the measurement decision
+
+- **The instrument must match the direction that counts.** A meter that reads speed with no direction
+  cannot tell designs apart. Forward is now base to tip (row B2), so the old recommendation of a scale
+  and card facing the blade measures the wrong direction. Whether a vane meter held ahead of the tip
+  reads forward wind correctly is not yet known: evening tests T3 and T9 are there to find out.
+  Source: B 119, with the direction changed.
+- **A store-bought fan is a benchmark, not a control:** it differs in size, weight, material and
+  stiffness all at once. Bears on rows A7 and A8. Source: P 93–95.
+- **The flat control** as the standing control that isolates the effect of shape. Source: P 45, P 50–52.
+- **A falsification print:** one design the simulation predicts blows the wrong way. Source: P 103.
+- **Print one design twice** to learn how much two prints of the same thing differ. Source: B 123–131.
+- **Blinded comparison by feel:** fans handed over unnamed, paced strokes, scored, repeated on another
+  day. Source: B 147–149.
+- **A phone's motion sensor** as a free instrument for the stroke. Source: B 116, P 110.
+- **Measuring swing inertia directly.** Evening test T4 (a pendulum) is a simple version.
+  Source: B 98–106.
+
+## 7. Later ideas
+
+- **Lights in the blades,** after the optimized design. Ways past the pivot, light sources, constraints
+  and first experiments are written out. The operator, 2026-12-19: "adding lights is to be saved but is
+  definately a down the line priority. we first find optimized designs and optimal fans, then when we feel
+  ready we can figure out how to add lights and so on...". Source: B 626–657.
+- **A panel that is stiff on one stroke and gives on the other,** rigid plus flexible plastic with a
+  mechanical interlock between them. Needs a simulation in which air and structure affect each other,
+  and has to be squared with row C3. Source: B 535–569.
+- **Different blades at different positions,** decided after one whole-fan run shows how much the end
+  blades differ. Source: B 608–624.
+- **Small pores or slots** that might cut effort faster than wind. Against row G1 as decided; would need
+  a new decision. The operator, 2026-12-19: "i think we concluded that pores and slots reduce wind
+  generation and are mostly for design beauty than functionality. but if you think else im ok with having
+  a spike to test this." No spike is planned. Source: B 571–585.
+- **Embedded blowers or actuators.** Far outside the current aim. Source: B 663.
+
+## Settled
+
+*(none yet)*
