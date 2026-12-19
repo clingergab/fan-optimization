@@ -50,7 +50,10 @@ def count(ws):
     }
 
 
-def single(f, low, high, n0, n, seed, kw, noise_sd=0.0, tr=False, opt=None):
+MINIMISERS = np.array([[-np.pi, 12.275], [np.pi, 2.275], [9.42478, 2.475]])
+
+
+def single(f, low, high, n0, n, seed, kw, noise_sd=0.0, tr=False, opt=None, sign=-1.0):
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     d = len(low)
@@ -58,11 +61,11 @@ def single(f, low, high, n0, n, seed, kw, noise_sd=0.0, tr=False, opt=None):
     r = f(x) + noise_sd * rng.normal(size=(n0, 1))
     state = bb.TrustRegionState(dim=d) if tr else None
     for _ in range(n):
-        y = bb.to_maximization(r, signs=(-1.0,))
+        y = bb.to_maximization(r, signs=(sign,))
         c = bb.propose_candidates(bb.fit_gp(x, y, low, high), x, y, low, high, tr_state=state, **kw)
         rc = f(c) + noise_sd * rng.normal(size=(1, 1))
         if state is not None:
-            state.update(improved=bool(-rc[0, 0] > y.max()))
+            state.update(improved=bool(sign * rc[0, 0] > y.max()))
             if state.restart_triggered:
                 state = bb.TrustRegionState(dim=d)
         x = np.vstack([x, c])
@@ -76,8 +79,12 @@ def single(f, low, high, n0, n, seed, kw, noise_sd=0.0, tr=False, opt=None):
         "edge": float(np.mean((new < 1e-9) | (new > 1 - 1e-9))),
         "best_step": int(true.argmin()) - n0 + 1,
     }
-    sobol_best = float(f(low + sob(n0 + n, seed, d) * (high - low)).min())
-    return float(true.min()) - opt, sobol_best - opt, extra
+    if d == 2:
+        extra["dist"] = round(float(np.linalg.norm(MINIMISERS - x[true.argmin()], axis=1).min()), 3)
+    sob_true = f(low + sob(n0 + n, seed, d) * (high - low))
+    if sign > 0:
+        return float(true.max()), float(sob_true.max()), extra
+    return float(true.min()) - opt, float(sob_true.min()) - opt, extra
 
 
 def multi(seed, kw, noise_fraction=0.0):
@@ -100,6 +107,7 @@ CASES = {
     "branin_noisy": lambda s, kw: single(branin, LOW2, HIGH2, 6, 24, s, kw, noise_sd=BRANIN_SD, opt=0.397887),
     "branin_tr": lambda s, kw: single(branin, LOW2, HIGH2, 6, 24, s, kw, tr=True, opt=0.397887),
     "hartmann6": lambda s, kw: single(h6, np.zeros(6), np.ones(6), 12, 30, s, kw, opt=-3.32237),
+    "branin_max": lambda s, kw: single(branin, LOW2, HIGH2, 6, 24, s, kw, sign=1.0),
     "hartmann6_short": lambda s, kw: single(h6, np.zeros(6), np.ones(6), 12, 18, s, kw, opt=-3.32237),
     "bc": lambda s, kw: multi(s, kw),
     "bc_noisy": lambda s, kw: multi(s, kw, 0.1),
@@ -137,7 +145,7 @@ if __name__ == "__main__":
             flush=True,
         )
     v, s = np.array(vals), np.array(sobs)
-    better = (v > s) if a.case.startswith("bc") else (v < s)
+    better = (v > s) if a.case.startswith("bc") or a.case == "branin_max" else (v < s)
     print(
         f"SUMMARY case={a.case} settings={a.settings} threads={torch.get_num_threads()} n={len(v)} "
         f"min={v.min():.4f} q25={np.quantile(v, .25):.4f} median={np.median(v):.4f} "
