@@ -1072,6 +1072,16 @@ checked file by file with `--include`. Proposed steps for `.github/workflows/tes
   `# pragma: no cover` comments: six in `src` (each with a reason) and five test-module import gates [M:
   grep]. None is added.
 
+**Done 2026-12-19.** The two workflow steps are in `.github/workflows/tests.yml` as proposed, with two
+differences. (1) The figure is line coverage, as `CLAUDE.md` §5.1 is written: `--cov-branch` is not
+passed. Gating on the stricter figure with branches, proposed above, is left for the operator, since it
+would make the gate stricter than the written rule. (2) The step prints coverage's per-file table before
+the loop. Run locally on the branch: every file passes; 27 files at 100.00 %, `bo/backbone.py` at 98.43 %
+(2 of 127 lines), total 99.88 %. Shown to fail when it should: in a scratch copy with
+`tests/test_physical/test_fab_noise.py` deleted, `physical/fab_noise.py` reads 0.00 %, the loop names it
+and the step exits 1, while the total is still 99.06 % (which is why no total threshold is used).
+No script was added, so there is nothing new to test.
+
 ### 5.2 Test markers
 
 `--strict-markers` is on and no marker is declared [M]. The new tests need none: the built-in `xfail`
