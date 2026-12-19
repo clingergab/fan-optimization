@@ -115,24 +115,31 @@ def write_plate(
 
     Every copy keeps the original orientation and height; ``brim_type`` becomes ``brim_ears`` so the
     slicer prints brim only at ``ear_points_mm`` (object coordinates, shared by every copy).
+    An existing ``out`` is never overwritten, and a write that fails leaves no file behind.
     """
     if out.exists():
         raise FileExistsError(f"refusing to overwrite {out}")
-    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for item in zin.infolist():
-            n = item.filename
-            if n == _EARS_PATH:
-                continue
-            data = zin.read(n)
-            if n == _ROOT_PATH:
-                data = _root_with_items(data.decode("utf-8"), positions_mm).encode("utf-8")
-            elif n == _MODEL_SETTINGS_PATH:
-                cfg = _model_settings_with_instances(data.decode("utf-8"), len(positions_mm))
-                data = cfg.encode("utf-8")
-            elif n == _SETTINGS_PATH:
-                settings = json.loads(data)
-                settings["brim_type"] = "brim_ears"
-                data = json.dumps(settings, indent=4).encode("utf-8")
-            z.writestr(item, data)
-        z.writestr(_EARS_PATH, _ears_txt(np.asarray(ear_points_mm, dtype=float), ear_radius_mm))
+    part = out.with_name(out.name + ".part")
+    try:
+        with zipfile.ZipFile(src) as zin, zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED) as z:
+            for item in zin.infolist():
+                n = item.filename
+                if n == _EARS_PATH:
+                    continue
+                data = zin.read(n)
+                if n == _ROOT_PATH:
+                    data = _root_with_items(data.decode("utf-8"), positions_mm).encode("utf-8")
+                elif n == _MODEL_SETTINGS_PATH:
+                    cfg = _model_settings_with_instances(data.decode("utf-8"), len(positions_mm))
+                    data = cfg.encode("utf-8")
+                elif n == _SETTINGS_PATH:
+                    settings = json.loads(data)
+                    settings["brim_type"] = "brim_ears"
+                    data = json.dumps(settings, indent=4).encode("utf-8")
+                z.writestr(item, data)
+            z.writestr(_EARS_PATH, _ears_txt(np.asarray(ear_points_mm, dtype=float), ear_radius_mm))
+    except BaseException:
+        part.unlink(missing_ok=True)
+        raise
+    part.rename(out)
     return out

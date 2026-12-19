@@ -765,6 +765,11 @@ as covered by that sentence once the operator says yes here; it is the operator'
 **Risk if not done.** A failed build leaves a truncated file under the build's name, which is then
 protected from being replaced by a good one.
 
+**Done 2026-12-19.** The three project writers write to `<out>.part` and rename; `write_binary_stl` refuses
+an existing path. No existing test changed. Added: `test_failed_project_write_leaves_no_file`,
+`test_failed_settings_copy_leaves_no_file`, `test_a_retry_after_a_failed_write_succeeds`,
+`test_failed_plate_write_leaves_no_file`, `test_write_binary_stl_refuses_to_overwrite`. Collected 398 → 403.
+
 ### 3.10 `scripts/make_print_plate.py`: the `--copies 12` default
 
 **Wrong today.** [M] `--copies` defaults to 12 (`make_print_plate.py:53`). Blade count is open

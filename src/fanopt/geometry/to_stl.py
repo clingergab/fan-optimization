@@ -28,8 +28,12 @@ def write_binary_stl(
     ``scale`` converts the input coordinates to STL units. This codebase is SI (**metres**), but STL is
     conventionally **unitless and read as millimetres** by every mainstream slicer — so the default
     ``scale=1000`` writes millimetres, and an unscaled export would import 1000× too small. Pass
-    ``scale=1.0`` only if ``verts`` are already in millimetres.
+    ``scale=1.0`` only if ``verts`` are already in millimetres. An existing ``path`` is never
+    overwritten.
     """
+    path = Path(path)
+    if path.exists():
+        raise FileExistsError(f"refusing to overwrite {path}")
     verts = (np.asarray(verts, dtype=np.float64) * scale).astype(np.float32)
     faces = np.asarray(faces, dtype=np.int64)
     tris = verts[faces]  # (F, 3, 3)
@@ -40,6 +44,5 @@ def write_binary_stl(
     rec = np.zeros(len(faces), dtype=np.dtype([("n", "<3f4"), ("v", "<9f4"), ("attr", "<u2")]))
     rec["n"] = n
     rec["v"] = tris.reshape(len(faces), 9)
-    path = Path(path)
     path.write_bytes(b"\x00" * 80 + struct.pack("<I", len(faces)) + rec.tobytes())
     return path

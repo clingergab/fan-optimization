@@ -124,3 +124,15 @@ def test_stl_attribute_words_are_zero(box_stl):
 def test_module_exports_only_the_writer():
     gone = [n for n in ("carved_blade_mesh", "laplacian_smooth") if hasattr(to_stl, n)]
     assert (to_stl.__all__, gone) == (["write_binary_stl"], [])
+
+
+# --- Added with the overwrite-guard follow-ups, 2026-12-19 (plan section 3.9). ---
+
+
+# Requirement: "print builds are never overwritten" (ADR-0013 decision 4). The second write raises and
+# the file still holds the bytes of the first (the box), not the single triangle.
+def test_write_binary_stl_refuses_to_overwrite(tmp_path):
+    first = write_binary_stl(_BOX_V, _BOX_F, tmp_path / "part.stl").read_bytes()
+    with pytest.raises(FileExistsError):
+        write_binary_stl(_BOX_V[:3], np.array([[0, 1, 2]]), tmp_path / "part.stl")
+    assert (tmp_path / "part.stl").read_bytes() == first
