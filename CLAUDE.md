@@ -17,13 +17,14 @@ is pending a test and what is open, each line citing an ADR. The operator's own 
 of `docs/adr/0014-direction-baseline.md`. This section is a summary; if it differs from `docs/direction.md`,
 that page wins.
 
-A folding hand fan that is **entirely 3D printed**, designed by optimization:
+A folding hand fan, ideally **entirely 3D printed**, at least as good as a
+store-bought fan, designed by optimization:
 
 - **Aerodynamic optimization (AO)** finds the shape for maximum wind.
 - **Topology optimization (TO)** removes material for minimum swing inertia and
   held weight while preserving structural integrity. Total mass is a stand-in
   for effort and is held under a cap, not minimized for its own sake.
-- **The objective** is wind delivered over continuous up-and-down swinging,
+- **The objective** is wind forward (base to tip) over continuous up-and-down swinging,
   per unit of effort over the same time. Both strokes contribute their own
   wind. Effort is weighted by direction and includes gravity; the stroke may be
   faster one way than the other. The optimizer decides whether a cup or any

@@ -25,32 +25,38 @@ test confirms or kills) or **Open** (not decided; no code may assume an answer).
 
 | # | Item | State | Source |
 |---|---|---|---|
-| A1 | The fan is built entirely by 3D printing. Preference order: single-material print plus the pivot pin; then a multi-material print (rigid plus flexible), nothing glued; then non-printed parts, only when printed tests have shown the first two cannot give a fan that folds and opens without gaps | Decided | Q1 |
+| A1 | Ideally the fan is built entirely by 3D printing, **as long as that gives a truly optimized fan** (A7). Preference order: single-material print plus the pivot pin; then a multi-material print (rigid plus flexible), nothing glued; then non-printed parts, when printed tests have shown the first two cannot give a fan that folds and opens without gaps, or cannot reach A7. The findings so far suggest printing alone should be enough | Decided | Q1, Q19 |
 | A2 | It is a folding hand fan, comfortable to hold and swing. Comfort and the fold set the limits on size | Decided | Q8, Q11 |
 | A3 | The grip is designed for the hand: the pivot sits above a tail that rests in the palm. The tail's size is settled by the V1.1 comfort test | Pending (V1.1 comfort test) | Q11, ADR-0009, ADR-0012 |
 | A4 | Total weight is a cap, not a goal. The cap is 300 g until an ADR changes it | Decided | Q3, Q10 |
 | A5 | Lights in the blades come in a later version and must not compromise the optimized fan | Decided (carried from 2026-11-24) | `V2_plan.md` §0 |
 | A6 | Printer: Bambu Lab H2C, two nozzle positions, about 330 × 320 × 325 mm | Fact | Q4 |
+| A7 | The fan must be at least as good as a store-bought fan. How that is measured (which store fans, which quantities) is set with the objective | Decided; the measure is Open | Q19 |
 
 ### B. The objective
 
 | # | Item | State | Source |
 |---|---|---|---|
 | B1 | Maximize wind and minimize swing effort over continuous up-and-down swinging for some time, not one stroke only | Decided | Q2 |
-| B2 | Wind is the air the fan delivers away from itself over the full cycle. The up stroke and the down stroke each contribute their own amount. It is not defined as air reaching the holder's face; the fan may be swung at another person | Decided | Q7 |
+| B2 | The wind that matters is **wind forward**: air moving in the direction from the fan's base to its tip. The up stroke and the down stroke each contribute their own amount. It is not everything leaving the fan in any direction, and it is not defined as air at the holder's face; the fan may be swung at another person | Decided | Q7, Q20 |
 | B3 | Effort is taken over the same cycles, is weighted by direction, and includes gravity. The stroke may be faster down than up | Decided | Q5, Q7 |
 | B4 | The optimizer decides whether a cup or any other shape is worth it. Designs that are counter-intuitive are welcome if they are physically verified | Decided | Q6, Q7 |
 | B5 | How wind and effort are combined ("divided, or such"): a ratio, a Pareto front, or wind at fixed effort | Open | Q7 |
-| B6 | Where delivered wind is counted: a target zone at a set distance, or everything leaving the fan | Open (stroke video, tuft survey) | — |
+| B6 | Where forward wind is counted: how far ahead of the tip, and over how large a zone | Open (stroke video, tuft survey) | — |
 | B7 | The direction weights, and the stroke itself (frequency, amplitude, pivot, plane, up/down speeds) | Open (evening tests T1, T2) | Q5 |
-| B8 | The V1 score (signed cycle-mean force on one isolated blade, the two strokes cancelling) is not the objective | Decided | B1, B2 |
+| B8 | The V1 score is not the objective: it was the signed cycle-mean force on one isolated blade, measured across the blade's face (not forward), with the two strokes cancelling | Decided | B1, B2 |
 
-### C. Structure
+### C. Structure — topology optimization (TO)
+
+"TO" is the operator's term and is used here in its broad sense: deciding where material goes and how
+much. That covers layout (where there is material and where there is none), sizing (wall count and
+thickness) and infill (pattern and density). In the narrow textbook sense topology optimization is only
+the first of these; the project's TO step does all three. [Q21]
 
 | # | Item | State | Source |
 |---|---|---|---|
-| C1 | The structure step minimizes swing inertia and the weight held, under the weight cap. Total mass is only a stand-in for effort | Decided | Q7 (answer 3) |
-| C2 | The structure step decides how much infill is needed, and where, to keep structural integrity; wall count, infill pattern and infill density are its variables | Decided | Q9 |
+| C1 | TO minimizes swing inertia and the weight held, under the weight cap. Total mass is only a stand-in for effort | Decided | Q7 (answer 3) |
+| C2 | TO decides how much infill is needed, and where, to keep structural integrity; wall count, infill pattern and infill density are its variables | Decided | Q9 |
 | C3 | Structural integrity includes stiffness, not only strength: a blade must stay stiff enough that its seams stay closed while swinging | Decided (proposed by Claude, agreed 2026-12-18) | Q12 |
 | C4 | The formulation (constraints, element type, material model for printed plastic) | Open (structure ADR) | — |
 
@@ -69,7 +75,7 @@ test confirms or kills) or **Open** (not decided; no code may assume an answer).
 | # | Item | State | Source |
 |---|---|---|---|
 | E1 | The V1 simulation results are not trusted as wind data | Decided | review Finding 1, ADR-0013 |
-| E2 | The ML-driven version is the real objective: aerodynamic optimization and structure optimization working in tandem, shape and structure together | Decided | Q2, Q8 |
+| E2 | The ML-driven version is the real objective: aerodynamic optimization (AO) and topology optimization (TO) working in tandem, shape and structure together | Decided | Q2, Q8 |
 | E3 | Both routes are used: optimization starts on printed fans measured on a rig, and switches to the simulator once it reproduces measured differences between printed fans. The simulator is the main line if it passes | Decided | Q7 (answer 4), Q8 |
 | E4 | The swing rig is built before the first batch of printed fans, after the evening tests set its stroke. The solver go/no-go spike runs alongside the physical work | Decided | Q8 |
 | E5 | No optimization campaign runs on a simulator that has not reproduced measured differences between printed fans | Decided | `CLAUDE.md` §7.4 |
@@ -205,3 +211,15 @@ Quoted as written in conversation, with dates. Spelling is the operator's.
   all our new reviews and such against old code are actually compared against something and not just your
   memory from this chat...?"; and, asked whether it should be one living document or a frozen ADR: "maybe
   both? a single general file plus ADRs?"
+- **Q19 (2026-12-18), on how strict "entirely printed" is:** "i said idealy the fan should be completely 3d
+  printed as long as we can create a trully optimized 3d printed fan - but if we find that with 3d
+  printing only we cannot build an optimized plan (it should at least be as good as a store bought fan) as
+  i said \"if there is no way to 3d build a desing that can fold and open with no gaps, and adding something
+  like the seal is the only way to go, then thats fine\" or we do the research... but i think from your
+  current findings that it should be possible..."
+- **Q20 (2026-12-18), on which wind counts:** "wind that matters is wing that goes in the direction of base
+  to tip... not 'everything leaving the fan'... the main point is something more along the lines of 'wind
+  forward'..."
+- **Q21 (2026-12-18), on terms:** "'structure optimization' is synonimous with TO (topology optimization)?
+  is there a difference?" Answered in section C: TO is the project's term, used in the broad sense.
+

@@ -11,14 +11,19 @@ Last updated: 2026-12-18 (ADR-0014).
 
 ## 1. The fan
 
-A folding hand fan, built **entirely by 3D printing**, comfortable to hold and swing, designed by
+A folding hand fan, ideally built **entirely by 3D printing**, comfortable to hold and swing, designed by
 optimization. [ADR-0014 A1, A2]
+
+- **Entirely printed is the aim, as long as it gives a truly optimized fan.** The fan must be at least as
+  good as a store-bought fan. If printing alone cannot reach that, or cannot give a fan that folds and
+  opens without gaps, non-printed parts are acceptable. The findings so far suggest printing alone should
+  be enough. [A1, A7]
 
 - **Printing, in order of preference** [A1]:
   1. one material, plus the pivot pin;
   2. two materials in one print (rigid plus flexible), nothing glued;
-  3. non-printed parts (film, fabric, glue, magnets), only when printed tests have shown the first two
-     cannot give a fan that folds and opens without gaps.
+  3. non-printed parts (film, fabric, glue, magnets), when printed tests have shown the first two cannot
+     give a fan that folds and opens without gaps, or cannot match a store-bought fan.
 - **Weight is a cap (300 g), not a goal.** [A4]
 - **The grip is designed for the hand,** with the pivot above a tail that rests in the palm. [A3, pending
   the V1.1 comfort test]
@@ -31,20 +36,23 @@ optimization. [ADR-0014 A1, A2]
 
 | | Decided | Still open |
 |---|---|---|
-| **Wind** | The air the fan delivers away from itself over the full cycle. Each stroke contributes its own amount. Not defined as air at the holder's face. [B2] | Where it is counted: a target zone at a set distance, or everything leaving the fan. [B6] |
+| **Wind** | **Wind forward:** air moving in the direction from the fan's base to its tip. Each stroke contributes its own amount. Not everything leaving the fan, and not defined as air at the holder's face. [B2] | How far ahead of the tip it is counted, and over how large a zone. [B6] |
 | **Effort** | Over the same cycles; weighted by direction; includes gravity; the stroke may be faster down than up. [B3] | The weights and the real stroke, from the evening tests. [B7] |
 | **Combining them** | — | Ratio, Pareto front, or wind at fixed effort. [B5] |
 | **Shape** | The optimizer decides whether a cup or any other shape is worth it. Counter-intuitive designs are welcome if physically verified. [B4] | — |
 
-The V1 score (a signed average force on one isolated blade, in which the two strokes cancel) is not the
-objective. [B8]
+The V1 score is not the objective: it was a signed average force across the face of one isolated blade,
+not forward, and the two strokes cancelled in it. [B8]
+
+**The benchmark:** at least as good as a store-bought fan. [A7; how it is measured is open]
 
 ## 3. How it is optimized
 
-- **Aerodynamic optimization** finds the shape; **structure optimization** removes material. The end
-  state is the two working in tandem, driven by ML over a large design space, with printed fans as
+- **Aerodynamic optimization (AO)** finds the shape; **topology optimization (TO)** decides where material
+  goes and how much. "TO" is used in its broad sense: layout, wall count and thickness, and infill
+  pattern and density. The end state is the two working in tandem, driven by ML over a large design space, with printed fans as
   physical checkpoints. [ADR-0014 E2]
-- **The structure step** minimizes swing inertia and the weight held, under the weight cap. It decides
+- **TO** minimizes swing inertia and the weight held, under the weight cap. It decides
   wall count, infill pattern and infill density. Structural integrity means strong enough not to break
   **and** stiff enough that seams stay closed while swinging. [C1, C2, C3]
 - **Two routes, in order:** optimization starts on printed fans measured on a rig, and switches to the
@@ -52,7 +60,7 @@ objective. [B8]
   if it passes. [E3]
 - **No campaign runs on an unvalidated simulator.** [E5]
 
-Open: the structure formulation [C4]; the simulation regime, design parameterization, optimizer and
+Open: the TO formulation [C4]; the simulation regime, design parameterization, optimizer and
 surrogate models [E6].
 
 ## 4. Architecture
@@ -72,9 +80,9 @@ Nothing here is decided as a design yet. [ADR-0014 D1–D5]
 | V1 | Now | Why |
 |---|---|---|
 | The simulation's ranking was taken as a wind ranking | Not trusted as wind data [E1] | The runs used a wrong fluid reference state, the solver stopped at its minimum iteration count, and the score is a straight line in five knobs (review Finding 1) |
-| Wind = net push in one direction; the two strokes cancel | Wind from both strokes counts [B2] | The operator's statement of the goal |
+| Wind = net push across the blade's face; the two strokes cancel | Wind forward, base to tip, from both strokes [B2] | The operator's statement of the goal |
 | Effort was not in the objective | Effort is half the objective, direction-weighted, with gravity [B3] | The operator's statement of the goal |
-| Structure step: stiffest shape at a fixed amount of material | Least swing inertia and held weight, subject to strength and seam-closing stiffness; infill and walls are variables [C1–C3] | The V1 screen could not be passed; the printed blades bent and the seams opened |
+| TO: stiffest shape at a fixed amount of material | Least swing inertia and held weight, subject to strength and seam-closing stiffness; infill and walls are variables [C1–C3] | The V1 screen could not be passed; the printed blades bent and the seams opened |
 | Seams, stop and grip were assumed to work | Printed seal, stop and hold are design requirements, tested by coupons [D1] | The printed fan gapped at the seams, had no open stop and hurt the palm |
 | A glued strip was adopted for V1.1 | Printed first; glue last [A1, D3] | The fan is to be entirely printed |
 | Decisions lived in plans and chat | Decisions are ADRs, accepted before code depends on them [F2] | Earlier pivots each found the model had left out what mattered |
