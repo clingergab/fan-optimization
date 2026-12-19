@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import functools
 import importlib.util
 import inspect
 
@@ -301,7 +300,6 @@ def _branin_currin_noise_sd(noise_fraction: float) -> np.ndarray:
     return noise_fraction * _branin_currin_max(_in_box(_sobol(512, seed=999))).std(axis=0)
 
 
-@functools.cache
 def _true_hypervolume_after_loop(seed: int, noise_fraction: float) -> float:
     """6 Sobol designs then 24 fit-and-propose steps; hypervolume of the noise-free values visited."""
     torch.manual_seed(seed)
@@ -330,30 +328,32 @@ def _true_hypervolume_of_sobol(seed: int) -> float:
     return bb.hypervolume(_branin_currin_max(_in_box(_sobol(30, seed=seed))), _BC_REF)
 
 
+# Each loop set is one test, so that its loops run once: pytest-xdist workers do not share a cache, and
+# as separate tests the same loops were re-run in several workers (12-26 s each on the GitHub runner).
+#
 # The known optimum is BraninCurrin's maximum hypervolume, 59.36, which nothing can exceed. With 30
-# noise-free evaluations the loop must reach 45 of it on each seed (2_bo.md headline 2: worst of eight 49.9).
-@pytest.mark.parametrize("seed", [0, 1, 2])
-def test_loop_reaches_most_of_the_known_hypervolume_on_branin_currin(seed):
-    assert 45.0 <= _true_hypervolume_after_loop(seed, noise_fraction=0.0) <= _BC_MAX_HV
+# noise-free evaluations the loop must reach 45 of it on each seed, and beat 30 quasi-random points of
+# the same seed (2_bo.md headline 2: worst of eight 49.9, and 8 of 8). Over seeds 0-19 on the Linux
+# runner the loop reached 54.0-57.0 and beat Sobol 20 times of 20 (2026-12-19).
+def test_loops_reach_most_of_the_known_hypervolume_and_beat_sobol_on_branin_currin():
+    reached = [_true_hypervolume_after_loop(seed, noise_fraction=0.0) for seed in (0, 1, 2)]
+    sobol = [_true_hypervolume_of_sobol(seed) for seed in (0, 1, 2)]
+    assert all(45.0 <= hv <= _BC_MAX_HV for hv in reached)
+    assert all(hv > quasi_random for hv, quasi_random in zip(reached, sobol, strict=True))
 
 
-# A search that uses its model must beat 30 quasi-random points of the same seed (2_bo.md: 8 of 8).
-@pytest.mark.parametrize("seed", [0, 1, 2])
-def test_loop_beats_the_same_number_of_sobol_points_on_branin_currin(seed):
-    assert _true_hypervolume_after_loop(seed, noise_fraction=0.0) > _true_hypervolume_of_sobol(seed)
-
-
-# With noise of 10 % of each objective's spread on every evaluation, the search must still beat 30
-# quasi-random points of the same seed, judged on noise-free values (2_bo.md headline 2: 8 of 8).
-@pytest.mark.parametrize("seed", [0, 1, 2])
-def test_noisy_loop_beats_the_same_number_of_sobol_points_on_branin_currin(seed):
-    assert _true_hypervolume_after_loop(seed, noise_fraction=0.1) > _true_hypervolume_of_sobol(seed)
-
-
-# Under the same noise the mean true hypervolume over three seeds must still reach 35 of 59.36. The
-# bar is on the mean because 2_bo.md headline 2 saw one seed in eight fall to 16.8 (mean 42.7).
-def test_loop_survives_ten_percent_noise_on_branin_currin():
+# With noise of 10 % of each objective's spread on every evaluation, judged on noise-free values:
+# the search must beat 30 quasi-random points of the same seed on at least two seeds of three, and the
+# mean true hypervolume must still reach 35 of 59.36. Both bars are over the seeds, not on each one,
+# because a single noisy run can collapse: 2_bo.md headline 2 saw one seed in eight fall to 16.8
+# (mean 42.7), and on the Linux runner one run in 20 at fuller acquisition settings ended at 0.0. At
+# these settings, seeds 0-19 on the Linux runner reached 47.4-55.9 and beat Sobol 20 times of 20
+# (2026-12-19).
+def test_noisy_loops_beat_sobol_and_keep_most_of_the_hypervolume_on_branin_currin():
     reached = [_true_hypervolume_after_loop(seed, noise_fraction=0.1) for seed in (0, 1, 2)]
+    sobol = [_true_hypervolume_of_sobol(seed) for seed in (0, 1, 2)]
+    wins = sum(hv > quasi_random for hv, quasi_random in zip(reached, sobol, strict=True))
+    assert wins >= 2
     assert np.mean(reached) >= 35.0
 
 
