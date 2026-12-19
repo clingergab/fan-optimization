@@ -20,17 +20,15 @@ decisions are in the ADRs, and [`direction.md`](direction.md) summarises them.
 | [`phase_logs/v2_w1_inertial_effort.md`](phase_logs/v2_w1_inertial_effort.md) | The as-printed mass model, which stands. Its re-ranking of V1 designs is withdrawn (see the note at its top) |
 | [`../spikes/`](../spikes/README.md) | Experiments in progress, each with its question, its prediction and its result |
 | [`../data/README.md`](../data/README.md) | The V1 result files that are kept as records. Not wind data |
+| [`roadmap.md`](roadmap.md) | **The stages of work,** accepted by the operator on 2026-12-19: what has to be true before each stage starts and ends |
 | [`backlog.md`](backlog.md) | Ideas and candidates carried forward from the old V2 plan and backlog, written against the current direction. A list, not a plan: nothing is built from it without an ADR |
 | [`research/v2_plan_review_2026-12-19/`](research/v2_plan_review_2026-12-19/README.md) | The review of the old V2 plan and backlog against the current direction: what agrees, what conflicts, what is carried forward |
 
-## 2. Being replaced
+## 2. Replaced and archived
 
 | Document | State |
 |---|---|
-| [`roadmap_proposed.md`](roadmap_proposed.md) | **A proposal, not in force.** The draft of the roadmap, for the operator to accept, change or reject. On acceptance it becomes `roadmap.md` |
-| `roadmap.md` | **Not written yet.** It will hold the stages of work (ADR-0013, decision 15) and takes effect when the operator accepts it. Until then the "Order of work" section of `direction.md` stands in; the review's stage table is not in force |
-| [`V2_plan.md`](V2_plan.md) | The old V2 plan (November 2026). Superseded by `direction.md`, ADR-0013 and ADR-0014. Do not plan from it. It moves to the archive when `roadmap.md` is accepted |
-| [`V2_backlog.md`](V2_backlog.md) | The old list of deferred ideas. Superseded in the same way, and archived at the same time |
+| [`archive/V2_plan.md`](archive/V2_plan.md), [`archive/V2_backlog.md`](archive/V2_backlog.md) | The old V2 plan and list of deferred ideas (August to November 2026), archived on 2026-12-19 when the roadmap was accepted. Their still-valid ideas are in `backlog.md` |
 
 ## 3. For the V1.1 comfort-test fan only
 
