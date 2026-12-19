@@ -705,6 +705,16 @@ vetting's defect 2 and is not in decision 4's sentence; it needs the operator's 
 **Risk if not done.** A retried design can lose its good result; an interrupted write makes a whole
 ledger unreadable; a design at zero can get two identities.
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 7: the five and the
+time-order fix). No existing test changed (30 of 30 pass untouched). 24 tests added (403 → 427 on this
+branch without the other items): the thirteen above, and with them a hand-hashed zero, a negative value
+that keeps its sign, rejected rows (two statuses), the most recent among failed rows, three for the
+time order (instants not text; a stamp without an offset read as UTC; a stamp that is not ISO 8601
+raises), a row without a time stamp, a whole last line without its newline, and reading an older version
+when asked for it. The row format and field names are unchanged (3.12). **The V1 rows, re-hashed at the
+tag `v1-final`: 245 of 838 stored hashes (245 of 805 designs) would change,** all through −0.0 or a
+value rounding to it in `panel_offsets_m`; no two designs merge. Nothing on `main` recomputes them.
+
 ### 3.8 `physical/fab_noise.py`: keep one function
 
 **Wrong today.** Nothing computes wrongly: `coefficient_of_variation_pct` gives 3.5699 % and 1.1299 % on

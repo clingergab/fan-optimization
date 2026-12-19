@@ -19,6 +19,7 @@ import hashlib
 import json
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -96,10 +97,12 @@ def _round_leaves(obj: Any, precision: int) -> Any:
     Doubles like 0.1+0.2 = 0.30000000000000004 silently break cross-session
     dedup if they leak into json.dumps. This pre-walk prevents that.
     Lists and tuples both serialize as JSON arrays, so we coerce tuple→list
-    to keep the canonical form stable.
+    to keep the canonical form stable. A value that rounds to zero becomes
+    +0.0, so the sign of zero (JSON writes "-0.0") is not part of the form.
     """
     if isinstance(obj, float | np.floating):
-        return round(float(obj), precision)
+        rounded = round(float(obj), precision)
+        return 0.0 if rounded == 0.0 else rounded
     if isinstance(obj, dict):
         return {k: _round_leaves(v, precision) for k, v in obj.items()}
     if isinstance(obj, list | tuple):
@@ -121,6 +124,9 @@ def design_hash(params: dict, precision: int = DEFAULT_HASH_PRECISION) -> str:
 
     Round-trip property the orchestrator asserts on every read:
         design_hash(load_params(designs/{hash}/params.json)) == hash
+
+    Known and left as it is: an integer and the equal float (``1`` and
+    ``1.0``) hash differently, because JSON writes them differently.
     """
     rounded = _round_leaves(params, precision)
     canonical = json.dumps(rounded, sort_keys=True)
@@ -140,6 +146,9 @@ class LedgerRow:
     per the H16 Round-9 lock) are declared as Optional. Phase 0 spike
     runners typically only have `design_hash` and `tier`; Phase 4 fills
     the rest.
+
+    This is the V1 row schema (its fields, tiers and failure codes), left
+    unchanged; a measurement ledger is a new schema under its ADR.
     """
 
     # Mandatory
@@ -186,9 +195,14 @@ class LedgerRow:
     def to_dict(self) -> dict[str, Any]:
         """Serialize to a JSON-stable dict.
 
-        Validates mandatory fields are non-empty / non-default. Floats are
-        NOT rounded here — that only happens inside `design_hash`.
+        Validates mandatory fields are non-empty / non-default, and that
+        `schema_version` is the current one. Floats are NOT rounded here —
+        that only happens inside `design_hash`.
         """
+        if self.schema_version != SCHEMA_VERSION:
+            raise ValueError(
+                f"schema_version must be {SCHEMA_VERSION}, got {self.schema_version!r}"
+            )
         if not self.design_hash:
             raise ValueError("design_hash is required and must be non-empty")
         if not self.timestamp_iso:
@@ -226,20 +240,47 @@ class LedgerRow:
         }
 
 
+def _numpy_scalars_to_builtin(obj: Any) -> Any:
+    """Walk `obj`, turning numpy integers and floats into Python numbers for json.dumps."""
+    if isinstance(obj, np.integer):
+        return int(obj)
+    if isinstance(obj, np.floating):
+        return float(obj)
+    if isinstance(obj, dict):
+        return {k: _numpy_scalars_to_builtin(v) for k, v in obj.items()}
+    if isinstance(obj, list | tuple):
+        return [_numpy_scalars_to_builtin(x) for x in obj]
+    return obj
+
+
 def append_row(jsonl_path: Path | str, row: LedgerRow) -> None:
-    """Append `row` to `jsonl_path` as one UTF-8 JSON line with sorted keys."""
+    """Append `row` to `jsonl_path` as one UTF-8 JSON line with sorted keys.
+
+    numpy integers and floats inside `params` and `artifacts` are written as
+    Python numbers. Known and left as it is: non-finite floats are written
+    as bare ``NaN`` / ``Infinity`` tokens, which strict JSON readers reject.
+    """
     path = Path(jsonl_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    line = json.dumps(row.to_dict(), sort_keys=True, ensure_ascii=False)
+    record = row.to_dict()
+    record["params"] = _numpy_scalars_to_builtin(record["params"])
+    record["artifacts"] = _numpy_scalars_to_builtin(record["artifacts"])
+    line = json.dumps(record, sort_keys=True, ensure_ascii=False)
     with path.open("a", encoding="utf-8") as f:
         f.write(line + "\n")
 
 
-def read_rows(jsonl_path: Path | str) -> list[dict[str, Any]]:
+def read_rows(
+    jsonl_path: Path | str, *, expected_schema_version: int | None = SCHEMA_VERSION
+) -> list[dict[str, Any]]:
     """Read every JSONL row from `jsonl_path`. Skips blank lines.
 
     Returns raw dicts; producers can re-validate via LedgerRow if they
-    need the typed view. Raises on malformed JSON.
+    need the typed view. Raises on malformed JSON, except that a last line
+    with no newline that does not parse is an interrupted write and is
+    skipped. Raises, naming file and line, on a row whose `schema_version`
+    is missing or is not `expected_schema_version`; pass ``None`` to read
+    rows of any version.
     """
     path = Path(jsonl_path)
     if not path.exists():
@@ -251,29 +292,62 @@ def read_rows(jsonl_path: Path | str) -> list[dict[str, Any]]:
             if not s:
                 continue
             try:
-                out.append(json.loads(s))
+                row = json.loads(s)
             except json.JSONDecodeError as e:
+                if not line.endswith("\n"):
+                    break
                 raise ValueError(f"{path}:{i}: malformed JSONL: {e}") from e
+            if expected_schema_version is not None:
+                version = row.get("schema_version")
+                if version != expected_schema_version:
+                    raise ValueError(
+                        f"{path}:{i}: schema_version is {version!r}, "
+                        f"expected {expected_schema_version}"
+                    )
+            out.append(row)
     return out
+
+
+_NOT_GOOD_STATUSES = frozenset(
+    {Status.FAILED.value, Status.REJECTED_HARD_CONSTRAINT.value, Status.REJECTED_PRE_CFD.value}
+)
+
+
+def _timestamp_instant(row: dict[str, Any]) -> datetime:
+    """The row's `timestamp_iso` as an instant; a stamp with no offset is read as UTC.
+
+    A row with no timestamp sorts before every other. Raises ValueError on a
+    stamp that is not ISO 8601.
+    """
+    text = row.get("timestamp_iso")
+    if not text:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    parsed = datetime.fromisoformat(text)
+    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=timezone.utc)
 
 
 def dedupe_by_design_hash(
     rows: Iterable[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Keep the most-recent row per design_hash (by timestamp_iso).
+    """Keep one row per design_hash: the most recent good one, else the most recent.
+
+    A row whose `status` is failed or a rejection never replaces a row of
+    the same design that is not, whatever their times. Among rows of the
+    same kind the most recent `timestamp_iso` wins, compared as instants
+    (so time zones are honoured), not as text.
 
     The merger pass at Phase 4 step 56 dedupes cross-session JSONL rows
     on design_hash. Composite-key dedup (H16 7-tuple lock) is the Phase 4
     producer's responsibility; this helper is the simpler form for
     spike-level summaries.
     """
-    by_hash: dict[str, dict[str, Any]] = {}
+    by_hash: dict[str, tuple[tuple[bool, datetime], dict[str, Any]]] = {}
     for row in rows:
         h = row.get("design_hash")
         if not h:
             continue
-        ts = row.get("timestamp_iso", "")
+        rank = (row.get("status") not in _NOT_GOOD_STATUSES, _timestamp_instant(row))
         existing = by_hash.get(h)
-        if existing is None or ts >= existing.get("timestamp_iso", ""):
-            by_hash[h] = row
-    return list(by_hash.values())
+        if existing is None or rank >= existing[0]:
+            by_hash[h] = (rank, row)
+    return [row for _, row in by_hash.values()]
