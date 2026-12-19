@@ -557,6 +557,13 @@ change (it imports the two functions this fix keeps; review finding F5).
 **Risk if not done.** A function that passes an anti-correlated proxy stays importable under a name that
 sounds like a validation.
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 4). `correlate`,
+`CorrelationResult` and `R2_RETENTION_THRESHOLD` removed, with the module docstring of 2.12; the three
+tests above deleted and the test file's import block edited as listed (plus its one-line docstring, 3.13).
+New: `test_module_exports_only_the_three_statistics` and `test_the_removed_gate_is_not_in_the_module`
+(three cases: none of the removed names is an attribute of the module). `bo/selection.py` and its tests
+are untouched and pass. Collected 491 → 492 (−3, +4).
+
 ### 3.5 `topopt/design_domain.py`: material frames
 
 **Wrong today.** [M] `revolution_material_frames` returns, per element, a matrix whose **rows** are the
