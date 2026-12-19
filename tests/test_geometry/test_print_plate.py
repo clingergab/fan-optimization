@@ -174,3 +174,27 @@ def test_project_without_an_instance_is_rejected(project, tmp_path):
             ear_points_mm=np.zeros((1, 3)),
             ear_radius_mm=5.0,
         )
+
+
+# --- Added by the kept-code work, 2026-12-19 (plan section 2.9). Expected positions are hand arithmetic.
+# No test asserts that a plate fits its bed: the module has no such check (reserved, ADR-0013 decision 3). ---
+
+
+# By hand: n rows span (n − 1) pitches about the centre. Example inputs 12 rows, 24 mm, centre y = 160:
+# 160 − 5.5·24 = 28, then every 24 mm up to 160 + 5.5·24 = 292; x stays at the centre.
+def test_rows_span_n_minus_one_pitches_about_the_centre():
+    pos = row_positions_mm(12, 24.0, (175.0, 160.0))
+    assert pos == [(175.0, 28.0 + 24.0 * k) for k in range(12)]
+
+
+# By hand: a bar from x = −100 to 100 mm, ends inset 2 mm: ±98; mid-thickness y = 0; lowest z = −20.
+def test_two_ears_sit_at_the_inset_ends():
+    pts = footprint_ear_points_mm(_BAR_V - [100.0, 1.5, 20.0], 2, inset_mm=2.0)
+    assert pts.tolist() == [[-98.0, 0.0, -20.0], [98.0, 0.0, -20.0]]
+
+
+# What was put in: the bar's eight corners, centred on its bounding box by the project writer:
+# ±100, ±1.5, ±20 mm, in the order written.
+def test_object_vertices_are_exactly_what_was_written(project):
+    corners = [[x, y, z] for x in (-100.0, 100.0) for y in (-1.5, 1.5) for z in (-20.0, 20.0)]
+    assert object_vertices_mm(project).tolist() == corners
