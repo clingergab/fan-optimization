@@ -519,6 +519,22 @@ two readings above is taken is a choice inside that fix; the operator approves i
 **Risk if not done.** The defect sits one argument away. Anyone passing a `tr_state` for two objectives
 gets a search that fails in about half the runs.
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 2). `incumbent_objective`
+removed; with one objective the box is centred on the best observed design; with two or more and a
+`tr_state`, `propose_candidates` raises `ValueError` ("a trust region needs exactly one objective").
+`TrustRegionState` and its counters are unchanged, and no existing test changed. **The restart flag:**
+this section lists it as wrong and gives no change for it, so none was made to behaviour; the class
+docstring now says that nothing in the module acts on `restart_triggered` and the caller must. Whether
+`propose_candidates` should refuse a collapsed state is left for the optimization ADR. New tests (11
+collected): the four above (`…is_centred_on_the_best_point` at three lengths reached by the TuRBO rule:
+0.2, grown to 0.4, shrunk to 0.1; the loop on seeds 0–2, its state replaced when the flag is set), plus
+`test_trust_region_argument_defaults_to_none`, `test_propose_no_longer_takes_an_incumbent_objective`
+and `test_tr_keeps_a_failure_tolerance_that_was_given` (the last branch of the module without a test).
+Measured over seeds 0–9, noise-free: regret 0.0001–0.011 with the region (bar 0.5). Not tested, and not
+reliable: the region with 10 % noise (regret 0.02–6.0; two seeds of ten beyond 1.0), because the box is
+centred on the best noisy reading. `backbone.py` is at 100 % line and branch coverage. Collected
+519 → 530.
+
 ### 3.3 `bo/backbone.py`: seeding
 
 **Wrong today.** [M] Two calls of `propose_candidates` with identical inputs differ by 0.0115 of the

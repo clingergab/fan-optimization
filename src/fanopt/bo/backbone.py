@@ -52,7 +52,11 @@ SAASBO_DIM_THRESHOLD: int = 50
 
 @dataclass
 class TrustRegionState:
-    """TuRBO trust-region length + success/failure counters (unit-cube side)."""
+    """TuRBO trust-region length + success/failure counters (unit-cube side).
+
+    ``restart_triggered`` is set once the length falls below ``length_min``. Nothing
+    in this module acts on it: the caller reads it and starts a new state.
+    """
 
     dim: int
     batch_size: int = 1
@@ -241,7 +245,6 @@ def propose_candidates(
     num_restarts: int = 8,
     raw_samples: int = 128,
     mc_samples: int = 128,
-    incumbent_objective: int = 0,
     X_pending: np.ndarray | None = None,
 ) -> np.ndarray:
     """Propose ``batch_size`` designs: qLogNEHVI, or qLogNEI for one objective.
@@ -250,8 +253,9 @@ def propose_candidates(
     ``(batch_size, n_dims)``). ``y_max`` has one column per objective, all
     maximized. Two or more objectives need ``ref_point``; one objective ignores it.
     With ``tr_state`` given, the acquisition is optimized inside a TuRBO trust
-    region centred on the incumbent that maximizes ``incumbent_objective``
-    (default: objective 0); otherwise over the full box.
+    region centred on the best observed design; otherwise over the full box. A
+    trust region is for one objective only: with several there is no single best
+    design to centre it on, and ``ValueError`` is raised.
 
     For ``batch_size > 1`` the q points are optimized **greedily** (sequential
     fantasizing) rather than jointly — near-identical quality but peak memory ~q×
@@ -273,6 +277,11 @@ def propose_candidates(
 
     if y.shape[1] > 1 and ref_point is None:
         raise ValueError(f"{y.shape[1]} objectives need a ref_point")
+    if y.shape[1] > 1 and tr_state is not None:
+        raise ValueError(
+            f"a trust region needs exactly one objective, got {y.shape[1]}: "
+            "with several there is no single best design to centre it on"
+        )
 
     sampler = SobolQMCNormalSampler(sample_shape=torch.Size([mc_samples]))
     if y.shape[1] == 1:
@@ -295,7 +304,7 @@ def propose_candidates(
         )
 
     if tr_state is not None:
-        incumbent = xn[int(np.argmax(y[:, incumbent_objective]))]
+        incumbent = xn[int(np.argmax(y[:, 0]))]
         bounds = _trust_region_bounds(incumbent, tr_state)
     else:
         bounds = torch.stack(

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import importlib.util
+import inspect
 
 import numpy as np
 import pytest
@@ -416,15 +417,24 @@ def _branin_noise_sd(noise_fraction: float) -> float:
 
 @functools.cache
 def _designs_visited_by_single_objective_loop(
-    name: str, seed: int, noise_fraction: float = 0.0, sign: float = -1.0
+    name: str,
+    seed: int,
+    noise_fraction: float = 0.0,
+    sign: float = -1.0,
+    trust_region: bool = False,
 ) -> np.ndarray:
-    """Quasi-random designs, then fit-and-propose steps on one objective whose direction is ``sign``."""
+    """Quasi-random designs, then fit-and-propose steps on one objective whose direction is ``sign``.
+
+    With ``trust_region`` the loop keeps a state by the TuRBO rule: a reading better than every earlier
+    one is a success, and a state that reports a restart is replaced by a new one.
+    """
     f, low, high, n_start, n_proposals = _SINGLE_CASES[name]
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     noise_sd = _branin_noise_sd(noise_fraction) if noise_fraction else 0.0
     x = low + _sobol(n_start, seed=seed, dim=len(low)) * (high - low)
     readings = f(x) + noise_sd * rng.normal(size=(n_start, 1))
+    tr = bb.TrustRegionState(dim=len(low)) if trust_region else None
     for _ in range(n_proposals):
         y = bb.to_maximization(readings, signs=(sign,))
         cand = bb.propose_candidates(
@@ -433,12 +443,18 @@ def _designs_visited_by_single_objective_loop(
             y,
             low,
             high,
+            tr_state=tr,
             num_restarts=4,
             raw_samples=32,
             mc_samples=32,
         )
+        reading = f(cand) + noise_sd * rng.normal(size=(1, 1))
+        if tr is not None:
+            tr.update(improved=bool(sign * reading[0, 0] > y.max()))
+            if tr.restart_triggered:
+                tr = bb.TrustRegionState(dim=len(low))
         x = np.vstack([x, cand])
-        readings = np.vstack([readings, f(cand) + noise_sd * rng.normal(size=(1, 1))])
+        readings = np.vstack([readings, reading])
     return x
 
 
@@ -596,3 +612,95 @@ def test_to_maximization_with_one_minimised_objective():
 # The table that named the retired objectives and their directions is gone from the module.
 def test_module_has_no_built_in_objective_signs():
     assert not hasattr(bb, "OBJECTIVE_SIGNS") and "OBJECTIVE_SIGNS" not in bb.__all__
+
+
+# --- Added with the trust-region fix on 2026-12-19 (ADR-0013 decision 4; kept-code plan 3.2). ---
+
+
+def _to_unit(x: np.ndarray) -> np.ndarray:
+    return (x - _BOX_LOW) / (_BOX_HIGH - _BOX_LOW)
+
+
+def _branin_to_maximise(n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    """Quasi-random Branin readings with the sign +1: the model's preferred point is the far corner (-5, 0)."""
+    x = _in_box(_sobol(n, seed=seed))
+    return x, bb.to_maximization(_branin(x), signs=(1.0,))
+
+
+def _proposal_offset_from_best(x, y, tr_state) -> float:
+    """Largest coordinate distance, in the unit square, between one proposal and the best observed design."""
+    torch.manual_seed(0)
+    cand = bb.propose_candidates(
+        bb.fit_gp(x, y, _BOX_LOW, _BOX_HIGH),
+        x,
+        y,
+        _BOX_LOW,
+        _BOX_HIGH,
+        tr_state=tr_state,
+        num_restarts=4,
+        raw_samples=32,
+        mc_samples=32,
+    )
+    return float(np.abs(_to_unit(cand) - _to_unit(x)[int(np.argmax(y[:, 0]))]).max())
+
+
+# ADR-0013 decision 4: the trust region is off by default.
+def test_trust_region_argument_defaults_to_none():
+    assert inspect.signature(bb.propose_candidates).parameters["tr_state"].default is None
+
+
+# With no state the proposal is free to leave the neighbourhood of the best design: here the best
+# reading is near (7, 13) and the largest value of the function is at the far corner, so the proposal
+# must land more than half the box away (a state of the default length 0.8 would hold it within 0.4).
+def test_trust_region_is_off_unless_a_state_is_passed():
+    x, y = _branin_to_maximise(8, seed=3)
+    assert _proposal_offset_from_best(x, y, tr_state=None) > 0.5
+
+
+# By construction of a box of side `length` centred on the best observed design, no coordinate of the
+# proposal is more than length / 2 from it. The lengths follow the published TuRBO rule from 0.2:
+# unchanged, doubled after 3 successes, halved after ceil(dim / batch) = 2 failures. The model prefers
+# a point beyond the box, so the proposal also lies in its outer quarter: the box in use is the one the
+# state describes, grown or shrunk, not a fixed one.
+@pytest.mark.parametrize(
+    ("updates", "length"), [((), 0.2), ((True, True, True), 0.4), ((False, False), 0.1)]
+)
+def test_single_objective_trust_region_is_centred_on_the_best_point(updates, length):
+    x, y = _branin_to_maximise(8, seed=2)
+    tr = bb.TrustRegionState(dim=2, length=0.2)
+    for improved in updates:
+        tr.update(improved=improved)
+    assert tr.length == pytest.approx(length)
+    assert 0.75 * length / 2 < _proposal_offset_from_best(x, y, tr) <= length / 2 + 1e-9
+
+
+# The vetting's failure case (2_bo.md headline 2): two objectives and a trust region. The box was
+# centred on the best design for objective 0 alone and the search failed in about half the runs
+# (true hypervolume 0.0 to 55.6 of 59.36 over six seeds). With several objectives there is no single
+# best design, so the call is refused before anything is proposed.
+def test_trust_region_with_two_objectives_is_rejected():
+    x = _in_box(_sobol(8, seed=0))
+    y = _branin_currin_max(x)
+    model = bb.fit_gp(x, y, _BOX_LOW, _BOX_HIGH)
+    with pytest.raises(ValueError, match="trust region needs exactly one objective"):
+        bb.propose_candidates(
+            model, x, y, _BOX_LOW, _BOX_HIGH, _BC_REF, tr_state=bb.TrustRegionState(dim=2)
+        )
+
+
+# A failure tolerance stated by the caller is kept; only an unstated one is derived from dim / batch.
+def test_tr_keeps_a_failure_tolerance_that_was_given():
+    assert bb.TrustRegionState(dim=10, batch_size=1, failure_tol=3).failure_tol == 3
+
+
+# The argument that chose which objective to centre on is gone: it cannot be asked for by name.
+def test_propose_no_longer_takes_an_incumbent_objective():
+    assert "incumbent_objective" not in inspect.signature(bb.propose_candidates).parameters
+
+
+# The region must not break the case it is defined for: the noise-free Branin bar of the loop without
+# one (within 0.5 of the published minimum 0.397887), with a state updated by the TuRBO rule.
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_single_objective_loop_with_a_trust_region_still_finds_branin(seed):
+    x = _designs_visited_by_single_objective_loop("branin", seed, trust_region=True)
+    assert _BRANIN_MIN - 1e-6 <= _lowest_true_value("branin", x) < _BRANIN_MIN + 0.5
