@@ -1,5 +1,15 @@
 # V2 Backlog
 
+> **Note added 2026-12-18 — this document predates the review of 2026-12-18 and is no longer the plan.**
+> It is superseded by [`direction.md`](direction.md), [ADR-0013](adr/0013-v1-retirement.md) and
+> [ADR-0014](adr/0014-direction-baseline.md). Do not plan or build from it: it says the V1 toolchain and
+> result are sound, which the review refuted (Finding 1), and several entries assume the V1 simulation,
+> score and structural objective.
+> It stays here only until the new roadmap, `docs/roadmap.md`, is accepted by the operator; it is then
+> moved to `docs/archive/` (ADR-0013 decisions 13 and 15). Paths in it are as written at the time; the
+> documents it names (`report-final.md` and others) are now under `docs/archive/`, and most code it names
+> is removed from `main` (tag `v1-final`).
+
 Canonical, expanded V2 plan. The in-spec summary lives at `../report-final.md` §13; this file is the authoritative location for V2 work descriptions, triggers, and acceptance criteria. The ordered V2 roadmap (decisions, workstreams, starting data) is **`V2_plan.md`**.
 
 ---

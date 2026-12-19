@@ -1,5 +1,34 @@
 # Architecture and roadmap review — 2026-12-18
 
+> **Status after the review (note added 2026-12-18).** The operator has since decided. The decisions are
+> in [ADR-0014](../../adr/0014-direction-baseline.md) (the direction, with the operator's statements
+> verbatim) and [ADR-0013](../../adr/0013-v1-retirement.md) (the retirement of V1), and are summarised in
+> [`../../direction.md`](../../direction.md). Where this review and those differ, they win. The review
+> below is left as written. Its findings stand as the evidence; these statements in it are superseded:
+>
+> - **"It records a review, not a decision: nothing here changes `V2_plan.md` or any ADR until the
+>   operator decides"** (first paragraph). The operator decided the same day. `V2_plan.md` is superseded.
+> - **"TO for minimum mass"** (the operator's vision, second bullet). The operator's answer 3 further down
+>   replaces it: the structure step minimizes swing inertia and the weight held, under a weight cap; total
+>   mass is only a stand-in for effort (ADR-0014 rows C1 and A4).
+> - **Operator's answer 1, "Still to pin down: … a target zone at a set distance, or everything leaving
+>   the fan".** The operator later ruled out "everything leaving the fan": the wind that counts is wind
+>   forward, from the fan's base to its tip (ADR-0014 row B2). How far ahead and over how large a zone is
+>   still open (row B6).
+> - **The roadmap table (stages R0–R5).** It is the basis for the new roadmap, `docs/roadmap.md`, which
+>   ADR-0013 decision 15 calls for and which replaces this table once the operator accepts it.
+> - **"Merge the tail code"** (under "For the work in progress"). It was merged, and ADR-0013 then removed
+>   it from `main` with the rest of the V1 blade code. It is at tag `v1-final`; the V1.1 print files are in
+>   `print_ready/`.
+> - **"ADR-0011 stays proposed."** ADR-0011 was rejected by the operator the same day
+>   (`docs/adr/retired/`).
+> - **"ADR-0010 and ADR-0012 stay as they are for now."** Still true. The ADR index now scopes them, with
+>   ADR-0009, to the V1.1 comfort-test fan only.
+> - **Paths are as of 2026-12-18,** here and in the sixteen sub-reports. Documents they name
+>   (`report-final.md`, `plan_R11.md`, `locks_index.md` and others) are now under `docs/archive/`; retired
+>   ADRs are under `docs/adr/retired/`; most code they name is removed from `main` (tag `v1-final`).
+>   `data/stage2_probe/…` was never tracked in git.
+
 Requested by the operator after the V1 print exposed flaws that were being patched one at a time
 (seam strip, tail, open stop). This file is the synthesis of two rounds. It records a review, not a
 decision: nothing here changes `V2_plan.md` or any ADR until the operator decides.

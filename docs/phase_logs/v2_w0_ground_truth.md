@@ -1,5 +1,24 @@
 # V2 W0 — V1 ground truth (physical measurements)
 
+> **Note added 2026-12-18 (ADR-0013 decision 22; ADR-0014).** This log is current: it holds the physical
+> measurements of the printed fans, and new results from the spikes are added to it. The measurements
+> stand. These statements in it are superseded and are left as written:
+>
+> - **The title and first line ("V2 W0", "`docs/V2_plan.md` W0").** W0 was a workstream of the old V2
+>   plan, which is superseded by [`../direction.md`](../direction.md). The file keeps its name because
+>   other documents point at it.
+> - **"so the simulations can be checked against them" (first line).** The V1 simulation is removed from
+>   `main` and its results are not trusted as wind data (ADR-0014 row E1). These measurements are what a
+>   new simulation will have to reproduce.
+> - **§1, "the slicer-fitted mass model of W1 … The flat control and the thickness series will check
+>   it."** "W1" is a retired label; the thickness series is not in the current list of tests.
+> - **§4, "The fix goes into V1.1 (ADR-0010)."** ADR-0012 superseded that fix the same day: the detent
+>   stays as in V1. The glued seam strip that ADR-0010 and ADR-0012 use to set the open angle is on hold
+>   for the fan itself (`direction.md` D3).
+> - **§5, "Still to measure."** Replaced by tests T1–T8 in
+>   [`../../spikes/2026-12-evening-facts/README.md`](../../spikes/2026-12-evening-facts/README.md), which
+>   no longer assume a 2 Hz stroke: the real stroke is what T1 measures.
+
 `docs/V2_plan.md` W0: the printed fans measured, so the simulations can be checked against them. Results
 are added here as they come in; nothing below is estimated unless it says so.
 
