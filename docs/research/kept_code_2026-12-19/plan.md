@@ -826,6 +826,10 @@ word. It is a statement of what already runs, not a design decision; I would not
 
 **Risk if not done.** A documented install path that does not work.
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 11). numpy 2.4.6's own
+metadata re-read first: `Requires-Python >=3.11`. `pyproject.toml`: `requires-python`, the 3.10 classifier
+removed, ruff, black and mypy targets; `CLAUDE.md` §2: the Language cell. No test changes.
+
 ### 3.12 Leftovers of the old objective inside kept modules
 
 | Where | What | Proposal |
