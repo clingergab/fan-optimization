@@ -125,14 +125,18 @@ moved to "Settled" at the bottom. New ideas are added with their date and who ra
 ## 7. Later ideas
 
 - **Lights in the blades,** after the optimized design. Ways past the pivot, light sources, constraints
-  and first experiments are written out. Row A5 (open). Source: B 626–657.
+  and first experiments are written out. The operator, 2026-12-19: "adding lights is to be saved but is
+  definately a down the line priority. we first find optimized designs and optimal fans, then when we feel
+  ready we can figure out how to add lights and so on...". Source: B 626–657.
 - **A panel that is stiff on one stroke and gives on the other,** rigid plus flexible plastic with a
   mechanical interlock between them. Needs a simulation in which air and structure affect each other,
   and has to be squared with row C3. Source: B 535–569.
 - **Different blades at different positions,** decided after one whole-fan run shows how much the end
   blades differ. Source: B 608–624.
 - **Small pores or slots** that might cut effort faster than wind. Against row G1 as decided; would need
-  a new decision. Source: B 571–585.
+  a new decision. The operator, 2026-12-19: "i think we concluded that pores and slots reduce wind
+  generation and are mostly for design beauty than functionality. but if you think else im ok with having
+  a spike to test this." No spike is planned. Source: B 571–585.
 
 ## Settled
 

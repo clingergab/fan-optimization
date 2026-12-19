@@ -27,6 +27,7 @@ decisions are in the ADRs, and [`direction.md`](direction.md) summarises them.
 
 | Document | State |
 |---|---|
+| [`roadmap_proposed.md`](roadmap_proposed.md) | **A proposal, not in force.** The draft of the roadmap, for the operator to accept, change or reject. On acceptance it becomes `roadmap.md` |
 | `roadmap.md` | **Not written yet.** It will hold the stages of work (ADR-0013, decision 15) and takes effect when the operator accepts it. Until then the "Order of work" section of `direction.md` stands in; the review's stage table is not in force |
 | [`V2_plan.md`](V2_plan.md) | The old V2 plan (November 2026). Superseded by `direction.md`, ADR-0013 and ADR-0014. Do not plan from it. It moves to the archive when `roadmap.md` is accepted |
 | [`V2_backlog.md`](V2_backlog.md) | The old list of deferred ideas. Superseded in the same way, and archived at the same time |

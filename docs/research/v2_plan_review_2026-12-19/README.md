@@ -143,3 +143,22 @@ These stay in the archived originals and are not copied forward.
    stay parked as a later idea that would need a new decision, or be dropped?
 3. **The flexible feathering panel.** Parked as a later idea in `backlog.md`. Say if you would rather it
    be considered sooner, alongside the flexible-lip coupons.
+
+## The operator's answers (2026-12-19), verbatim
+
+> 1. adding lights is to be saved but is definately a down the line priority. we first find optimized
+> designs and optimal fans, then when we feel ready we can figure out how to add lights and so on...
+> 2. i think we concluded that pores and slots reduce wind generation and are mostly for design beauty
+> than functionality. but if you think else im ok with having a spike to test this.
+> 3. whatever you think is best...
+
+What follows from them:
+
+1. **Lights:** kept, for after optimized fans exist. This is the operator's statement on what row A5 of
+   ADR-0014 left open; `docs/direction.md` records it against that row. The ADR's text is not edited.
+2. **Pores and slots:** Claude does not think otherwise, so no spike is planned. Row G1 (no
+   through-holes) stands. The idea stays in `backlog.md` under "Later ideas" with the operator's view
+   beside it and the offer of a spike noted, should a reason to test it appear.
+3. **The flexible feathering panel:** left to Claude, who keeps it under "Later ideas". It needs a
+   simulation in which air and structure affect each other, which nothing earlier in the order of work
+   provides, and coupon C1 has first to show that a flexible part prints and stays attached at all.

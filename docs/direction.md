@@ -13,7 +13,7 @@ the ADR wins and this page is wrong. If an ADR and a quote disagree, the quote w
 **Reviews, agent briefs and plans compare against this page and the ADRs it cites, not against a summary
 written for the occasion** (`CLAUDE.md` §7.7).
 
-Last updated: 2026-12-19 (ADR-0014 accepted; ADR-0013 accepted in its amended text).
+Last updated: 2026-12-19 (ADR-0014 accepted; ADR-0013 accepted in its amended text; the operator's statement on lights recorded against row A5).
 
 ## How to read the states
 
@@ -45,7 +45,7 @@ optimization.
 | A2 | A folding hand fan that has to be comfortable to hold and swing. Comfort and the fold are taken into account to set the limits on size | Decided |
 | A3 | The grip is designed for the hand: the pivot sits above a tail that rests in the palm (the direction of ADR-0009 and ADR-0012) | Pending (a comfort test of a fan with the tail; the flat V1.1 fan is printed for it, H1) |
 | A4 | A cap on total weight: 300 g to start with, counted as the sum of the blades. The operator's reasons: more "will hinder longer usage", and the large store fan "was around 250 or less from what i can recall" (it was weighed at 126.4 g) | Decided |
-| A5 | Lights in the blades come in a later version, without compromising the optimized design. Carried from a superseded document; no statement of the operator's is on record | Open (to be confirmed by the operator in words) |
+| A5 | Lights in the blades are kept for later: "adding lights is to be saved but is definately a down the line priority. we first find optimized designs and optimal fans, then when we feel ready we can figure out how to add lights and so on..." | Decided by the operator's statement of 2026-12-19, made after ADR-0014 was accepted. ADR-0014's own row A5 reads Open and is not edited (`CLAUDE.md` §7.2); the statement is recorded in `research/v2_plan_review_2026-12-19/README.md` |
 | A6 | The printer is a Bambu Lab H2C. Two nozzles is the operator's "i think"; the build volume of about 330 × 320 × 325 mm is the review's figure and has not been checked against the printer | Fact |
 | A7 | An optimized fan "should at least be as good as a store bought fan" | Decided |
 | A8 | How "at least as good as a store-bought fan" is measured: which store fans, and which quantities | Open (measurement ADR) |
