@@ -1,13 +1,18 @@
 # Architecture Decision Records (ADRs)
 
 **This is the index of the project's decisions.** A decision is in force only if it is in the first table
-below. For the direction as a whole (what is decided, what is waiting on a test, what is open) read
-[`../direction.md`](../direction.md), which cites these records row by row.
+below. For the direction as a whole (what is decided, what is a working assumption, what is waiting on a
+test, what is open) read [`../direction.md`](../direction.md), which cites these records row by row.
 
 ## Rules (operator, 2026-12-18; binding text in `CLAUDE.md` §7.2)
 
 - Decisions are ADRs in this folder, written from [`0000-template.md`](0000-template.md).
 - An ADR is accepted before code depends on it. Only the operator accepts or rejects one.
+- **Acceptance is the operator saying so in words.** The status line records the date and quotes the
+  words. Merging a pull request is not acceptance.
+- Code and documents may not depend on a row that an ADR marks Pending, Working assumption or Open.
+- A companion file of an ADR (for example a lists file) is an execution record, not part of the frozen
+  decision, and says so at its top.
 - There are five statuses:
   - **Proposed** — a draft. It may be edited until the operator accepts or rejects it.
   - **Accepted** — in force. Its body is never edited again; only the status line changes.
@@ -31,23 +36,33 @@ below. For the direction as a whole (what is decided, what is waiting on a test,
 
 | ADR | Decision | Scope and status |
 |---|---|---|
-| [ADR-0014](0014-direction-baseline.md) — Direction baseline: the operator's decisions of 2026-12-18 | What the fan is, what is being optimized and how the work is done, as rows marked decided, pending or open, each tied to the operator's statements (quoted verbatim in its appendix). Summarised in [`../direction.md`](../direction.md) | **Accepted** (operator, 2026-12-18). The baseline every later ADR cites |
-| [ADR-0013](0013-v1-retirement.md) — Retire V1: what is kept, fixed, archived and removed | 16 modules stay on `main` (5 verified, 5 kept frozen until a listed change, 6 with a named fix); verified kernels were extracted from 4 more into 3 new modules; 74 modules, every SU2 template, 43 scripts and all notebooks were removed with their tests; V1 documents moved to [`../archive/`](../archive/README.md); ADR-0001 to 0005, 0007 and 0008 were retired and ADR-0006 rejected. File lists: [`0013-v1-retirement-lists.md`](0013-v1-retirement-lists.md) | **Accepted** (operator, 2026-12-18). Removed code is preserved at the tag `v1-final`. Still to do under it: the six named fixes (its decision 4) and `docs/roadmap.md` (its decision 15) |
+| [ADR-0013](0013-v1-retirement.md) — Retire V1: what is kept, fixed, archived and removed | 16 modules stay on `main` (5 verified, 5 kept frozen until a listed change, 6 with a named fix); verified kernels were extracted from 4 more into 3 new modules; 74 modules, every SU2 template, 43 scripts and all notebooks were removed with their tests; V1 documents moved to [`../archive/`](../archive/README.md); ADR-0001 to 0005, 0007 and 0008 were retired and ADR-0006 rejected. File lists (an execution record, not part of the decision): [`0013-v1-retirement-lists.md`](0013-v1-retirement-lists.md). Where the outcome differs from the ADR's text: [the execution record](../research/adr_0013_execution_2026-12-18/README.md) | **Accepted** by the operator on 2026-12-19 in its amended text ("accept the revision"); the first draft on 2026-12-18 ("yep im ok with both ADRs"). Removed code is preserved at the tag `v1-final`. Still to do under it: the six named fixes (its decision 4), `docs/roadmap.md` (its decision 15) and the archiving of `V2_plan.md` and `V2_backlog.md` that follows the roadmap |
 | [ADR-0009](0009-v1-1-tail-below-the-pivot.md) — V1.1: a tail below the pivot | The V1 blade is extended below the pin with a flat tail that rests in the palm | **Accepted**, for the **V1.1 comfort-test fan only**. See the note below |
 | [ADR-0010](0010-v1-1-open-stop-and-seam-seal.md) — V1.1: open stop at the design angle, and seam sealing | A strip across each seam to stop the fan at its design angle and seal the gaps. Its first decision (moving the detent) was superseded by ADR-0012 | **Accepted**, for the **V1.1 comfort-test fan only**. See the note below |
 | [ADR-0012](0012-v1-1-settled-tail-and-detent.md) — V1.1 settled: a 22 mm tail, and the detent unchanged | Settles ADR-0009's tail at 22 mm and keeps the V1 detent | **Accepted**, for the **V1.1 comfort-test fan only**. See the note below |
 
-**Note on ADR-0009, ADR-0010 and ADR-0012** (ADR-0013, decisions 18 and 22):
+**Note on ADR-0009, ADR-0010 and ADR-0012** (ADR-0013, decisions 18 and 22). This note describes; it
+does not amend them. An accepted ADR is changed only by a later accepted ADR, through its status line.
 
-- They apply to the **V1.1 comfort-test fan only**. They are not decisions about the next fan's design.
-- **The glued strip is the last-resort tier.** A glued film strip is a non-printed part, the last of the
-  three printing tiers, and is on hold for the fan itself (ADR-0014 rows A1 and D3). It is not fitted
-  before the printed alternatives (print coupons C1–C6) have been tried.
+- They apply to the **V1.1 fan only**. They are not decisions about the next fan's design.
+- **The V1.1 fan has not been printed, and whether it is printed at all is open** (ADR-0014, proposed,
+  row H1): the operator asked "is there any point in printing the v1.1 with the patching, given the
+  failures we discovered? or just move forward with our new vision?". Claude's recommendation, which is
+  not a decision: print the curved V1.1 once without the glued strip, to test the tail; skip the flat
+  control.
+- **Until the operator decides, the glued strip is not part of any fan design.** For the next fan, a
+  non-printed seal is used only if it is found that there is no printed way (ADR-0014 rows A1 and D3,
+  which quote the operator). For the V1.1 fan, ADR-0010 decisions 2–3 and ADR-0012 call for the strip;
+  it is not fitted until the operator decides row H1.
+- **Where they disagree with later decisions:** ADR-0009's section "Why the V1 optimization results still
+  apply" is contradicted by ADR-0013 (the V1 results are not trusted as wind data; ADR-0014 row E1). All
+  three name ADR-0011, which is rejected, and code that has been removed. ADR-0014 says how it relates
+  to them ("Relation to ADR-0009, ADR-0010 and ADR-0012") and, if accepted, supersedes them in part; their
+  status lines are pointed forward then, not before.
 - **The code that builds this fan is at the tag `v1-final`,** not on `main`. The print files already exist
   in `print_ready/`.
-- Their bodies are frozen and are read as written on 2026-12-18. Where a body says the V1 simulation
-  results still apply, or names code that has been removed, ADR-0013 and ADR-0014 (row E1) govern.
-- They are retired when the V1.1 comfort test is logged.
+- Under ADR-0013 (decision 18 and "Open") they are retired when the V1.1 comfort test is logged. That
+  test has no written protocol (ADR-0014 row H2), and whether it happens depends on row H1.
 
 This table is an index. The ADR files are the authority: if this page and an accepted ADR disagree, the
 ADR is right and this page is to be corrected.
@@ -55,23 +70,27 @@ ADR is right and this page is to be corrected.
 ### Decisions still to come
 
 Nothing below is decided, and no code may assume an answer (`CLAUDE.md` §7.2). Each gets its own ADR after
-its evidence is in. What is already fixed about each, and what is open, is in
+its evidence is in. The rows are those of ADR-0014, which is itself proposed; the state of every row is in
 [`../direction.md`](../direction.md).
 
-| Subject | Open questions (ADR-0014 rows) | Waits on |
+| Subject | Rows of ADR-0014 not yet decided | Waits on |
 |---|---|---|
-| **Objective** | How wind and effort are combined; where forward wind is counted; the direction weights and the real stroke (B5, B6, B7) | The evening tests |
-| **Simulation** | The simulation regime (E6) | The solver spike |
-| **Architecture** | Whether the printed seal, open stop and hold work, and the fallback order if not (D1, D2, pending); blade length, count, overlap, tip outline, thickness (D4) | The print coupons |
-| **TO formulation** (structure) | Constraints, element type, material model for printed plastic (C4) | — |
-| **Optimization** | Design parameterization, optimizer, surrogate models (E6) | — |
-| **Measurement** | How "at least as good as a store-bought fan" is measured (A7) | — |
+| **Objective** | How wind and effort are combined (B5, open); how far from the fan and over how large a zone forward wind is counted (B6, open); the direction weights and the real stroke (B7, open); effort weighted by direction (B3, working assumption) | Evening tests T1 (the stroke video), T2 (up against down) and T9 (the tuft test) |
+| **Simulation** | The simulation regime (E6, open); starting on printed fans and switching to the simulator once it reproduces measured differences (E3, E5, working assumptions) | The solver go/no-go spike; the first comparison of simulated against measured differences between printed fans |
+| **Architecture** | Whether the printed seal, open stop and hold work (D1, pending); the order of seals to try if they do not (D2, open); blade length, count, overlap, tip outline, thickness (D4, open); whether a co-printed flexible part counts as printed (D5, working assumption); whether the pin may be non-printed (A9, open) | The print coupons C1–C6 |
+| **The grip** | A tail below the pivot that rests in the palm (A3, pending) | A comfort test of a fan with the tail; whether the V1.1 fan is printed for it is open (H1), and the test has no protocol yet (H2) |
+| **TO formulation** (structure) | What TO varies (C2, open); constraints including the seam-gap figure, element type, material model for printed plastic (C4, open) | — |
+| **Optimization** | Design parameterization, optimizer, surrogate models, how AO and TO are coupled (E6, open) | — |
+| **Measurement** | How "at least as good as a store-bought fan" is measured (A8, open); whether and when a swing rig is built (E4, open: deferred by the operator) | The evening tests (how repeatable hand measurements are) |
+| **For the operator** | Whether the V1.1 fan is printed (H1); lights in a later version (A5, to be confirmed); the working rules F5 and F6 | The operator |
 
 ---
 
 ## Proposals
 
-None at present.
+| ADR | What it proposes | Status |
+|---|---|---|
+| [ADR-0014](0014-direction-baseline.md) — Direction baseline: the operator's statements of 2026-11-25 to 2026-12-19 | What the fan is, what is being optimized and how the work is done, as rows marked Decided, Working assumption, Pending or Open, each Decided row tied to the operator's words (quoted verbatim in its appendix). Summarised row for row in [`../direction.md`](../direction.md) | **Proposed** (2026-12-18; revised 2026-12-19 after the secondary review; awaiting the operator's acceptance in words). It was marked as in force on 2026-12-18 on the strength of a merge, which is not acceptance |
 
 ---
 
@@ -100,8 +119,9 @@ above. ADR-0004 to ADR-0012 predate the template.
 
 1. Copy [`0000-template.md`](0000-template.md) to `NNNN-slug.md` in this folder (next number) with
    **Status: Proposed**. Fill in the evidence and what it supersedes. Add it under **Proposals** above.
-2. When the operator accepts it: set its status line, and move its entry to **Decisions in force**. Remove
-   the subject from **Decisions still to come** if it settles one.
+2. When the operator accepts it in words: set its status line, with the date and the operator's words
+   quoted, and move its entry to **Decisions in force**. Remove the subject from **Decisions still to
+   come** if it settles one. A merged pull request is not acceptance.
 3. For each ADR it supersedes: point that ADR's status line forward to the new one, `git mv` its file into
    [`retired/`](retired/), move its entry to **Retired, rejected and superseded**, and fix links to it
    (path only).
