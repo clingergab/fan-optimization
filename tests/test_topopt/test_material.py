@@ -144,3 +144,61 @@ def test_failure_index_uses_lower_weak_yield():
 def test_failure_index_includes_interlaminar_shear_when_strength_given():
     stress = np.array([0.0, 0.0, 0.0, 20e6, 0.0, 0.0])
     assert failure_index(stress, 45e6, 30e6, tau_interlaminar=20e6) == pytest.approx(1.0)
+
+
+# --- Added by the kept-code work on 2026-12-19 (plan section 2.7) ----------------------------
+
+# Voigt slot → tensor index pair, order [11, 22, 33, 23, 13, 12].
+_VOIGT_PAIRS = ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))
+
+
+def _random_rotation(seed: int) -> np.ndarray:
+    q, _ = np.linalg.qr(np.random.default_rng(seed).normal(size=(3, 3)))
+    return q * np.sign(np.linalg.det(q))
+
+
+def test_rotate_stiffness_matches_a_fourth_order_tensor_rotation():
+    # C'_ijkl = R_ip R_jq R_kr R_ls C_pqrs, done index by index on the 3×3×3×3 tensor, with
+    # R's rows the new axes in the old frame. A general (seeded) rotation.
+    c = transversely_isotropic_stiffness(_E_P, _E_Z, _NU_P, _NU_ZP, _G_Z)
+    r = _random_rotation(21)
+    c4 = np.zeros((3, 3, 3, 3))
+    for a, (i, j) in enumerate(_VOIGT_PAIRS):
+        for b, (k, m) in enumerate(_VOIGT_PAIRS):
+            c4[i, j, k, m] = c4[j, i, k, m] = c4[i, j, m, k] = c4[j, i, m, k] = c[a, b]
+    c4_rot = np.einsum("ip,jq,kr,ls,pqrs->ijkl", r, r, r, r, c4)
+    expected = np.array(
+        [[c4_rot[i, j, k, m] for (k, m) in _VOIGT_PAIRS] for (i, j) in _VOIGT_PAIRS]
+    )
+    assert rotate_stiffness(c, r) == pytest.approx(expected, rel=1e-12, abs=1e-12 * c.max())
+
+
+def test_rotation_rows_are_the_new_axes_in_the_old_frame():
+    # Cyclic relabelling: new axis 1 = old 3 (weak), new 2 = old 1, new 3 = old 2. The moduli
+    # along the new axes are then (E_z, E_p, E_p). A cyclic permutation is not its own
+    # transpose, so the opposite convention would give (E_p, E_z, E_p).
+    c = transversely_isotropic_stiffness(_E_P, _E_Z, _NU_P, _NU_ZP, _G_Z)
+    r = np.array([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
+    s = np.linalg.inv(rotate_stiffness(c, r))
+    assert 1.0 / np.diag(s)[:3] == pytest.approx([_E_Z, _E_P, _E_P], rel=1e-12)
+
+
+def test_bond_matrix_matches_r_sigma_r_transpose():
+    # A stress tensor transforms as σ' = R σ Rᵀ; the Bond matrix must do the same in Voigt form.
+    rng = np.random.default_rng(22)
+    sigma = rng.normal(size=(3, 3))
+    sigma = sigma + sigma.T
+    r = _random_rotation(23)
+    rotated = r @ sigma @ r.T
+    voigt = np.array([sigma[i, j] for (i, j) in _VOIGT_PAIRS])
+    expected = np.array([rotated[i, j] for (i, j) in _VOIGT_PAIRS])
+    assert stress_bond_matrix(r) @ voigt == pytest.approx(expected, rel=1e-12, abs=1e-12)
+
+
+def test_isotropic_stiffness_equals_the_lame_form():
+    # C = λ·(1 ⊗ 1) + μ·diag(2, 2, 2, 1, 1, 1), λ = Eν/((1+ν)(1−2ν)), μ = E/(2(1+ν)).
+    e, nu = 2.0e9, 0.3
+    lam, mu = e * nu / ((1 + nu) * (1 - 2 * nu)), e / (2 * (1 + nu))
+    expected = mu * np.diag([2.0, 2.0, 2.0, 1.0, 1.0, 1.0])
+    expected[:3, :3] += lam
+    assert isotropic_stiffness(e, nu) == pytest.approx(expected, rel=1e-12, abs=1e-12 * e)
