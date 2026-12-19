@@ -169,7 +169,7 @@ here in three places:
 - **The glued strip is not part of any fan design:** not of the next fan (A1, D3), and it is not fitted to
   the V1.1 tail-test print (H1).
 - ADR-0012 keeps the V1 detent unchanged because "the seam strip sets the open angle". Without the strip
-  the V1.1 fan has no open stop. That is one of the things H1 has to weigh.
+  the V1.1 fan has no open stop. The tail test (H1) is a test of the grip only, so it does not need one; the fan is held open by hand or with tape, as a test tool.
 
 ## Evidence
 
@@ -217,7 +217,8 @@ here in three places:
 
 ## Open
 
-- Open rows: A5, A8, A9, B5, B6, B7, C2, C4, D2, D4, E4, E6, F5, F6, H1, H2.
+- Open rows: A5, A8, A9, B5, B6, B7, C2, C4, D2, D4, E4, E6, F5, F6.
+- Working assumptions chosen under delegation, for the operator to confirm or change: B3, D5, E3, E5, H1, H2.
 - Pending rows: A3, D1.
 - Working assumptions: B3, D5, E3, E5.
 - This ADR itself: Proposed until the operator accepts it in words.
