@@ -21,16 +21,25 @@ the blade shape, then 3D topology optimization hollows each winning blade into a
 ## Status
 
 **V1 is printed.** Fans of blade designs 00 and 02 are printed in PLA (15 % grid infill, 20 % thinner
-than designed, with a hold detent) — see the [print guide](docs/print_guide.md). A **flat control fan**
-(blade 00 with its curve taken out, same everything else) is built for the physical tests, which are next:
-a blinded feel test and a directional wind test (kitchen scale + card) of curved vs flat vs a store-bought
-fan. The print files are generated into `print_ready/` by `scripts/build_print_blades.py`; the older
+than designed, with a hold detent) — see the [print guide](docs/print_guide.md). **V1.1** (blade 00 with a
+22 mm tail below the pin, and a matching flat control) has print files for the comfort test. The print
+files are generated into `print_ready/` by `scripts/build_print_blades.py`; the older
 [release files](https://github.com/clingergab/fan-optimization/releases/tag/v1.0-print) are superseded.
 
-**V2** optimizes wind per unit effort with ML surrogates and GPUs, shape and structure together — see the
-[V2 plan](docs/V2_plan.md). It starts by checking the simulation against the printed fans and fixing the
-known CFD gaps (wrist pivot, whole fan, physical units) before growing the design space. The V1 campaign
-data is in [`data/campaign_trapezoid/`](data/campaign_trapezoid/README.md).
+**The first physical tests changed the picture (2026-12).** The printed fan weighs 212 g, its seams gap
+by millimetres, it has no working open stop and the hub is uncomfortable to hold. An
+[architecture and roadmap review](docs/research/architecture_review_2026-12-18/README.md) then found the
+V1 simulation results cannot be trusted as a wind ranking (wrong fluid reference state, an inner solver
+that stopped at its minimum iteration count, a score that is a straight line in five knobs). The pipeline
+above describes what was built; its simulation step is being rebuilt.
+
+**V2** keeps the goal — an entirely 3D-printed folding fan, optimized for wind per unit effort over
+continuous swinging, shape and structure together, with ML surrogates and GPUs — and starts from
+measurements: a redesigned blade whose seal, open stop and hold are printed, a rebuilt simulation checked
+against printed fans, and only then the optimization campaign. Decisions are recorded as
+[ADRs](docs/adr/README.md); the [V2 plan](docs/V2_plan.md) is being revised to follow the review. The V1
+campaign data is in [`data/campaign_trapezoid/`](data/campaign_trapezoid/README.md) and is kept as a
+record, not as wind data.
 
 <p align="center"><img src="docs/images/v1_blades.png" alt="The three V1 blades" width="600"></p>
 

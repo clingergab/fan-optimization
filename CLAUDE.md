@@ -1,31 +1,59 @@
 # CLAUDE.md — Project rules manual
 
 This file is binding instruction for Claude Code working in this repo. Read it
-before any session. The plans are the source of truth for **what** the project
-builds — `docs/report-final.md` for V1 (now history: V1 is built and printed)
-and `docs/V2_plan.md` for V2 (the current roadmap); this file is the source of
-truth for **how** code is allowed to be written, tested, and shipped here.
+before any session. It is the source of truth for **how** work is done here:
+how decisions are recorded, and how code is written, tested and shipped.
+**What** the project builds is decided in ADRs (`docs/adr/`) and planned in
+`docs/V2_plan.md`.
 
 ---
 
 ## 1. Project
 
-A 3D-printed folding hand fan of 12 identical blades on a pin, optimized
-aero-first:
+### 1.1 Vision (operator, 2026-12-18)
 
-1. **Blade shape (AO)** — CadQuery blade from a 33-knob codec (rib meridian,
-   panel offsets, thickness) + SU2 unsteady 3D CFD of the ±40°, 2 Hz stroke
-   inside a BoTorch Bayesian optimization loop (blade count is NOT a variable —
-   fixed at exactly 12 per ADR-0005; the rib-mode ribbed/uniform categorical
-   remains).
-2. **Blade structure (TO)** — per-design 3D SIMP on the blade's own tet mesh
-   (`topopt/blade_topopt.py`, ADR-0007), aero skin frozen; the result is
-   rebuilt into an on-edge print blade (`scripts/build_print_blades.py`).
+A folding hand fan that is **entirely 3D printed**, designed by optimization:
 
-V1 (done): the optimized fans are printed (PLA, 15 % infill), with a flat
-control for the blinded feel test and a directional wind test
-(`docs/print_guide.md`). V2: wind per unit effort with ML surrogates and GPUs,
-shape and structure together — `docs/V2_plan.md`.
+- **Aerodynamic optimization (AO)** finds the shape for maximum wind.
+- **Topology optimization (TO)** removes material for minimum swing inertia and
+  held weight while preserving structural integrity. Total mass is a stand-in
+  for effort and is held under a cap, not minimized for its own sake.
+- **The objective** is wind delivered over continuous up-and-down swinging,
+  per unit of effort over the same time. Both strokes contribute their own
+  wind. Effort is weighted by direction and includes gravity; the stroke may be
+  faster one way than the other. The optimizer decides whether a cup or any
+  other shape is worth it.
+- **The ML-driven version is the real objective**: surrogates and GPUs
+  searching a large design space, shape and structure together, with printed
+  fans as physical checkpoints.
+
+**Printing tiers**, in order of preference:
+
+1. **Tier 1** — single-material FDM print, plus the pivot pin.
+2. **Tier 2** — multi-material FDM print (rigid plus flexible), nothing glued.
+3. **Tier 3** — non-printed parts (film, fabric, glue, magnets). Only when
+   printed tests have shown Tiers 1–2 cannot give a fan that folds and opens
+   without gaps.
+
+### 1.2 Where the project stands
+
+- **V1 is built.** A 12-blade rigid PLA fan (blade design 00) was optimized by
+  Bayesian optimization over 3D unsteady SU2 CFD, hollowed by per-design 3D
+  SIMP, and printed. **V1.1** (the same blade with a tail below the pin) has
+  print files and is the comfort test.
+- **The V1 simulation results are not trusted as wind data.** A review on
+  2026-12-18 found the runs used a wrong fluid reference state, an inner solver
+  that stopped at its minimum iteration count, and a score that is a straight
+  line in five knobs. Read
+  `docs/research/architecture_review_2026-12-18/README.md` before relying on
+  any V1 ranking, the `J_fan` objective, or `data/campaign_trapezoid/`.
+- **Open until its ADR is accepted** — do not write code that assumes an answer:
+  - the objective definition (where delivered wind is counted; the effort measure);
+  - the V2 blade architecture (overlap and tip outline, printed seal, open stop
+    and hold, blade count, blade length);
+  - the simulation regime and its validation against printed fans.
+- `docs/V2_plan.md` is the V2 roadmap and is being revised to follow the review.
+  `docs/report-final.md` is the V1 plan and is history.
 
 ## 2. Stack
 
@@ -35,33 +63,33 @@ shape and structure together — `docs/V2_plan.md`.
 | Package layout | `src/fanopt/{bo,cfd,geometry,physical,topopt,utils}/`, importable as `fanopt.*` |
 | Scripts | `scripts/*.py` — flat directory of CLI entry points; **not** a Python package |
 | Tests | `tests/test_<area>/*.py` mirroring `src/fanopt/` + `scripts/` paths |
-| Geometry | CadQuery (Layer 1–3 generator); Gmsh (CFD meshes); Fusion 360 (visual / cleanup, headless add-in) |
-| CFD | SU2 (CPU; G4 GPU for PyFR p=3 verification only — HIGH-11 lock) |
-| Optimization | BoTorch + GPyTorch (multi-fidelity GP + qMFKG + qNEHVI); TuRBO; SAASBO fallback |
-| Structural | In-house tet FEA + SIMP (`fanopt.topopt`, per-design 3D blade TO); FEniCSx / CalculiX for verification FEA |
-| Print | Voxel rebuild + marching cubes (`geometry/print_blade.py`); Bambu Studio projects (`geometry/bambu_3mf.py`) and its CLI for slicing; as-printed mass/effort model (`physical/print_effort.py`) |
+| Spikes | `spikes/<yyyy-mm>-<slug>/` — throwaway experiments (§7.5) |
+| Geometry | CadQuery; Gmsh (CFD meshes) |
+| CFD | SU2 on CPU. The V1 unsteady regime is under review (§1.2) |
+| Optimization | BoTorch + GPyTorch (GP, qLogNEHVI, TuRBO) |
+| Structural | In-house tet FEA + SIMP (`fanopt.topopt`) |
+| Print | Bambu Lab H2C (two nozzle positions, about 330 × 320 × 325 mm). Voxel rebuild + marching cubes (`geometry/print_blade.py`); Bambu Studio projects (`geometry/bambu_3mf.py`) and its CLI for slicing; as-printed mass/effort model (`physical/print_effort.py`) |
 | Build / quality | pyproject.toml; pytest + pytest-cov; ruff + black; mypy; pre-commit |
-| Compute | MacBook Pro M3 for local dev / geometry / Phase 5 step 59.5 FEA / Phase 6 post-processing; Colab Pro CPU for SU2 Tier -1/0/1; Colab Pro G4 GPU (95 GB) for PyFR p=3 only |
-| Persistence | Drive/JSONL ledger with composite-key markers (H16 7-tuple lock); pre-sliced round-robin assignment. V1 campaign ledgers backed up in `data/campaign_trapezoid/` |
+| Compute | MacBook Pro M3 for local dev and geometry; Colab CPU for SU2; A100 / G4-class GPUs available |
+| Persistence | Drive/JSONL ledger with composite-key markers. V1 campaign ledgers backed up in `data/campaign_trapezoid/` |
 
-## 3. Architectural locks (non-negotiable)
+## 3. Architectural locks
 
-The design decisions — *what* is locked (geometry, kinematics, CFD regime, blade count, mass cap,
-hardware, phase gates) — are NOT restated here; this is a how-to-work doc, not a design store. They
-live in their authoritative homes:
+Locked values are not restated here. They live in:
 
-- **Locked constants + the "why"** → `docs/locks_index.md` (the authoritative index).
-- **Design decisions + supersession history** → `docs/adr/` (start at `docs/adr/README.md`).
+- **Design decisions and their supersession history** → `docs/adr/` (start at `docs/adr/README.md`).
+- **Locked constants and the "why"** → `docs/locks_index.md`.
 - **The executable truth for any locked *value*** → the code constants in
   `src/fanopt/geometry/schema.py`, `geometry/blade.py`, and `cfd/configs.py`.
 
-**How to work with them (this is the rule):**
-- Code that contradicts a lock is wrong. Don't reverse a locked decision in code without a superseding
-  ADR + operator authorization (§7.2, §7.3).
-- **On drift, the code constant wins and the doc is stale — fix the doc, never silently change the code
-  value.** (These docs accumulated across pivots; treat `locks_index.md`/ADRs as descriptions of the code,
-  and reconcile a mismatch toward the code + the newest ADR.)
-- The most safety-critical "don't"s are also in §9 (e.g. no pivot hole through the rib).
+**How to work with them:**
+
+- The existing locks describe the **V1 / V1.1 fan** and bind all code that builds or analyses it.
+  Don't reverse one in code without a superseding ADR (§7.2).
+- **On drift, the code constant wins and the doc is stale — fix the doc, never silently change the
+  code value.**
+- For **V2**, the items listed as open in §1.2 are not locked. They become locks when their ADR is
+  accepted, not before.
 
 ## 4. Code rules
 
@@ -89,7 +117,10 @@ live in their authoritative homes:
 ### 4.2 File layout
 
 - Code that's part of the project package: `src/fanopt/<area>/<module>.py`.
-  Importable as `fanopt.<area>.<module>`.
+  Importable as `fanopt.<area>.<module>`. There is **one package**: V2 work
+  goes in new modules inside it, not in a parallel package. Modules that
+  only serve the V1 blade move to `src/fanopt/v1/` when their V2 replacement
+  lands, in a move-only change (§5.4).
 - CLI scripts: `scripts/<script>.py`. Flat layout. Not importable as a
   package. Each script has a `main(argv=None) -> int` entry point and is
   callable as `python3 scripts/<script>.py` from the repo root.
@@ -142,7 +173,8 @@ reference are the right level.
 - **Scripts depend on `src/fanopt/`, never the reverse.** A module in
   `src/fanopt/` must never `import` from `scripts/`. Scripts are consumers,
   modules are providers. Tests follow the same direction — tests import the
-  code under test; code never imports its tests.
+  code under test; code never imports its tests. Nothing in `src/`,
+  `scripts/` or `tests/` imports from `spikes/`.
 - **No circular imports — ever.** If two modules need each other, one of
   them is doing the wrong job. Push the shared piece down into a third
   lower-level module that both can import. Don't paper over a cycle with
@@ -171,15 +203,15 @@ reference are the right level.
 
 ### 5.1 Coverage
 
-- **All new code has tests.** No exceptions. If you wrote a function, the
-  same PR / change adds a test for it.
+- **All new code has tests.** No exceptions outside `spikes/`. If you wrote a
+  function, the same PR / change adds a test for it.
 - Tests mirror the source tree: `tests/test_<area>/test_<module>.py` for
   `src/fanopt/<area>/<module>.py`; `tests/test_scripts/test_<script>.py` for
   `scripts/<script>.py`.
 - Target **>80% line coverage** on every new module. Hard rule: every
   **critical path** + every **main business-logic branch** must be covered.
   "Critical" = code that consumes a project lock, gates a decision, or
-  produces a Phase-N artifact.
+  produces a print or campaign artifact.
 - Trivial getters / `__repr__` / pragmas don't need tests. Defensive branches
   that are unreachable under upstream validation get `# pragma: no cover`
   with a one-line comment explaining why.
@@ -196,17 +228,50 @@ reference are the right level.
   systems (subprocess, network, filesystem-with-cost) only at the boundary.
 - Float comparisons via `pytest.approx`.
 
-### 5.3 Pre-existing tests
+### 5.3 Audit gate
 
 - Don't bypass `tests/test_audit/test_no_stale_architecture_refs.py` if it
   fires. Either fix the code-comment phrasing or extend the catalog's
   allow-list disclaimer with a justified note. Do not delete the catalog
   entry.
 
+### 5.4 Existing tests are not bent to fit new code
+
+1. An existing test changes only when a decision of the operator's changes the
+   behaviour it pins. The commit names that decision (the ADR).
+2. Before building, the proposal to the operator lists every existing test
+   that will change and what each one stops protecting.
+3. A test that fails after new code means the code is wrong, until shown
+   otherwise. "Shown otherwise" is the operator's call, not Claude's.
+4. Renamed or deleted tests are listed in the report to the operator, never
+   folded into a larger change without a word.
+5. **These all count as changing a test:** loosening a tolerance; adding a
+   skip, an expected-failure mark or a `pragma: no cover`; removing or
+   weakening an assertion; changing a fixture; regenerating reference or
+   golden data.
+6. **Every proposal and PR that touches `tests/` reports** the changed,
+   renamed and deleted test files against `main`, and the collected test count
+   before and after (`pytest --collect-only -q | tail -1`).
+7. **Move-only carve-out.** Moving a module changes its tests' import paths.
+   Test edits are allowed in a move-only commit when all three hold: the diff
+   in test files is import paths (and the test file's own path) only; the
+   collected test count is identical before and after; the commit message
+   says "move only". Anything beyond that falls under points 1–6.
+
+### 5.5 Physics checks are tests
+
+Passing tests guard against regressions, not against being wrong: V1 passed
+about 2,000 tests while its simulation ran in the wrong fluid. Any code that
+produces a physical number carries known-answer tests for it, for example:
+the fluid's reference density is air's; the solver takes more than its minimum
+iterations; a flat plate gives the textbook force; results carry physical
+units. A simulation is not used to rank designs until it reproduces measured
+differences between printed fans (§7.4).
+
 ## 6. Notebook rules
 
 - All imports at the top of the notebook (one consolidated cell). Within a
-  cell, imports at top. Top-of-cell `try:` for optional deps is allowed.
+  cell, imports at top.
 - **Notebooks contain orchestration, not logic.** If you find yourself
   defining a function in a notebook beyond a tiny helper (~10 lines), move
   it to `src/fanopt/` or `scripts/`, write tests for it, then import it back.
@@ -234,51 +299,102 @@ verification pass is:
 
 If any of 1–4 fails, the work is not done. Fix and re-verify.
 
-### 7.2 Plan and audit-catalog boundaries
+### 7.2 Decisions are ADRs
 
-- `docs/report-final.md` is the V1 plan. **Claude does not edit the plan**
-  except when the user explicitly authorizes a specific additive edit (e.g.,
-  "add a deferral note in §13.0"). Never edit a locked decision. Never edit
-  to make tests pass.
+- **Decisions are ADRs in `docs/adr/`, written from `0000-template.md`.**
+- **An ADR is accepted before code depends on it.** Only the operator accepts
+  or rejects an ADR.
+- **Statuses:** proposed, accepted, rejected, superseded.
+- **A proposed ADR is a draft** and may be edited until the operator accepts
+  or rejects it.
+- **Accepted ADRs are never edited, but for the status line,** which is
+  pointed forward when a later ADR changes them. The forward pointer lives in
+  the status line only, not in a banner in the body.
+- **A change of mind is a new ADR** that supersedes the old one.
+- Each ADR states its evidence as measurement, simulation or argument, and
+  names the test that would confirm anything resting on argument alone.
+- `docs/adr/README.md` is the index of current decisions; it is updated with
+  every ADR.
+
+### 7.3 Plan and audit-catalog boundaries
+
+- `docs/report-final.md` is the V1 plan and is history. **Claude does not
+  edit it** except when the operator explicitly authorizes a specific
+  additive edit.
 - `docs/V2_plan.md` is the V2 roadmap. Claude edits it only to record what the
   operator decided or asked for; never to change a decision on its own.
 - `docs/retired_phrases.yaml` is the audit-catalog source of truth. **Claude
   does not edit the catalog to silence the gate.** If a catalog entry fires
   on Claude's code, the right move is fix the code's phrasing — not widen
-  the allow-list. The user authors catalog edits when prose conventions
+  the allow-list. The operator authors catalog edits when prose conventions
   evolve.
 
-### 7.3 Tasks and trust
+### 7.4 Measurement before change
 
-- Don't add features beyond what the user asked for. A bug fix is a bug
+The project's earlier pivots each came from finding that a model had left out
+what mattered, after the work built on it was done. To stop that repeating:
+
+1. No plan or ADR change without a new measurement or a new check of saved
+   data behind it.
+2. The prediction is written down before each test or spike is run.
+3. A standing physical control set is kept and re-measured with every new
+   batch of fans.
+4. The current best design always exists as a printed, hand-tested fan.
+5. Every architecture claim gets a printed coupon that can kill it.
+6. No optimization campaign runs on a simulator that has not reproduced
+   measured differences between printed fans.
+
+### 7.5 Spikes
+
+A spike is a throwaway experiment that produces the evidence a decision needs.
+
+- Spikes live in `spikes/<yyyy-mm>-<slug>/` (or on a spike branch that is
+  never merged). They need no ADR and are exempt from §4.2, §5.1 and §6.
+- A spike never edits `src/`, `scripts/`, `configs/` or `tests/`. It copies
+  what it needs into its own folder and changes the copy.
+- Each spike has a `README.md` with the question, the prediction written
+  before running, how to run it, and the result. The result is also recorded
+  in a phase log under `docs/phase_logs/`.
+- Promoting a spike's result into `src/` needs an accepted ADR, and the test
+  changes follow §5.4.
+
+### 7.6 Tasks and trust
+
+- Don't add features beyond what the operator asked for. A bug fix is a bug
   fix, not also a refactor.
 - Three similar lines of code are better than one premature abstraction.
 - When unsure about scope, ask before implementing.
-- When something is blocked by missing user input, say so clearly — don't
+- When something is blocked by missing operator input, say so clearly — don't
   invent values or paper over gaps with placeholders that look real.
 
 ## 8. Where things go
 
 | Want to add | Goes in |
 |---|---|
+| A design decision | `docs/adr/NNNN-slug.md` from `0000-template.md` + the index in `docs/adr/README.md` |
+| A throwaway experiment | `spikes/<yyyy-mm>-<slug>/` |
+| A physical measurement or spike result | `docs/phase_logs/` |
+| A research or review report | `docs/research/<topic>_<date>/` |
 | New BO acquisition strategy | `src/fanopt/bo/` |
-| New CadQuery primitive | `src/fanopt/geometry/primitives.py` (Layer 3) or `fields.py` (Layer 2) |
+| New CadQuery primitive | `src/fanopt/geometry/primitives.py` or `fields.py` |
 | New SU2 config template | `configs/su2/*.cfg.j2` + renderer in `src/fanopt/cfd/configs.py` |
 | New locked geometry constant | `src/fanopt/geometry/schema.py` + a test in `tests/test_geometry/test_schema.py` |
 | New CFD tier constant | `src/fanopt/cfd/configs.py` `TIER_SPECIFIC` or `CROSS_TIER` |
-| Phase entry-point script | `scripts/run_phase{N}_*.py` |
-| Spike runner | `scripts/run_spike_<N>.py` or `scripts/<spike-name>_<verb>.py` |
 | New retired phrase to gate | `docs/retired_phrases.yaml` + verify `tests/test_audit/test_no_stale_architecture_refs.py` |
 | New Pareto objective | `src/fanopt/bo/pareto.py` + tests |
 | New JSONL ledger field | `src/fanopt/utils/ledger.py` `LedgerRow` dataclass + bump `SCHEMA_VERSION` |
+| A print build | `print_ready/`, under a new versioned filename |
 
 ## 9. What NOT to do
 
-- Don't drill a pivot hole through the rib (panel-pivot architecture).
-- Don't add `rib_base_width` / `rib_tip_width` as BO variables (locked to
-  4 mm / 6 mm per H12).
-- Don't reintroduce 14-blade or rib-crank architectures (MED-10 Round 7 /
-  CRIT-1).
+- Don't write code that depends on a decision whose ADR is not accepted.
+- Don't edit an accepted ADR beyond its status line.
+- Don't change, weaken, skip, rename or delete an existing test to make new
+  code pass (§5.4).
+- Don't rank designs with, or build on, the V1 simulation results as wind
+  data (§1.2).
+- Don't add a non-printed part to the fan while a printed alternative is
+  untested (§1.1 tiers).
 - Don't use inline imports, anywhere, ever — including inside `try`/`except`,
   inside notebooks, inside test functions. Top of file / top of cell only.
 - Don't add abstract base classes, Protocols, or interfaces speculatively —
@@ -286,8 +402,8 @@ If any of 1–4 fails, the work is not done. Fix and re-verify.
 - Don't introduce circular imports. Push the shared piece down into a
   lower-level module.
 - Don't put logic in notebooks. Refactor into `src/fanopt/` + tests first.
-- Don't edit `docs/report-final.md` without explicit user authorization for
-  a specific additive edit.
+- Don't edit `docs/report-final.md` without explicit operator authorization
+  for a specific additive edit.
 - Don't edit `docs/retired_phrases.yaml` to make a test pass.
 - Don't declare work "done" until the §7.1 verification pass completes.
 - Don't bypass `tests/test_audit/test_no_stale_architecture_refs.py` if a
@@ -295,4 +411,8 @@ If any of 1–4 fails, the work is not done. Fix and re-verify.
   allow-list with a justified disclaimer; do not delete the entry.
 - Don't invent values to fill in missing measurements, citations, or
   reference data. Mark the gap and surface it.
-- Don't sign or add yourself to commit messages, for example never add 'Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>' 
+- Don't sign or add yourself to commit messages, for example never add 'Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>'
+- In code for the V1 / V1.1 fan (until a V2 architecture ADR says otherwise):
+  don't drill a pivot hole through the rib; don't add `rib_base_width` /
+  `rib_tip_width` as BO variables (locked to 4 mm / 6 mm per H12); don't
+  reintroduce 14-blade or rib-crank architectures.
