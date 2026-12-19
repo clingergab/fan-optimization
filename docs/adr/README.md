@@ -9,7 +9,9 @@ each topic below**, then follow the supersession chain only if you need the hist
 
 - Decisions are ADRs in this folder, written from [`0000-template.md`](0000-template.md).
 - An ADR is accepted before code depends on it. Only the operator accepts or rejects one.
-- Statuses: *Proposed / Accepted / Rejected / Superseded*.
+- Statuses: *Proposed / Accepted / Rejected / Superseded / Retired* (retired: carried out, then taken off
+  `main` with no replacement decision yet). Rejected, superseded and retired ADR files move to
+  `retired/` when ADR-0013 is carried out.
 - A proposed ADR is a draft and may be edited until it is accepted or rejected.
 - Accepted ADRs are never edited, but for the status line, which is pointed forward when a later ADR
   changes them. The forward pointer lives in the status line, not in a banner in the body.
@@ -44,6 +46,13 @@ If two docs seem to conflict, the table above wins.
 
 ## ADR ledger (supersession chain, newest first)
 
+- **ADR-0013 — Retire V1: what is kept, fixed, archived and removed** (2026-12-18). Doc:
+  [`0013-v1-retirement.md`](0013-v1-retirement.md), file lists in
+  [`0013-v1-retirement-lists.md`](0013-v1-retirement-lists.md).
+  **Status: PROPOSED.** Only code the vetting ledger marks verified stays on `main` (16 modules, 7 with a
+  named fix); verified kernels are extracted from 4 more; 74 modules, all SU2 templates, 41 scripts and
+  all notebooks are removed with their tests (the tag `v1-final` preserves them); V1 documents move to
+  `docs/archive/`; a new `docs/roadmap.md` replaces `V2_plan.md`.
 - **ADR-0012 — V1.1 settled: a 22 mm tail, and the detent unchanged** (2026-12-18). Doc:
   [`0012-v1-1-settled-tail-and-detent.md`](0012-v1-1-settled-tail-and-detent.md).
   **Status: ✅ ACCEPTED.** Settles ADR-0009's tail: 22 mm, boss-wide, bed edge on the bed, chamfered bed

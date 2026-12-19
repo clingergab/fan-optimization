@@ -304,7 +304,11 @@ If any of 1–4 fails, the work is not done. Fix and re-verify.
 - **Decisions are ADRs in `docs/adr/`, written from `0000-template.md`.**
 - **An ADR is accepted before code depends on it.** Only the operator accepts
   or rejects an ADR.
-- **Statuses:** proposed, accepted, rejected, superseded.
+- **Statuses:** proposed, accepted, rejected, superseded, retired. *Superseded*
+  names the later ADR that replaces it. *Retired* means the decision was
+  carried out and what it governed has since been taken off `main` with no
+  replacement decision yet. Rejected, superseded and retired ADR files live in
+  `docs/adr/retired/`; `docs/adr/` itself holds decisions in force and proposals.
 - **A proposed ADR is a draft** and may be edited until the operator accepts
   or rejects it.
 - **Accepted ADRs are never edited, but for the status line,** which is
