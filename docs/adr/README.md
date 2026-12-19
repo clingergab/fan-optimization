@@ -9,7 +9,9 @@ each topic below**, then follow the supersession chain only if you need the hist
 
 - Decisions are ADRs in this folder, written from [`0000-template.md`](0000-template.md).
 - An ADR is accepted before code depends on it. Only the operator accepts or rejects one.
-- Statuses: *Proposed / Accepted / Rejected / Superseded*.
+- Statuses: *Proposed / Accepted / Rejected / Superseded / Retired* (retired: carried out, then taken off
+  `main` with no replacement decision yet). Rejected, superseded and retired ADR files move to
+  `retired/` when ADR-0013 is carried out.
 - A proposed ADR is a draft and may be edited until it is accepted or rejected.
 - Accepted ADRs are never edited, but for the status line, which is pointed forward when a later ADR
   changes them. The forward pointer lives in the status line, not in a banner in the body.

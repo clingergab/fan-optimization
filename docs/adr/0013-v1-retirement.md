@@ -1,9 +1,9 @@
 # ADR-0013 — Retire V1: what is kept, fixed, archived and removed
 
 **Status:** Proposed (2026-12-18)
-**Supersedes:** nothing in full. On acceptance, the status lines of ADR-0004, ADR-0005 and ADR-0007 are
-pointed forward ("implementation retired by ADR-0013; replacement decision pending"), and ADR-0006
-(proposed since 2026-08) is marked Rejected in favour of the simulation ADR to come.
+**Supersedes:** nothing; no ADR here is replaced by a new decision on the same subject. Instead this ADR
+**retires** ADR-0001 to ADR-0005, ADR-0007 and ADR-0008 (decision 18), and ADR-0006 (proposed since
+2026-08) is marked Rejected in favour of the simulation ADR to come.
 **Related:** `docs/research/architecture_review_2026-12-18/README.md` (the review),
 `docs/research/v1_code_vetting_2026-12-18/README.md` (the vetting ledger),
 [`0013-v1-retirement-lists.md`](0013-v1-retirement-lists.md) (every file, by name).
@@ -105,6 +105,21 @@ pointed forward ("implementation retired by ADR-0013; replacement decision pendi
 17. **`CLAUDE.md` is updated in the same change** so that it describes the repository as it then is: the
     stack table, §3 (locks), §4.2 (no `v1/` package), §5.3, §7.3, §7.6 (the ledger's rows for removed
     modules are marked removed), §8 and §9.
+
+18. **A fifth ADR status, Retired, and where retired ADRs live.**
+    - **Retired** means: the decision was accepted and carried out, and what it governed has been taken
+      off `main` without a replacement decision yet. It differs from Superseded, which names the ADR that
+      replaces it. When a replacement is later accepted, the retired ADR's status line is pointed forward
+      to it.
+    - **Retired by this ADR:** ADR-0001 (R11 plan), ADR-0002 (V1-slim), ADR-0003 (aero-first blade),
+      ADR-0004 (3D objective), ADR-0005 (trapezoid geometry), ADR-0007 (per-design 3D TO), ADR-0008
+      (flex-blind ranking). Each gets the status line "Retired by ADR-0013 (date)".
+    - **Not yet retired:** ADR-0009, ADR-0010 and ADR-0012 describe the V1.1 fan, whose print files exist
+      and whose comfort test is still to be run. They are retired when that test is logged.
+    - **Retired, rejected and superseded ADR files move to `docs/adr/retired/`,** keeping their names, so
+      `docs/adr/` holds only decisions in force and proposals. The index lists both groups separately.
+      Links to them are updated under the path-only exception (decision 16).
+    - `CLAUDE.md` §7.2 and `0000-template.md` list the five statuses.
 
 ## Evidence
 

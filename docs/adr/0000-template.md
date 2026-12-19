@@ -5,12 +5,16 @@
 **Related:** other ADRs, plan sections, phase logs
 
 <!--
-Statuses: Proposed, Accepted, Rejected, Superseded.
+Statuses: Proposed, Accepted, Rejected, Superseded, Retired.
 - Proposed: a draft. It may be edited freely until the operator accepts or rejects it.
 - Accepted: only the operator accepts. From then on the body is frozen; the only line that changes
   is Status, which is pointed forward when a later ADR supersedes this one, e.g.
   "Superseded by ADR-NNNN (YYYY-MM-DD)" or "Accepted (YYYY-MM-DD); superseded in part by ADR-NNNN: <which part>".
 - Rejected: kept for the record, body frozen.
+- Superseded: replaced by a named later ADR on the same subject.
+- Retired: was accepted and carried out, and what it governed has been taken off main without a
+  replacement decision yet. Pointed forward if a replacement is later accepted.
+Rejected, superseded and retired ADR files live in docs/adr/retired/.
 A change of mind is a new ADR that supersedes this one, never an edit.
 No code may depend on a decision until its ADR is Accepted. Spikes are the exception (see CLAUDE.md §7.5).
 -->
