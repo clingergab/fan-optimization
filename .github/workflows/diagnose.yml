@@ -1,0 +1,40 @@
+name: diagnose-hang
+
+# Temporary: finds which test stalls on Linux. Runs each test area on its own, one test
+# at a time and verbosely, so the last name printed is the test that hangs.
+on:
+  pull_request:
+    paths: [".github/workflows/diagnose.yml"]
+
+jobs:
+  area:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        area: [test_audit, test_bo, test_cfd, test_geometry, test_physical, test_scripts, test_topopt, test_utils]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            constraints-ci.txt
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1 libglu1-mesa libegl1 libxrender1 libxcursor1 libxinerama1 libxft2 libxi6
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.7.1"
+          python -m pip install -c constraints-ci.txt -e ".[bo,cfd,topopt,stl,dev]" cadquery gmsh trimesh pytest-timeout
+      - name: Tests, one at a time
+        run: |
+          nproc
+          python -m pytest tests/${{ matrix.area }} -o addopts="-ra" -v --timeout=240 \
+            -o faulthandler_timeout=200 --durations=10
