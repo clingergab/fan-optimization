@@ -2,7 +2,7 @@
 
 `scripts/` is not a Python package — it's a flat directory of CLI entry
 points imported via importlib. This conftest puts `scripts/` on sys.path so
-tests can `import spike_0_2_analyze` directly and call `main(...)` with a
+tests can `import make_print_plate` directly and call `main(...)` with a
 fake argv.
 """
 

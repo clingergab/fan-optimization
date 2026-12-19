@@ -1,4 +1,4 @@
-"""Tests for SIMP interpolation, density filter, and OC update (§3.1)."""
+"""Tests for fanopt.topopt.simp (SIMP interpolation, density filter, OC update)."""
 
 from __future__ import annotations
 

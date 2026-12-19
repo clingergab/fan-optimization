@@ -1,4 +1,4 @@
-"""Tests for the TO density-field -> printable STL conversion (fanopt.geometry.to_stl)."""
+"""Tests for the binary STL writer (fanopt.geometry.to_stl)."""
 
 from __future__ import annotations
 
