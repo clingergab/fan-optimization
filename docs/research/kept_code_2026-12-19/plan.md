@@ -967,6 +967,9 @@ scope, and where "bring it to the standard" and "frozen until its ADR" pull apar
 - One partial branch (`113→112`, a mesh with only one kind of boundary) is unreachable through
   `build_volume_mesh` and stays uncovered.
 
+**Done 2026-12-19.** The operator's answer to the question was to write them now. The five tests of 2.10
+are in `tests/test_cfd/test_mesh.py`; no source change, no existing test changed. Collected 404 → 409.
+
 ### 4.6 A note on §7.6
 
 The new tests of `simp.py` and `design_domain.py` run through `fea.py`. That is a test using a frozen
