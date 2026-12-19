@@ -5,12 +5,22 @@ repo accumulated across several major pivots (R11 → V1-slim → aero-first red
 objective redo). To avoid conflicting or confusing guidance, **read the CURRENT decision for
 each topic below**, then follow the supersession chain only if you need the history.
 
-**Convention (lightweight, adopted 2026-07-26):** each major design decision is an ADR with a
-Status — *Proposed / Accepted / Superseded*. A new decision that overrides an old one names it
-under **Supersedes**; the superseded ADR is marked here and forward-points in its own banner.
-Long-form legacy docs are retrofitted as ADRs **by reference** in the ledger below rather than
-rewritten. We are not back-filling full ADR files for historical decisions — the ledger + the
-current-decision table are enough to avoid confusion.
+**Rules (operator, 2026-12-18; binding text in `CLAUDE.md` §7.2):**
+
+- Decisions are ADRs in this folder, written from [`0000-template.md`](0000-template.md).
+- An ADR is accepted before code depends on it. Only the operator accepts or rejects one.
+- Statuses: *Proposed / Accepted / Rejected / Superseded*.
+- A proposed ADR is a draft and may be edited until it is accepted or rejected.
+- Accepted ADRs are never edited, but for the status line, which is pointed forward when a later ADR
+  changes them. The forward pointer lives in the status line, not in a banner in the body.
+- A change of mind is a new ADR that supersedes the old one.
+
+ADR-0001 to ADR-0003 predate ADR files and are recorded **by reference** in the ledger below (their
+long-form documents are the plans they point to). ADR-0004 to ADR-0012 predate the template.
+
+**Under review (2026-12-18):** the objective, the V2 blade architecture and the simulation regime are
+open until new ADRs are accepted. The V1 simulation results are not trusted as wind data. See
+[`../research/architecture_review_2026-12-18/README.md`](../research/architecture_review_2026-12-18/README.md).
 
 ---
 
@@ -98,7 +108,8 @@ If two docs seem to conflict, the table above wins.
 ---
 
 ## Adding a new decision
-Create `adr/NNNN-slug.md` (next number), set **Status**, list what it **Supersedes**, mark the
-superseded ADR here and add a forward-pointing banner to its doc, and update the
-**current-decision-by-topic** table above. Keep decisions immutable once Accepted — a change is
-a *new* ADR that supersedes, not an edit.
+Copy [`0000-template.md`](0000-template.md) to `adr/NNNN-slug.md` (next number) with **Status:
+Proposed**, fill in the evidence and what it **Supersedes**, and add it to the ledger above. When the
+operator accepts it: set its status, point the status line of each ADR it supersedes forward to it, and
+update the **current-decision-by-topic** table. An accepted ADR's body is never edited — a change is a
+*new* ADR that supersedes it.
