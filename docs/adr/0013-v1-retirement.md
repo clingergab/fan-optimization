@@ -1,8 +1,9 @@
 # ADR-0013 — Retire V1: what is kept, fixed, archived and removed
 
-**Status:** Accepted (operator, 2026-12-18), including the completeness-sweep amendments the operator
-asked for the same day (decisions 3, 4, 8 and 19–22; reports in
-`docs/research/adr_0013_execution_2026-12-18/`).
+**Status:** Accepted by the operator on 2026-12-19, in the amended text below, in the words "accept the
+revision" (the amendments are decisions 3, 4, 8 and 19–22, from the completeness sweeps; reports in
+`docs/research/adr_0013_execution_2026-12-18/`). The operator's earlier "yep im ok with both ADRs"
+(2026-12-18) applied to the first draft.
 **Supersedes:** nothing; no ADR here is replaced by a new decision on the same subject. Instead this ADR
 **retires** ADR-0001 to ADR-0005, ADR-0007 and ADR-0008 (decision 18), and ADR-0006 (proposed since
 2026-08) is marked Rejected in favour of the simulation ADR to come.
