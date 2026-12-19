@@ -232,3 +232,21 @@ def test_sliced_filament_rejects_a_failed_slice():
 def test_filament_density_is_read_in_kg_per_m3(tmp_path):
     t = _template(tmp_path / "t.3mf", bed={"filament_density": ["1.32"]})
     assert filament_density_kg_m3(t) == pytest.approx(1320.0)
+
+
+def test_write_bambu_project_refuses_to_overwrite(tmp_path):
+    out = tmp_path / "o.3mf"
+    out.write_text("an earlier build")
+    with pytest.raises(FileExistsError):
+        write_bambu_project(
+            _template(tmp_path / "t.3mf"), out, _TET_V, _TET_F, name="b", settings={}
+        )
+    assert out.read_text() == "an earlier build"
+
+
+def test_with_project_settings_refuses_to_overwrite(tmp_path):
+    out = tmp_path / "o.3mf"
+    out.write_text("an earlier build")
+    with pytest.raises(FileExistsError):
+        with_project_settings(_template(tmp_path / "t.3mf"), out, {})
+    assert out.read_text() == "an earlier build"

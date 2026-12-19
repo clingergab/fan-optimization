@@ -153,7 +153,10 @@ def write_bambu_project(
     The mesh is centred on its bounding box, lifted so its lowest point sits on the bed and placed at
     ``plate_xy_mm`` (default: the centre of the bed every nozzle can reach). Only the root model, the
     content types and the two configs are taken from the template; the rest is stale and dropped.
+    An existing ``out`` is never overwritten.
     """
+    if out.exists():
+        raise FileExistsError(f"refusing to overwrite {out}")
     v = np.asarray(verts_mm, dtype=float)
     v = v - (v.max(axis=0) + v.min(axis=0)) / 2.0
     lift = float(-v[:, 2].min())
@@ -180,7 +183,12 @@ def write_bambu_project(
 
 
 def with_project_settings(src: Path, out: Path, settings: dict[str, object]) -> Path:
-    """Copy the project ``src`` to ``out`` with ``settings`` applied to its project config."""
+    """Copy the project ``src`` to ``out`` with ``settings`` applied to its project config.
+
+    An existing ``out`` is never overwritten.
+    """
+    if out.exists():
+        raise FileExistsError(f"refusing to overwrite {out}")
     with zipfile.ZipFile(src) as zin, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for item in zin.infolist():
             data = zin.read(item.filename)
