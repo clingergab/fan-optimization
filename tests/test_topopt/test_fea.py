@@ -165,3 +165,219 @@ def test_weak_build_axis_is_more_compliant_than_strong():
         return compliance(u, f)
 
     assert axial_compliance(2) > axial_compliance(0)
+
+
+# --- Added by the kept-code work on 2026-12-19 (plan section 2.5; fea.py is frozen) ---------
+# Statements that are exactly true of linear tetrahedra. Nothing here asserts that a bending
+# answer is right: this element is too stiff in bending (ADR-0013 decision 3).
+
+# Example transversely isotropic constants (Pa); any admissible set would do.
+_C_TI = transversely_isotropic_stiffness(1.30e9, 1.00e9, 0.38, 0.30, 0.28e9)
+
+
+def _distorted_cube() -> tuple[np.ndarray, np.ndarray]:
+    """Unit cube, 125 nodes (spacing 0.25), inner nodes moved by up to 0.04 (seeded)."""
+    nodes, tets = _cube(2)
+    inner = np.all((nodes > 1e-9) & (nodes < 1 - 1e-9), axis=1)
+    nodes[inner] += np.random.default_rng(7).uniform(-0.04, 0.04, size=(int(inner.sum()), 3))
+    return nodes, tets
+
+
+def _box(lengths, divisions) -> tuple[np.ndarray, np.ndarray]:
+    axes = [np.linspace(0.0, length, n + 1) for length, n in zip(lengths, divisions, strict=True)]
+    m = MeshTet.init_tensor(*axes)
+    return np.ascontiguousarray(m.p.T), np.ascontiguousarray(m.t.T)
+
+
+def _face_traction_forces(nodes, tets, axis: int, coord: float, traction) -> np.ndarray:
+    """Consistent nodal forces of a uniform traction on the face ``x[axis] == coord``.
+
+    A linear triangle under uniform traction puts (area / 3) · traction on each corner.
+    """
+    corners = ([0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3])
+    faces = np.concatenate([tets[:, c] for c in corners])
+    on_face = np.all(np.abs(nodes[faces][:, :, axis] - coord) < 1e-12, axis=1)
+    forces = np.zeros_like(nodes)
+    for tri in faces[on_face]:
+        a, b, c = nodes[tri]
+        forces[tri] += 0.5 * np.linalg.norm(np.cross(b - a, c - a)) / 3.0 * np.asarray(traction)
+    return forces
+
+
+def _linear_field():
+    """A seeded general displacement gradient A (u = A·x) and its Voigt strain sym(A)."""
+    a = np.random.default_rng(11).uniform(-1.0, 1.0, size=(3, 3))
+    voigt = np.array(
+        [a[0, 0], a[1, 1], a[2, 2], a[1, 2] + a[2, 1], a[0, 2] + a[2, 0], a[0, 1] + a[1, 0]]
+    )
+    return a, voigt
+
+
+def test_patch_general_linear_field_strain_is_exact_on_a_distorted_mesh():
+    # Patch test: u = A·x is in the element space, so every element strain is sym(A) exactly.
+    nodes, tets = _distorted_cube()
+    model = build_fea_model(nodes, tets, _C_TI, np.array([], dtype=int))
+    a, voigt = _linear_field()
+    eps = element_strains(model, _nodal_field_to_dofs(model, nodes @ a.T))
+    assert np.abs(eps - voigt).max() < 1e-12
+
+
+def test_patch_linear_field_leaves_inner_nodes_in_equilibrium():
+    # Uniform strain in a uniform material is a uniform stress: div σ = 0, so K·u vanishes at
+    # every node that is not on the boundary.
+    nodes, tets = _distorted_cube()
+    model = build_fea_model(nodes, tets, _C_TI, np.array([], dtype=int))
+    a, _ = _linear_field()
+    k = assemble_global_stiffness(model)
+    u = _nodal_field_to_dofs(model, nodes @ a.T)
+    inner = np.all((nodes > 1e-9) & (nodes < 1 - 1e-9), axis=1)
+    residual = (k @ u)[model.basis.nodal_dofs[:, inner]]
+    assert np.abs(residual).max() < 1e-12 * abs(k).max() * np.abs(u).max()
+
+
+def test_patch_energy_is_volume_times_energy_density():
+    # uᵀKu = V · εᵀCε for a uniform strain; V = 1 for the unit cube.
+    nodes, tets = _distorted_cube()
+    model = build_fea_model(nodes, tets, _C_TI, np.array([], dtype=int))
+    a, voigt = _linear_field()
+    u = _nodal_field_to_dofs(model, nodes @ a.T)
+    k = assemble_global_stiffness(model)
+    assert float(u @ (k @ u)) == pytest.approx(1.0 * voigt @ _C_TI @ voigt, rel=1e-10)
+
+
+@pytest.mark.parametrize("axis", [0, 1, 2])
+def test_rigid_rotation_produces_no_force(axis):
+    # Small rigid rotation u = ω × x has zero linear strain, so K·u = 0.
+    nodes, tets = _distorted_cube()
+    model = build_fea_model(nodes, tets, _C_TI, np.array([], dtype=int))
+    omega = np.zeros(3)
+    omega[axis] = 1.0
+    u = _nodal_field_to_dofs(model, np.cross(omega, nodes))
+    k = assemble_global_stiffness(model)
+    assert np.abs(k @ u).max() < 1e-12 * abs(k).max() * np.abs(u).max()
+
+
+def test_stiffness_is_symmetric_to_round_off_with_an_anisotropic_material():
+    # K = Σ ∫ BᵀCB with symmetric C is symmetric.
+    nodes, tets = _distorted_cube()
+    model = build_fea_model(nodes, tets, _C_TI, np.array([], dtype=int))
+    k = assemble_global_stiffness(model)
+    assert abs(k - k.T).max() < 1e-12 * abs(k).max()
+
+
+def test_free_body_stiffness_has_no_negative_eigenvalue():
+    # uᵀKu is a strain energy with a positive-definite C: never negative.
+    nodes, tets = _distorted_cube()
+    model = build_fea_model(nodes, tets, _C_TI, np.array([], dtype=int))
+    eig = np.linalg.eigvalsh(assemble_global_stiffness(model).toarray())
+    assert eig.min() > -1e-9 * eig.max()
+
+
+def test_free_body_has_exactly_six_zero_energy_modes():
+    # An unsupported connected solid has three translations and three rotations, nothing else.
+    nodes, tets = _distorted_cube()
+    model = build_fea_model(nodes, tets, _C_TI, np.array([], dtype=int))
+    eig = np.linalg.eigvalsh(assemble_global_stiffness(model).toarray())
+    assert int((np.abs(eig) < 1e-9 * eig.max()).sum()) == 6
+
+
+def test_element_energies_match_the_assembled_stiffness_at_any_density():
+    # uᵀK(ρ)u = Σ ρ_e^p · V_e εᵀCε for ANY u: ties the B-matrix path to the assembled matrix.
+    nodes, tets = _distorted_cube()
+    model = build_fea_model(nodes, tets, _C_TI, np.array([], dtype=int))
+    rng = np.random.default_rng(3)
+    rho = rng.uniform(0.2, 1.0, size=len(tets))
+    u = rng.uniform(-1.0, 1.0, size=model.n_dofs)
+    k = assemble_global_stiffness(model, density=rho, penal=3.0)
+    expected = float((rho**3 * element_strain_energies(model, u)).sum())
+    assert float(u @ (k @ u)) == pytest.approx(expected, rel=1e-10)
+
+
+def _bar_in_tension():
+    """1 × 0.2 × 0.1 m bar, E = 2 GPa, ν = 0, clamped at x = 0, 50 kPa pulling the end face."""
+    nodes, tets = _box((1.0, 0.2, 0.1), (10, 2, 1))
+    support = np.nonzero(nodes[:, 0] < 1e-12)[0]
+    model = build_fea_model(nodes, tets, isotropic_stiffness(2.0e9, 0.0), support)
+    forces = _face_traction_forces(nodes, tets, 0, 1.0, [50.0e3, 0.0, 0.0])
+    u, f = solve_displacements(model, forces)
+    return nodes, model, u, f
+
+
+def test_bar_in_tension_stretches_by_sigma_l_over_e():
+    # Hooke: with ν = 0 the clamp does not disturb uniaxial stress, u_x = σx/E is linear and so
+    # exact for this element. End displacement σL/E = 50e3 · 1 / 2e9 = 2.5e-5 m.
+    nodes, model, u, _ = _bar_in_tension()
+    end = np.nonzero(nodes[:, 0] > 1.0 - 1e-12)[0]
+    assert u[model.basis.nodal_dofs[0, end]] == pytest.approx(2.5e-5, rel=1e-9)
+
+
+def test_bar_in_tension_carries_the_applied_stress_in_every_element():
+    # σ_xx = 50 kPa everywhere, all other components zero.
+    _, model, u, _ = _bar_in_tension()
+    expected = np.tile([50.0e3, 0.0, 0.0, 0.0, 0.0, 0.0], (len(model.tets), 1))
+    assert element_stresses(model, u) == pytest.approx(expected, rel=1e-9, abs=5.0e-5)
+
+
+def test_bar_in_tension_work_equals_force_times_end_displacement():
+    # fᵀu = F · δ with F = σA = 50e3 · 0.02 = 1000 N and δ = 2.5e-5 m: 0.025 J.
+    _, _, u, f = _bar_in_tension()
+    assert compliance(u, f) == pytest.approx(0.025, rel=1e-9)
+
+
+def _loaded_cantilever_cube():
+    nodes, tets = _cube(2)
+    support = np.nonzero(nodes[:, 0] < 1e-9)[0]
+    model = build_fea_model(nodes, tets, _C_TI, support)
+    forces = _face_traction_forces(nodes, tets, 0, 1.0, [3.0e3, -2.0e3, 5.0e3])
+    return nodes, model, forces, support
+
+
+def test_supported_nodes_do_not_move():
+    _, model, forces, _ = _loaded_cantilever_cube()
+    u, _ = solve_displacements(model, forces)
+    assert np.all(u[model.support_dofs] == 0.0)
+
+
+def test_supported_nodes_do_not_move_in_the_multi_load_solve():
+    _, model, forces, _ = _loaded_cantilever_cube()
+    ((u, _),) = solve_displacements_multi(model, [forces], assemble_global_stiffness(model))
+    assert np.all(u[model.support_dofs] == 0.0)
+
+
+def test_total_reaction_balances_total_applied_load():
+    # Reactions are K·u − f at the supports; statics requires Σ reaction = −Σ load, per axis.
+    # The load is the traction (3, −2, 5) kPa on a unit face.
+    _, model, forces, support = _loaded_cantilever_cube()
+    u, f = solve_displacements(model, forces)
+    reaction = (assemble_global_stiffness(model) @ u - f)[model.basis.nodal_dofs[:, support]]
+    assert reaction.sum(axis=1) == pytest.approx([-3.0e3, 2.0e3, -5.0e3], rel=1e-9)
+
+
+def test_free_nodes_are_in_equilibrium_after_a_solve():
+    _, model, forces, _ = _loaded_cantilever_cube()
+    u, f = solve_displacements(model, forces)
+    residual = assemble_global_stiffness(model) @ u - f
+    free = np.setdiff1d(np.arange(model.n_dofs), model.support_dofs)
+    assert np.abs(residual[free]).max() < 1e-9 * np.abs(f).max()
+
+
+def test_cantilever_approaches_beam_theory_from_below_under_refinement():
+    """A trend, not an accuracy claim: this element is too stiff in bending.
+
+    10 × 1 × 1 beam, E = 1, ν = 0, clamped at x = 0, end shear P spread over the end face;
+    meshes of 20×2×2, 40×4×4 and 80×8×8 divisions. Beam theory (Timoshenko):
+    δ = PL³/(3EI) + PL/(κGA), I = 1/12, G = E/2, A = 1, κ = 5/6. A displacement-based
+    element can only be too stiff, so the work-conjugate deflection fᵀu/P stays under the
+    theory and rises toward it as the mesh is refined. No value of the ratio is asserted.
+    """
+    load = 1.0e-3
+    theory = load * 10.0**3 / (3.0 * 1.0 / 12.0) + load * 10.0 / ((5.0 / 6.0) * 0.5 * 1.0)
+    ratios = []
+    for nx, n in ((20, 2), (40, 4), (80, 8)):
+        nodes, tets = _box((10.0, 1.0, 1.0), (nx, n, n))
+        support = np.nonzero(nodes[:, 0] < 1e-12)[0]
+        model = build_fea_model(nodes, tets, isotropic_stiffness(1.0, 0.0), support)
+        forces = _face_traction_forces(nodes, tets, 0, 10.0, [0.0, 0.0, load])
+        u, f = solve_displacements(model, forces)
+        ratios.append(compliance(u, f) / load / theory)
+    assert 0.0 < ratios[0] < ratios[1] < ratios[2] < 1.0
