@@ -76,3 +76,38 @@ def test_spearman_rho_of_seven_points_with_three_swaps():
 def test_rank_statistics_with_ties():
     a = ranking_agreement([1.0, 1.0, 2.0, 3.0, 3.0], [1.0, 2.0, 2.0, 3.0, 1.0])
     assert (a.kendall_tau, a.spearman_rho) == pytest.approx((0.25, 0.25))
+
+
+# --- Added by the kept-code work on 2026-12-19 (ADR-0014 row F9). ---
+
+
+# Choosing zero designs, or choosing from none, can only give the empty list.
+@pytest.mark.parametrize(("indices", "k"), [([], 3), ([0, 1, 2], 0)])
+def test_select_diverse_of_nothing_is_empty(indices, k):
+    x = np.array([[0.0, 0.0], [0.5, 0.5], [1.0, 1.0]])
+    assert selection.select_diverse(x, indices, k, span_bounds=(np.zeros(2), np.ones(2))) == []
+
+
+# With 2 candidates and 5 wanted there is nothing to choose between: both come back, order kept.
+def test_select_diverse_returns_all_when_fewer_than_k():
+    x = np.array([[0.0, 0.0], [0.5, 0.5], [1.0, 1.0]])
+    picked = selection.select_diverse(x, [2, 0], 5, span_bounds=(np.zeros(2), np.ones(2)))
+    assert picked == [2, 0]
+
+
+# Hand: the second axis has bounds 5 to 5, so only the first counts. Centroid (0 + 1 + 0.4) / 3 = 0.467;
+# farthest from it is 1.0 (0.533), and farthest from 1.0 is 0.0. A division by the zero span would be NaN.
+def test_select_diverse_ignores_an_axis_with_no_span():
+    x = np.array([[0.0, 5.0], [1.0, 5.0], [0.4, 5.0]])
+    bounds = (np.array([0.0, 5.0]), np.array([1.0, 5.0]))
+    assert selection.select_diverse(x, [0, 1, 2], 2, span_bounds=bounds) == [1, 0]
+
+
+# Hand: against 1..5, (2, 1, 4, 3, 5) has 8 concordant and 2 discordant pairs, tau = 6 / 10 = 0.6. The
+# docstring's rule is tau >= threshold: not preserved at 0.7, preserved at 0.6 (equality) and at 0.5.
+@pytest.mark.parametrize(("threshold", "preserved"), [(0.7, False), (0.6, True), (0.5, True)])
+def test_ranking_preserved_uses_the_threshold_given(threshold, preserved):
+    a = ranking_agreement(
+        [1.0, 2.0, 3.0, 4.0, 5.0], [2.0, 1.0, 4.0, 3.0, 5.0], tau_threshold=threshold
+    )
+    assert a.ranking_preserved is preserved

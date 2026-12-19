@@ -100,3 +100,35 @@ def test_correlate_custom_threshold():
     x = np.array([1.0, 2.0, 3.0, 4.0])
     res = correlate(x, 2.0 * x, threshold=0.99)
     assert res.meta["threshold"] == 0.99
+
+
+# --- Added by the kept-code work on 2026-12-19 (ADR-0014 row F9). ---
+
+_X5 = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
+_Y5 = np.array([2.0, 1.0, 4.0, 3.0, 5.0])
+
+
+# Hand: of the 10 pairs, (1,2) and (3,4) are discordant: tau = (8 - 2) / 10.
+def test_kendall_tau_of_five_points_by_hand():
+    assert kendall_tau(_X5, _Y5) == pytest.approx(0.6)
+
+
+# Hand: rank differences (1, -1, 1, -1, 0), sum of squares 4: rho = 1 - 6 * 4 / (5 * 24).
+def test_spearman_rho_of_five_points_by_hand():
+    assert spearman_rho(_X5, _Y5) == pytest.approx(0.8)
+
+
+# Hand: both series are permutations of 1..5, so Pearson r equals Spearman rho = 0.8 and r^2 = 0.64.
+def test_pearson_r2_of_five_points_by_hand():
+    assert pearson_r2(_X5, _Y5) == pytest.approx(0.64)
+
+
+# A rank correlation of one point is undefined (no pairs), as for the other two statistics.
+def test_kendall_tau_rejects_a_single_point():
+    with pytest.raises(ValueError, match="at least 2"):
+        kendall_tau(np.array([1.0]), np.array([1.0]))
+
+
+# r = -1 for y = -x by definition, so r^2 = 1: r^2 alone cannot tell agreement from exact reversal.
+def test_r2_of_an_opposite_ranking_is_one():
+    assert pearson_r2(_X5, -_X5) == pytest.approx(1.0)
