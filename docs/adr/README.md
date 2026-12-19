@@ -46,6 +46,12 @@ If two docs seem to conflict, the table above wins.
 
 ## ADR ledger (supersession chain, newest first)
 
+- **ADR-0014 — Direction baseline: the operator's decisions of 2026-12-18** (2026-12-18). Doc:
+  [`0014-direction-baseline.md`](0014-direction-baseline.md); living overview in
+  [`../direction.md`](../direction.md).
+  **Status: PROPOSED.** Records the direction as decided, pending and open rows (product, objective,
+  structure, architecture, simulation and optimization, process), each tied to the operator's statements,
+  which are quoted verbatim in its appendix.
 - **ADR-0013 — Retire V1: what is kept, fixed, archived and removed** (2026-12-18). Doc:
   [`0013-v1-retirement.md`](0013-v1-retirement.md), file lists in
   [`0013-v1-retirement-lists.md`](0013-v1-retirement-lists.md).

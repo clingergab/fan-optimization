@@ -12,13 +12,19 @@ how decisions are recorded, and how code is written, tested and shipped.
 
 ### 1.1 Vision (operator, 2026-12-18)
 
-A folding hand fan that is **entirely 3D printed**, designed by optimization:
+**The full statement of the direction is [`docs/direction.md`](docs/direction.md):** what is decided, what
+is pending a test and what is open, each line citing an ADR. The operator's own words are in the appendix
+of `docs/adr/0014-direction-baseline.md`. This section is a summary; if it differs from `docs/direction.md`,
+that page wins.
+
+A folding hand fan, ideally **entirely 3D printed**, at least as good as a
+store-bought fan, designed by optimization:
 
 - **Aerodynamic optimization (AO)** finds the shape for maximum wind.
 - **Topology optimization (TO)** removes material for minimum swing inertia and
   held weight while preserving structural integrity. Total mass is a stand-in
   for effort and is held under a cap, not minimized for its own sake.
-- **The objective** is wind delivered over continuous up-and-down swinging,
+- **The objective** is wind forward (base to tip) over continuous up-and-down swinging,
   per unit of effort over the same time. Both strokes contribute their own
   wind. Effort is weighted by direction and includes gravity; the stroke may be
   faster one way than the other. The optimizer decides whether a cup or any
@@ -385,7 +391,19 @@ built on in V2 work until it has been vetted, and the result recorded:
 - **The ledger row is updated in the same change** that fixes, re-vets or
   moves a module.
 
-### 7.7 Tasks and trust
+### 7.7 Reviews and briefs cite written sources
+
+- A review, an agent brief or a plan compares against `docs/direction.md` and
+  the accepted ADRs, read from the repository. It does not rely on a summary
+  of the direction written for the occasion, or on what a session remembers.
+- A brief to a reviewer names the files to read and the ADR rows to check
+  against. If the brief needs to state something that is in no document, that
+  thing is first written down (in `docs/direction.md`, with its source) or
+  marked as the briefer's own assumption.
+- `docs/direction.md` is updated in the same change as any ADR, so the two do
+  not drift.
+
+### 7.8 Tasks and trust
 
 - Don't add features beyond what the operator asked for. A bug fix is a bug
   fix, not also a refactor.

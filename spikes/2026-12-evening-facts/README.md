@@ -12,6 +12,11 @@ out wrong is the useful result.
 
 Fans: **00** (212 g, printed), **small** (23.6 g store fan), **party** (126 g store fan).
 
+**Where the meter goes.** The wind that counts is wind forward: air moving in the direction from the fan's
+base to its tip (`docs/direction.md` §2). So in every wind test below the meter sits **ahead of the tip, on
+the line from base to tip at the middle of the swing, facing the fan**, at a marked distance. Earlier
+readings were taken "a few cm away" without recording the position; note it from now on.
+
 ---
 
 ## T1 — The real stroke (do this first)
@@ -31,7 +36,8 @@ that stroke's tip speed, so the assumption is probably wrong.
 - what moves: wrist only, forearm about the elbow, or both;
 - the plane of the swing (up-and-down, side-to-side, or tilted) and which way the flat of the fan faces;
 - time for the down half and for the up half of one cycle;
-- distance from fan tip to your face, and whether your face is in front of the flat or beyond the tip.
+- which way the tip points at the middle of the swing (at you, away from you, up), the distance from the
+  tip to your face, and whether your face is in front of the flat or beyond the tip.
 
 **Prediction (write before filming):** frequency ______ Hz; angle ______°; pivot ______; down half is
 faster / slower / same: ______.
@@ -117,7 +123,9 @@ weight, same seams; only the direction the shape faces changes.
 
 **Steps**
 1. Tape every seam of fan 00, as in the earlier sealed test.
-2. Mark the two faces A and B. Fix the meter on its tripod at a marked spot, 25–30 cm from the fan.
+2. Mark the two faces A and B. Fix the meter on its tripod ahead of the tip (see "Where the meter goes"),
+   25–30 cm from the tip. If time allows, repeat the whole test with the meter facing the flat of the fan
+   at the same distance, to see how much of the air goes forward and how much goes sideways.
 3. Metronome at your T1 frequency. Runs of 20 s in the order A, B, B, A, repeated five times
    (20 runs). Swap faces by turning the fan over in your hand, not by moving yourself.
 4. Do the same A, B, B, A pattern with the small store fan (it is symmetric, so A and B should match;
