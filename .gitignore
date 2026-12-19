@@ -29,7 +29,6 @@ htmlcov/
 
 # Jupyter
 .ipynb_checkpoints/
-notebooks/.ipynb_checkpoints/
 
 # Project data — large/binary artefacts NOT source-controlled.
 # NOTE: `data/*` (one-star), NOT `data/` — the latter blanket-excludes the
@@ -37,28 +36,8 @@ notebooks/.ipynb_checkpoints/
 # "It is not possible to re-include a file if a parent directory of that
 # file is excluded."
 data/*
-!data/.gitkeep
 
-# Phase-0 spike PASS markers + small result JSONs ARE source-controlled
-# (they are the audit trail showing gates passed). The Drive caches +
-# heavy artefacts (SU2 history.csv, restart files, mesh files) in the
-# same directories remain ignored — only the sentinels and the tiny
-# JSON summaries are tracked.
-!data/spike_0_*/
-data/spike_0_*/*
-!data/spike_0_*/PASS
-!data/spike_0_*/sub_*.PASS
-!data/spike_0_*/results.json
-!data/spike_0_*/sub_*_result.json
-!data/spike_0_*/deferral.json
-
-# Phase 3 correlation sweep — track only the tiny result JSON; the per-design
-# SU2 dumps (history/restart/vtu) stay ignored.
-!data/phase3_sweep/
-data/phase3_sweep/*
-!data/phase3_sweep/correlation.json
-
-# V1 3D campaign ledgers + Stage-4 TO summaries (the V2 training/validation data; small JSON/JSONL).
+# V1 campaign ledgers + Stage-4 TO summaries (records of V1, not wind data; small JSON/JSONL).
 # The TO density/centroid arrays (~70 MB) stay on Drive (My Drive/fanopt/stage4_blade_to).
 !data/campaign_trapezoid/
 !data/stage4_to/
@@ -68,10 +47,6 @@ data/phase3_sweep/*
 # Local Drive sync
 gdrive/
 *.bak
-
-# Per-run Fusion spike params — params.example.json is the canonical schema;
-# params.json carries the operator's actual run values and is local-only.
-configs/fusion/params.json
 
 # SU2 outputs that may land in repo root from quick experiments
 history*.csv
@@ -90,19 +65,8 @@ Thumbs.db
 *.swo
 
 # Logic-gate hook: ledger, verdict spool, and debug output. Never committed.
-.claude/gate-log*.jsonl
-.claude/gate-verdicts/
-.claude/gate-debug.log
-.claude/latest
 logs/gate-log.jsonl
-.claude/gate-off
-.claude/facts.jsonl
-.claude/facts.watermark
-.claude/block-test-armed
-.claude/gate-shadow
-.claude/gate-errors.log
 .claude/
 
 # Print package (STL/3MF/gcode + slicer projects): local-only, published as GitHub Release assets.
 print_ready/
-scratchpad_p5/
