@@ -1,14 +1,14 @@
 # ADR-0008 — The aero BO ranked designs on rigid geometry (flex-blind ranking)
 
-**Status:** ✅ Accepted (2026-08-04) — **known-limitation record**, not a new design decision.
+**Status:** Retired by ADR-0013 (2026-12-18). Before that: Accepted (2026-08-04) — **known-limitation record**, not a new design decision.
 **Relates to** ADR-0004 (the optimization approach it annotates — does **not** supersede it), the V1
-**"No FSI" lock** (`report-final.md` §2.3), and the panel-flex note (`report-final.md` §3.1). Geometry
+**"No FSI" lock** (`docs/archive/report-final.md` §2.3), and the panel-flex note (`docs/archive/report-final.md` §3.1). Geometry
 (ADR-0003), locks, and the V1↔V2 split are unaffected.
 
 ## Context
 V1's aero BO (ADR-0004) scored and **ranked** every design by `J_fan` computed on the **rigid**
 CadQuery geometry. That aero runs on rigid geometry is a *documented V1 simplification* — the "No FSI"
-lock (§2.3) — chosen for tractability, and `report-final.md` §3.1 already notes the panel **flexes
+lock (§2.3) — chosen for tractability, and `docs/archive/report-final.md` §3.1 already notes the panel **flexes
 5–15 mm under aero load**. Stage-4 TO independently exposed the flex structurally: ~10 mm under the
 inertial wrist-snap (peaks at the stroke turning point, wind-irrelevant, elastic — σ_VM 3–6 MPa ≪ 30 MPa
 yield, so it springs back) and ~1.3 mm under the 10 Pa screen-placeholder aero load (the real

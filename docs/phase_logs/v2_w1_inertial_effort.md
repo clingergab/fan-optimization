@@ -1,5 +1,28 @@
 # V2 W1 — inertial effort of the V1 designs on one print recipe (2026-11-25)
 
+> **Note added 2026-12-18 (ADR-0013 decision 22; ADR-0014). Part of this log is withdrawn.** The log below
+> is left as written.
+>
+> - **Stands: the mass model (§2).** Fit error 0.11 g per blade; the slicer is within 1.2 % of the weighed
+>   fan. The mass and centre-of-mass columns of `data/v2_w1/v1_inertial_effort.csv` stand with it. The
+>   model's code now lives in `src/fanopt/physical/mass_properties.py` (`PrintMassModel` and the mass,
+>   inertia and centre-of-mass functions), extracted from `print_effort.py`, which is removed.
+> - **Withdrawn: the re-ranking by `J_fan`.** That is the "Result" paragraph's second half ("Ranking by
+>   wind ÷ inertial effort is almost the same as ranking by wind … The first half of hypothesis H1 (V2
+>   plan §3a) holds on V1 data"), §4, and the "Why so little" paragraph's use of `J_fan`. `J_fan` is not
+>   wind (review Finding 1; ADR-0014 rows B8 and E1), so nothing about wind per effort follows from it.
+>   Do not cite this log for any ranking of designs.
+> - **An assumption, not a measurement: the stroke.** "wrist axis 50 mm behind the pin; stroke ±40° at
+>   2 Hz (sinusoidal)" (§1) and the work per cycle in §3 rest on an assumed stroke. The real stroke and
+>   pivot are open and are what test T1 in `spikes/2026-12-evening-facts/README.md` measures (ADR-0014
+>   row B7). The inertia and work columns are sound arithmetic for that assumed stroke only.
+> - **"the 300 g cap and the 160 mm centre-of-mass limit" (§3).** The 300 g cap stands (ADR-0014 row A4).
+>   The 160 mm limit was a V1 lock and is not in force.
+> - **Retired labels:** "V2 W1", "`docs/V2_plan.md` W1", "V2 plan D1", "hypothesis H1", "W2", "W0". They
+>   belong to the old V2 plan, superseded by [`../direction.md`](../direction.md).
+> - **§6 "Reproduce" and the scripts named in §2 and §3** (`calibrate_print_mass.py`,
+>   `rerank_v1_effort.py`, `build_print_blades.py`) are removed from `main`. They run at tag `v1-final`.
+
 `docs/V2_plan.md` W1: give every V1 campaign design the same, real print recipe, compute how hard the
 fan is to swing (its inertia about the wrist), and see whether ranking by wind ÷ effort differs from
 ranking by wind alone. No CFD.

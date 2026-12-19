@@ -1,6 +1,6 @@
 # ADR-0014 — Direction baseline: the operator's decisions of 2026-12-18
 
-**Status:** Proposed (2026-12-18)
+**Status:** Accepted (operator, 2026-12-18)
 **Supersedes:** none
 **Related:** [`../direction.md`](../direction.md) (the living overview that summarises this and every later
 ADR), ADR-0013 (retirement of V1), `docs/research/architecture_review_2026-12-18/README.md` (the review),

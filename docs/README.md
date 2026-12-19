@@ -1,54 +1,61 @@
-# docs/ — what is current and what is history
+# docs/ — what is where
 
-The project changed direction on 2026-12-18. This page says which documents describe the project as it is
-now and which describe how it got here. When two documents disagree, the one higher on this page wins.
+Last updated 2026-12-18, when V1 was retired (ADR-0013). This page is a map. It decides nothing: the
+decisions are in the ADRs, and [`direction.md`](direction.md) summarises them.
 
-## Current — read these
+## 1. Current — read these
 
 | Document | What it is |
 |---|---|
-| [`../CLAUDE.md`](../CLAUDE.md) | The vision, where the project stands, and the binding rules for decisions, code, tests and spikes |
-| [`adr/README.md`](adr/README.md) | Index of design decisions (ADRs) and their status |
-| [`research/architecture_review_2026-12-18/README.md`](research/architecture_review_2026-12-18/README.md) | The review that reset the direction: findings, roadmap, spikes |
-| [`research/v1_code_vetting_2026-12-18/README.md`](research/v1_code_vetting_2026-12-18/README.md) | The vetting ledger: which V1 code may be reused, and what must be fixed first |
-| [`phase_logs/v2_w0_ground_truth.md`](phase_logs/v2_w0_ground_truth.md) | Physical measurements of the printed fans |
-| [`phase_logs/v2_w1_inertial_effort.md`](phase_logs/v2_w1_inertial_effort.md) | The as-printed mass model and inertial effort for the V1 designs |
-| [`../spikes/`](../spikes/README.md) | Experiments in progress, each with its question, prediction and result |
-| [`print_guide.md`](print_guide.md) | How the V1 and V1.1 print files are built and printed |
+| [`direction.md`](direction.md) | The direction in one place: what is decided, what is waiting on a test, what is open. Start here |
+| [`adr/README.md`](adr/README.md) | The index of decision records (ADRs): which are in force, which decisions are still to come, and which are retired |
+| [`adr/0014-direction-baseline.md`](adr/0014-direction-baseline.md) | The direction as decided on 2026-12-18, with the operator's statements verbatim |
+| [`adr/0013-v1-retirement.md`](adr/0013-v1-retirement.md) | The retirement of V1: what was kept, fixed, archived and removed |
+| [`../CLAUDE.md`](../CLAUDE.md) | The binding rules for decisions, code, tests and experiments |
+| [`research/architecture_review_2026-12-18/README.md`](research/architecture_review_2026-12-18/README.md) | The review that reset the direction: its findings are the evidence. A note at its top lists what has been decided since |
+| [`research/v1_code_vetting_2026-12-18/README.md`](research/v1_code_vetting_2026-12-18/README.md) | The vetting ledger: one row per V1 module, with what happened to it and whether it may be built on |
+| [`research/adr_0013_execution_2026-12-18/`](research/adr_0013_execution_2026-12-18/) | The sweeps made before the retirement was carried out: every document, script, notebook and data file, with a verdict |
+| [`phase_logs/v2_w0_ground_truth.md`](phase_logs/v2_w0_ground_truth.md) | Physical measurements of the printed fans. New test results are added here |
+| [`phase_logs/v2_w1_inertial_effort.md`](phase_logs/v2_w1_inertial_effort.md) | The as-printed mass model, which stands. Its re-ranking of V1 designs is withdrawn (see the note at its top) |
+| [`../spikes/`](../spikes/README.md) | Experiments in progress, each with its question, its prediction and its result |
+| [`../data/README.md`](../data/README.md) | The V1 result files that are kept as records. Not wind data |
 
-## Being revised
+## 2. Being replaced
 
 | Document | State |
 |---|---|
-| [`V2_plan.md`](V2_plan.md) | The V2 roadmap. Written before the review; its workstreams and decisions are being revised to follow it. Where it conflicts with the review, the review wins |
-| [`V2_backlog.md`](V2_backlog.md) | Deferred ideas. Still useful as a list; several entries assume the V1 simulation and objective |
+| `roadmap.md` | **Not written yet.** It will hold the stages of work (ADR-0013, decision 15) and takes effect when the operator accepts it. Until then the stages are in the review's roadmap section |
+| [`V2_plan.md`](V2_plan.md) | The old V2 plan (November 2026). Superseded by `direction.md`, ADR-0013 and ADR-0014. Do not plan from it. It moves to the archive when `roadmap.md` is accepted |
+| [`V2_backlog.md`](V2_backlog.md) | The old list of deferred ideas. Superseded in the same way, and archived at the same time |
 
-## Reference for the V1 / V1.1 fan
+## 3. For the V1.1 comfort-test fan only
 
-These describe the fan that was built. They bind code that builds or analyses that fan, and are open for V2.
+V1.1 is the V1 blade with a tail below the pin. Its print files exist, and its comfort test is still to
+be run. These documents apply to that fan and to nothing else. They are archived or retired once the test
+is logged. The code that builds the fan is at the git tag `v1-final`.
 
 | Document | What it is |
 |---|---|
-| [`locks_index.md`](locks_index.md) | Locked constants for the V1 fan and why |
-| [`blade_architecture_redesign.md`](blade_architecture_redesign.md) | ADR-0003, the aero-first blade |
-| [`research/seam_options_2026-11-29/`](research/seam_options_2026-11-29/README.md) | Seam sealing options studied for V1.1 |
-| `adr/0004` … `adr/0012` | Decisions for V1 and V1.1; see the index for which are superseded or rejected |
+| [`adr/0009-v1-1-tail-below-the-pivot.md`](adr/0009-v1-1-tail-below-the-pivot.md), [`adr/0012-v1-1-settled-tail-and-detent.md`](adr/0012-v1-1-settled-tail-and-detent.md) | The tail |
+| [`adr/0010-v1-1-open-stop-and-seam-seal.md`](adr/0010-v1-1-open-stop-and-seam-seal.md) | The open stop and seam seal by a glued strip. The glued strip is the last-resort tier and is on hold for the fan itself (`direction.md` D3) |
+| [`print_guide.md`](print_guide.md) | How the V1 and V1.1 print files are sliced, printed and assembled. Rebuild commands work at tag `v1-final` |
+| [`research/seam_options_2026-11-29/`](research/seam_options_2026-11-29/README.md) | The seam options studied for V1.1 |
+| `images/` | Pictures of the V1 fan and blades, used by the root `README.md` and the print guide |
 
-## V1 history — not a guide to current work
+## 4. Archive — nothing there describes current work
 
-Kept in place, not moved, because V1 code, tests and accepted ADRs refer to these files by path
-(`plan_R11.md` from 65 code files, `report-final.md` from 36). They move to `docs/archive/` in the same
-change that moves the V1-only code to `src/fanopt/v1/`, so the references move together.
+[`archive/`](archive/README.md) holds the V1 plans and their history, the reviews of those plans, the V1
+process and specification documents (including the old index of locked constants), the V1 spike protocols
+and logs, the retired audit gate, and withdrawn V1 result files. Its README lists the contents. Nothing in
+it is edited, and nothing in it is a plan, a rule or a result.
 
-| Document | What it was |
-|---|---|
-| [`report-final.md`](report-final.md), [`plan_R11.md`](plan_R11.md) | The V1 plan (ADR-0001). `report-final.md` is not edited (`CLAUDE.md` §7.3) |
-| [`plan_v1_slim_latest.md`](plan_v1_slim_latest.md) | The slimmed V1 plan (ADR-0002) |
-| [`report-summary.md`](report-summary.md) | Summary of the V1 plan |
-| [`audit_2026-08_toolchain_and_approach.md`](audit_2026-08_toolchain_and_approach.md) | August 2026 retrospective. Its conclusion that the objective was sound is superseded by the review |
-| [`effective_spec.md`](effective_spec.md), [`effective_spec.yaml`](effective_spec.yaml) | A generated spec. Stale: disagrees with the code on mass cap, blade count, length and more (vetting ledger) |
-| [`phase_checklist.md`](phase_checklist.md), [`proposed_plan_edits_0_6d.md`](proposed_plan_edits_0_6d.md), [`review_process.md`](review_process.md) | V1 process documents |
-| `spike_0_*_protocol.md`, `phase_logs/spike_0_*.md`, `phase_logs/phase_0_signoff.md`, `phase_logs/phase_1_smoke.md` | V1 spike protocols and results. The 0.6c and 0.6d passes are withdrawn by the vetting ledger |
-| `history/`, `reviews/`, `followups/` | Earlier plan revisions and their reviews |
-| [`retired_phrases.yaml`](retired_phrases.yaml) | Catalogue for the audit gate; edited only by the operator (`CLAUDE.md` §7.3) |
-| `models/`, `images/` | Preview meshes and pictures of the V1 blades |
+## 5. Retired decision records
+
+[`adr/retired/`](adr/retired/) holds ADR-0004 to ADR-0008 and ADR-0011: retired, rejected or superseded.
+ADR-0001 to ADR-0003 never had ADR files; their documents are in the archive. The
+[ADR index](adr/README.md) lists all nine with their status.
+
+## If two documents disagree
+
+An accepted ADR wins over everything else. `direction.md` is next; if it differs from an ADR, it is the
+page that is wrong. Documents in sections 2 to 5 above never win.

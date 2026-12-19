@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | ✅ Accepted — **CURRENT** (governs the optimization approach) |
+| **Status** | Retired by ADR-0013 (2026-12-18). Before that: Accepted (2026-07-26) |
 | **Date** | 2026-07-26 |
 | **Supersedes** | the optimization approach of ADR-0001 (R11 multi-fidelity plan) and ADR-0002 (V1-slim 2D-slice BO) |
-| **Unaffected** | ADR-0003 (aero-first blade geometry — the CAD is trustworthy), the locked constants (`locks_index.md`), and the product goal / V1↔V2 split (`phase_logs/phase_0_signoff.md`) |
-| **Index** | [`docs/adr/README.md`](README.md) |
+| **Unaffected** | ADR-0003 (aero-first blade geometry — the CAD is trustworthy), the locked constants (`docs/archive/locks_index.md`), and the product goal / V1↔V2 split (`docs/archive/phase_logs/phase_0_signoff.md`) |
+| **Index** | [`docs/adr/README.md`](../README.md) |
 
 This ADR changes **how** we optimize and records **why**. It does **not** change the product
 goal (an aero-first 3D-printed folding fan judged by a blinded A/B feel test vs. a flat-panel

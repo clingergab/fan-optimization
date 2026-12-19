@@ -1,5 +1,27 @@
 # V1 print guide — Bambu Lab H2C, PLA (PETG optional)
 
+> **Note added 2026-12-18 (ADR-0013, decision 22).** This guide is kept for one purpose: printing the
+> **V1.1 comfort-test fan**. It is archived once that fan is printed and the test is logged. It is not a
+> guide to the next fan, whose design is open ([`direction.md`](direction.md) section 4).
+>
+> - **Rebuild commands work only at the git tag `v1-final`.** `scripts/build_print_blades.py` and the
+>   modules it uses (`blade_detent.py`, `schema.py` and others) are removed from `main`. To rebuild a
+>   blade: `git worktree add ../fan-v1 v1-final`, then run the §7 commands there. The V1.1 print files
+>   already exist in `print_ready/`, so printing them needs no rebuild. `scripts/make_bambu_template.py`
+>   and `scripts/make_print_plate.py` are still on `main`.
+> - **The glued seam strip (§1b) is on hold.** A glued strip is a non-printed part, the last of the three
+>   printing tiers, and is on hold for the fan itself (`direction.md` D3; ADR-0014 rows A1 and D3). It is
+>   not fitted before the printed alternatives (print coupons C1–C6) have been tried. A paper or film
+>   strip remains acceptable as a test tool.
+> - **"Best wind" for blade 00 (§1) means the highest V1 score, not the most wind.** The V1 simulation
+>   results are not trusted as wind data (ADR-0014 row E1).
+> - **Stale references, marked in place with "[2026-12-18: …]":** the "W0 test in `V2_plan.md`" and
+>   "what the simulation says" (§1a); "the V2 objective" (§1a); `schema.py` (§3) and `blade_detent.py`
+>   (§4); "V1.5" fixes, `V2_backlog.md` and ADR-0008 (§6). There is no V1.5 plan; ADR-0008 is retired
+>   (`adr/retired/`). The 13.3° pitch in §4 is the V1 design pitch.
+> - Everything else below is as written before 2026-12-18. The print settings, weights and assembly steps
+>   are measured facts about the printed fans and stand.
+
 Three optimized blade designs; each fan is 12 identical blades threaded on a Ø3 mm pin. Each design is
 printed as its own fan. The current round prints full fans of **00** and **02** in PLA (§1).
 
@@ -8,13 +30,14 @@ printed as its own fan. The current round prints full fans of **00** and **02** 
 > **Do not print the `_ribadd` files** (or `_ribadd_clean`, `_supported`, `_raft`, or any project made
 > from them). They are a ~0.25 mm skin, not the designed blade: an Aug-7 post-processing step replaced
 > every solid region with a hollow shell thinner than the nozzle, and they print as spaghetti. Use the
-> rebuilt files below. The image above and the previews in [`docs/models/`](models/) were made from
-> the old files and predate the rebuild.
+> rebuilt files below. The image above was made from the old files and predates the rebuild.
+> [2026-12-18: the previews that were in `docs/models/` came from the same old files and were deleted;
+> they are at tag `v1-final`.]
 
 ## 1. Files
 
 The print files are too large for the repo (≈ 60 MB STL, ≈ 12 MB 3MF each). They are generated into
-`print_ready/` (git-ignored) by `scripts/build_print_blades.py` (§7). They are **not yet** in the
+`print_ready/` (git-ignored) by `scripts/build_print_blades.py` (§7) [2026-12-18: at tag `v1-final`]. They are **not yet** in the
 [`v1.0-print` release](https://github.com/clingergab/fan-optimization/releases/tag/v1.0-print), which still
 holds the old `_ribadd` files.
 
@@ -22,7 +45,7 @@ Current print files (2026-11-23, PLA):
 
 | Print file | Role | Edge rib | Folded stack | Pin |
 |---|---|---|---|---|
-| `P2C_blade_00_2026-11-23_thin-20pct_open-13.09_flat-overlap_PLA.3mf` | **best wind** — lowest stress margin (§4c) | 2.0 mm | 71.8 mm | Ø3 × ~42 mm |
+| `P2C_blade_00_2026-11-23_thin-20pct_open-13.09_flat-overlap_PLA.3mf` | **best wind** [2026-12-18: highest V1 `J_fan` score, not a wind ranking] — lowest stress margin (§4c) | 2.0 mm | 71.8 mm | Ø3 × ~42 mm |
 | `P2C_blade_02_2026-11-23_thin-20pct_open-13.09_flat-overlap_PLA.3mf` | **best structure** | 1.5 mm | 71.0 mm | Ø3 × ~41 mm |
 
 Both are 20% thinner than the design, open 0.2° less per blade, and have their overlap strips flattened
@@ -69,9 +92,11 @@ The hollow is intentional. Under 0.01 % of the area is thinner than the 0.4 mm n
 ## 1a. Flat control fan (2026-11-25)
 
 `P2C_blade_00-FLAT-CONTROL_2026-11-25_thin-20pct_open-13.09_flat-overlap_PLA-15pct.3mf` is blade 00 with
-its curve taken out, for the W0 test in `V2_plan.md`: a printed fan identical to 00 except for the shape,
+its curve taken out, for the W0 test in `V2_plan.md` [2026-12-18: now the flip test and the
+flat-against-shaped comparison, test T6 in `spikes/2026-12-evening-facts/README.md`]: a printed fan identical to 00 except for the shape,
 so a feel test and a directional wind test (scale + card, or a vane anemometer on AVG) check whether the
-curve is what the simulation says makes the wind.
+curve is what the simulation says makes the wind [2026-12-18: the test asks whether the curve changes the
+wind at all; the V1 simulation is not a reference].
 
 **Same as the printed 00:** planform and the 220 mm reach (pin to tip, straight), the TO inner hollow
 (the same tets with the same density), the true wall thickness (measured normal to the surface), the 20 %
@@ -95,7 +120,8 @@ tip, and no support. In Bambu Studio set **Process → Others → Brim type → 
 ears saved in the file (the H2C's menu has no "Mouse ear"; an opened file can come up on another brim type). Sliced: 205.5 g for the 12 (17.13 g each, ears included),
 about 8.1 h. Built with `scripts/make_print_plate.py` (§7).
 
-Weigh both fans before the test and record the weights; the effort side of the V2 objective uses them.
+Weigh both fans before the test and record the weights; the effort side of the V2 objective uses them
+[2026-12-18: the objective is open; record the weights anyway].
 
 ## 1b. V1.1 fans: grip tail (2026-12-18)
 
@@ -113,7 +139,9 @@ opening, thinning and flat overlap, and the printed 00's own slicer project with
 - The tail adds about 0.6 g per blade, about 7 g per fan (solid; a little less at 15 % infill).
 - The folded stack is unchanged (71.8 mm shape, 30.4 mm flat): the tails stack like the bosses.
 - Seam strips are fitted after printing (`docs/research/seam_options_2026-11-29/4_half_pitch_strip.md`),
-  glued with the fan held at 144° on the open-angle template.
+  glued with the fan held at 144° on the open-angle template. **[2026-12-18: on hold. The glued strip is
+  the last-resort tier and is not fitted before print coupons C1–C6 have been tried; see the note at the
+  top.]**
 
 ## 2. Slicer settings (in the `.3mf`)
 
@@ -143,7 +171,7 @@ The current `.3mf` files carry the **Generic PLA @BBL H2C 0.4 nozzle** profile (
 the filament to **Generic PETG @BBL H2C 0.4 nozzle** in Bambu Studio before slicing. The profile sets the
 nozzle/bed temperatures and cooling; the other settings in §2 stay the same.
 
-The topology optimization and its stress checks used **PETG** properties (`schema.py`). PLA is not
+The topology optimization and its stress checks used **PETG** properties (`schema.py`) [2026-12-18: at tag `v1-final`]. PLA is not
 re-optimized; these are typical-datasheet trade-offs, not measured on our prints:
 
 | | PETG (as designed) | PLA |
@@ -165,7 +193,7 @@ Current-file masses (`.json` reports, solid volume × filament density):
 | 02 | 13.52 cm³ | 16.8 g / 201 g | 17.2 g / 206 g |
 
 All are under the 300 g fan cap. `--material petg|pla` on `scripts/build_print_blades.py` sets the
-filament for the reported mass only; the `.3mf` takes its filament profile from `--template`.
+filament for the reported mass only [2026-12-18: script at tag `v1-final`]; the `.3mf` takes its filament profile from `--template`.
 
 ## 2b. Infill as printed: 15 % grid (operator choice, 2026-11-24)
 
@@ -241,7 +269,7 @@ it on the first pair (§5) before printing the rest; the other direction needs a
 `--deploy-direction 1` (§7).
 
 The 1.0 mm bump height is the first printed size, not a tested hold strength for touching blades. If the pair's hold is too
-weak or too stiff, rebuild with a different `DetentSpec.interference_m` (`src/fanopt/geometry/blade_detent.py`).
+weak or too stiff, rebuild with a different `DetentSpec.interference_m` (`src/fanopt/geometry/blade_detent.py`) [2026-12-18: at tag `v1-final`].
 A detent on the pivot boss is not possible (13.3° × 6 mm boss ≈ 0.8 mm of travel, smaller than any bump),
 which is why it sits out on the blade.
 
@@ -300,13 +328,18 @@ are in `print_ready/previews/00_open_overlap_fixB_vs_fixBA.png`.
 
 - **Flex:** the TO minimized compliance only, so it left the outer third hollow with no internal webs
   (and its gray, not-fully-converged elements there were printed as void). The blades will flex. V1.5 fix:
-  re-run TO with a stiffness objective + buckling constraint (`V2_backlog.md`).
+  re-run TO with a stiffness objective + buckling constraint (`V2_backlog.md`). [2026-12-18: there is no
+  V1.5 plan and the backlog is superseded. The structure step's new goal is in `direction.md` section 3.]
 - **Ranking was flex-blind:** designs were ranked on rigid-blade CFD (ADR-0008); the feel test judges
-  the real, flexing blade.
+  the real, flexing blade. [2026-12-18: ADR-0008 is retired, and the ranking itself is not trusted as a
+  wind ranking.]
 - **Hub root is un-optimized** (the TO clamped a retired 20 mm hub band; the rebuild fills it solid) —
-  sound for V1, fixed in V1.5 (`V2_backlog.md`).
+  sound for V1, fixed in V1.5 (`V2_backlog.md`). [2026-12-18: there is no V1.5 plan.]
 
 ## 7. Rebuilding the print files
+
+> [2026-12-18: `build_print_blades.py` runs only at tag `v1-final`. `make_bambu_template.py` and
+> `make_print_plate.py` are on `main`.]
 
 The TO densities and campaign shards are recovered from Drive into `print_ready/drive_recovery/`.
 

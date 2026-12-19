@@ -1,5 +1,23 @@
 # Seam options for fan 00: open stop, seal, tie (2026-11-29)
 
+> **Note added 2026-12-18 (ADR-0013 decision 22; ADR-0014).** This study was written before the direction
+> was set. It is kept because ADR-0010 (accepted, for the V1.1 comfort-test fan only) cites it, and it is
+> archived when ADR-0010 and ADR-0012 are retired. The reports are left as written. What is superseded:
+>
+> - **The framing: "is the V1.1 seam strip the best way to stop, seal and tie the 11 seams".** Every
+>   option here that adds film, tape, glue or magnets is a non-printed part, the last of the three
+>   printing tiers ([`../../direction.md`](../../direction.md) section 1). The glued strip is on hold for
+>   the fan itself (ADR-0014 row D3); strips remain acceptable as a test tool. The printed alternatives
+>   come first: print coupons C1–C6 in `spikes/2026-12-print-coupons/README.md`.
+> - **"Suggested test order"** (and the test order in `4_half_pitch_strip.md`). The tests now planned are
+>   T1–T8 in `spikes/2026-12-evening-facts/README.md`; the seal-only test is T7 and the blade
+>   measurements are T8. A 2 Hz stroke is no longer assumed: the real stroke is what T1 measures.
+>   The magnet test (item 5) is a last-tier option and is not planned.
+> - **Code paths** (`blade_detent.py`, here and in the four reports) name code removed from `main`; it is
+>   at tag `v1-final`.
+> - **Paths and labels in the four reports are as of 2026-11-29.** "W0" and `V2_plan.md` belong to the old
+>   V2 plan, which is superseded.
+
 Question: is the V1.1 seam strip the best way to stop, seal and tie the 11 seams of fan 00, or is
 there something better? Three agent reports and a follow-up note, written in this order:
 

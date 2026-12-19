@@ -1,10 +1,10 @@
 # ADR-0005 — Trapezoid blade geometry redesign
 
-**Status:** Accepted (operator, 2026-07-29); superseded in part by
-[ADR-0009](0009-v1-1-tail-below-the-pivot.md) (2026-12-18): V1.1 adds a flat tail below the pin, so the
+**Status:** Retired by ADR-0013 (2026-12-18). Before that: Accepted (operator, 2026-07-29); superseded in part by
+[ADR-0009](../0009-v1-1-tail-below-the-pivot.md) (2026-12-18): V1.1 adds a flat tail below the pin, so the
 root at r = 0 no longer ends the blade; everything here for r ≥ 0 stands. Supersedes the 200 mm pie-slice / panel-pivot
-blade geometry recorded in `docs/report-final.md` §0/§2/§3 and the geometry locks in
-`docs/locks_index.md` / `docs/effective_spec.*`. Motivated by ADR-0004 (the 3D-objective redo)
+blade geometry recorded in `docs/archive/report-final.md` §0/§2/§3 and the geometry locks in
+`docs/archive/locks_index.md` / `docs/archive/effective_spec.*`. Motivated by ADR-0004 (the 3D-objective redo)
 and its campaign finding that the panel grid was starved by containment.
 
 ## Context
@@ -150,7 +150,7 @@ retained as an offline deep-verify cross-check; the lofted-solid density (`N_RAD
 
 - **Mass cap = 300 g** (operator, 2026-07-29). `schema.py MAX_TOTAL_MASS_KG = 0.300` is
   authoritative for the rerun (a pre-TO fold/mass feasibility bound; TO trims mass later). The
-  `< 100 g` references in `report-final.md` / `CLAUDE.md` / `locks_index.md` are superseded.
+  `< 100 g` references in `docs/archive/report-final.md` / `CLAUDE.md` / `docs/archive/locks_index.md` are superseded.
 - **Wrist-to-tip lever = 0.27 m** (operator, 2026-07-30). The 220 mm blade moves the H8 τ→F lever
   to `D_HANDLE_M` + live tip `blade.RIB_TIP_RADIUS_M` (0.22) = 0.27 m (was 0.25 m at the 0.20 m
   blade). `schema.L_WRIST_TO_TIP_M` is decoupled from the legacy `L_BLADE_M` (0.20, retained for

@@ -1,58 +1,99 @@
 # fan-optimization
 
-A 3D-printed folding hand fan designed by optimization: Bayesian optimization over 3D unsteady CFD picks
-the blade shape, then 3D topology optimization hollows each winning blade into a printable part.
+A folding hand fan, ideally built entirely by 3D printing, comfortable to hold and swing, and designed by
+optimization: the most wind forward for the least swing effort over continuous up-and-down swinging. The
+full statement of what is decided, what is waiting on a test and what is open is
+[`docs/direction.md`](docs/direction.md).
 
 <p align="center">
-  <img src="docs/images/fan_deployed.png" alt="Deployed 12-blade fan" height="400">
+  <img src="docs/images/fan_deployed.png" alt="The V1 fan, open: 12 blades" height="400">
   &nbsp;&nbsp;
-  <img src="docs/images/fan_folded.png" alt="Folded 12-blade stack" height="200">
+  <img src="docs/images/fan_folded.png" alt="The V1 fan, folded" height="200">
 </p>
 
-## Pipeline
+<p align="center"><em>The V1 fan (2026). The next fan's design is open.</em></p>
 
-1. **Geometry** — CadQuery blade from a 33-parameter codec (rib wave, panel shape, thickness); 12 blades must fold into a ≤ 90 mm stack.
-2. **CFD** — SU2 unsteady 3D simulation of the ±40°, 2 Hz stroke; objective `J_fan` = cycle-mean thrust.
-3. **Optimization** — BoTorch (qLogNEHVI + TuRBO) over wind ↑, mass ↓, deflection ↓, run across parallel Colab sessions.
-4. **Verification** — top designs re-run at fine CFD resolution.
-5. **Topology optimization** — per-blade 3D SIMP carves the interior while keeping the aero surface.
-6. **Print** — TO density → voxels → marching cubes → on-edge watertight STL + Bambu Studio project.
+## Where the project stands
 
-## Status
+**The direction was reset on 2026-12-18.** The first physical tests of the printed V1 fan showed that it
+weighs 212 g, its seams gap by millimetres, it has no working open stop and the hub is uncomfortable to
+hold. An [architecture and roadmap review](docs/research/architecture_review_2026-12-18/README.md) then
+found that the V1 simulation results cannot be trusted as a wind ranking (a wrong fluid reference state,
+a solver that stopped at its minimum iteration count, a score that is a straight line in five knobs).
 
-**V1 is printed.** Fans of blade designs 00 and 02 are printed in PLA (15 % grid infill, 20 % thinner
-than designed, with a hold detent) — see the [print guide](docs/print_guide.md). **V1.1** (blade 00 with a
-22 mm tail below the pin, and a matching flat control) has print files for the comfort test. The print
-files are generated into `print_ready/` by `scripts/build_print_blades.py`; the older
+What followed:
+
+- **The direction is written down.** [`docs/direction.md`](docs/direction.md) and
+  [ADR-0014](docs/adr/0014-direction-baseline.md) record what the fan is, what is optimized (wind forward,
+  from the fan's base to its tip, against swing effort) and how the work is done. Nothing about the next
+  fan's architecture, the simulation or the exact objective is decided yet; each waits for its own
+  decision record after its evidence is in.
+- **V1 is retired** ([ADR-0013](docs/adr/0013-v1-retirement.md)). Only code that was checked against
+  something independent of its own tests stays on `main`. The rest is removed and preserved at the git
+  tag `v1-final`. **Nothing on `main` can build a blade, run a simulation, run a campaign or build a print
+  file** until the new modules are written under their decision records.
+- **The work now starts from measurements:** physical tests of the printed fans, printed test pieces for
+  the seal, open stop and hold, and a go/no-go test of the solver. They are in [`spikes/`](spikes/README.md).
+- **V1.1** (V1 blade 00 with a 22 mm tail below the pin, and a matching flat control) has print files for
+  a comfort test. The [print guide](docs/print_guide.md) is kept for that fan only.
+
+Decisions are recorded as [ADRs](docs/adr/README.md). The stages of work will be in `docs/roadmap.md`,
+which is still to be written; until then they are in the review's roadmap section.
+
+## What V1 built (history; code at tag `v1-final`)
+
+V1 ran from May to November 2026 and produced the printed fan in the pictures. Its pipeline was:
+
+1. **Geometry** — a CadQuery blade described by 33 numbers (rib wave, panel shape, thickness); 12 blades
+   that had to fold into a stack of at most 90 mm.
+2. **Simulation** — SU2 unsteady 3D simulation of a ±40°, 2 Hz stroke. Its score, `J_fan`, was the signed
+   average force across the face of one isolated blade over a cycle. That is not wind forward, the two
+   strokes cancelled in it, and the runs behind it are not trusted.
+3. **Optimization** — Bayesian optimization (BoTorch) over that score, mass and deflection, run across
+   parallel Colab sessions.
+4. **Verification** — the top designs re-run at a finer resolution of the same simulation.
+5. **Structure** — a per-blade 3D topology optimization (SIMP) that hollowed the interior while keeping
+   the outer surface.
+6. **Print** — the hollowed blade rebuilt as a watertight STL and a Bambu Studio project.
+
+Fans of blade designs 00 and 02 were printed in PLA (15 % grid infill, 20 % thinner than designed, with a
+hold detent). The print files were generated into `print_ready/` (not tracked in git) by
+`scripts/build_print_blades.py`, which is at tag `v1-final`; the older
 [release files](https://github.com/clingergab/fan-optimization/releases/tag/v1.0-print) are superseded.
 
-**The first physical tests changed the picture (2026-12).** The printed fan weighs 212 g, its seams gap
-by millimetres, it has no working open stop and the hub is uncomfortable to hold. An
-[architecture and roadmap review](docs/research/architecture_review_2026-12-18/README.md) then found the
-V1 simulation results cannot be trusted as a wind ranking (wrong fluid reference state, an inner solver
-that stopped at its minimum iteration count, a score that is a straight line in five knobs). The pipeline
-above describes what was built; its simulation step is being rebuilt.
+What is left of V1 on `main`:
 
-**V2** keeps the goal — an entirely 3D-printed folding fan, optimized for wind per unit effort over
-continuous swinging, shape and structure together, with ML surrogates and GPUs — and starts from
-measurements: a redesigned blade whose seal, open stop and hold are printed, a rebuilt simulation checked
-against printed fans, and only then the optimization campaign. Decisions are recorded as
-[ADRs](docs/adr/README.md); the [V2 plan](docs/V2_plan.md) is being revised to follow the review. The V1
-campaign data is in [`data/campaign_trapezoid/`](data/campaign_trapezoid/README.md) and is kept as a
-record, not as wind data.
+- [`data/`](data/README.md) — the campaign ledger and other V1 result files, kept as a record, **not as
+  wind data**;
+- [`docs/archive/`](docs/archive/README.md) — the V1 plans, reviews and spike documents. Nothing there
+  describes current work;
+- [`docs/adr/retired/`](docs/adr/README.md) — the V1 decision records;
+- [the vetting ledger](docs/research/v1_code_vetting_2026-12-18/README.md) — what happened to each V1
+  module, and which ones may be built on.
 
-<p align="center"><img src="docs/images/v1_blades.png" alt="The three V1 blades" width="600"></p>
+<p align="center"><img src="docs/images/v1_blades.png" alt="The three V1 blade designs" width="600"></p>
+
+<p align="center"><em>The three V1 blade designs (rendered from an early version of the print files).</em></p>
 
 ## Quick start
 
 ```bash
-conda env create -f environment.yml && conda activate fanopt
-pip install -e ".[dev]"
+pip install -c constraints-ci.txt -e ".[bo,cfd,topopt,stl,dev]" gmsh
 pytest
 ```
 
-CFD and topology-optimization runs live in [`notebooks/`](notebooks/README.md) (Colab). Design decisions
-are in [`docs/adr/`](docs/adr/README.md).
+This installs the package and runs the tests of the code that stays. The exact install line the automatic
+test run uses is in [`.github/workflows/`](.github/workflows/). To read or run V1 code:
+`git worktree add ../fan-v1 v1-final`.
+
+## Where to read next
+
+| For | Read |
+|---|---|
+| The direction: decided, pending, open | [`docs/direction.md`](docs/direction.md) |
+| Every decision and its status | [`docs/adr/README.md`](docs/adr/README.md) |
+| What is where under `docs/` | [`docs/README.md`](docs/README.md) |
+| The working rules | [`CLAUDE.md`](CLAUDE.md) |
 
 ## License
 
