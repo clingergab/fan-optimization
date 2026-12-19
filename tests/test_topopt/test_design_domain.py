@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import itertools
+
 import numpy as np
 import pytest
 from scipy.spatial import cKDTree
@@ -128,3 +130,67 @@ def test_global_frame_matches_centreline_revolution_frame():
     g = global_material_frame()
     r = revolution_material_frames(np.array([[0.1, 0.0, 0.0]]))[0]
     assert np.allclose(g, r)
+
+
+# --- Added by the kept-code work on 2026-12-19 (plan section 2.7) ----------------------------
+# Volumes and the filter only. The material frames are not tested further here: their
+# orientation is the subject of ADR-0013 decision 4.
+
+
+def _box_of_tets(lengths, divisions) -> tuple[np.ndarray, np.ndarray]:
+    """A box cut into cells, each cell into six tetrahedra along the cell diagonal."""
+    nx, ny, nz = divisions
+    index = np.arange((nx + 1) * (ny + 1) * (nz + 1)).reshape(nx + 1, ny + 1, nz + 1)
+    grid = np.stack(np.meshgrid(*[np.arange(n + 1) for n in divisions], indexing="ij"), axis=-1)
+    nodes = grid.reshape(-1, 3) * (np.asarray(lengths) / np.asarray(divisions))
+    tets = []
+    for cell in itertools.product(range(nx), range(ny), range(nz)):
+        for order in itertools.permutations(range(3)):
+            corner = np.array(cell)
+            path = [index[tuple(corner)]]
+            for axis in order:
+                corner[axis] += 1
+                path.append(index[tuple(corner)])
+            tets.append(path)
+    return nodes, np.array(tets)
+
+
+def test_tet_volumes_of_a_box_sum_to_its_volume():
+    # 2 × 3 × 0.5 box: length × width × height = 3.
+    nodes, tets = _box_of_tets((2.0, 3.0, 0.5), (2, 3, 1))
+    _, vol = tet_centroids_and_volumes(nodes, tets)
+    assert vol.sum() == pytest.approx(3.0, rel=1e-12)
+
+
+def test_volume_weighted_mean_of_tet_centroids_is_the_box_centre():
+    # The centroid of a body is the volume-weighted mean of its parts' centroids.
+    nodes, tets = _box_of_tets((2.0, 3.0, 0.5), (2, 3, 1))
+    cen, vol = tet_centroids_and_volumes(nodes, tets)
+    assert vol @ cen / vol.sum() == pytest.approx([1.0, 1.5, 0.25], rel=1e-12)
+
+
+def test_unstructured_filter_weights_of_three_cells_in_a_row():
+    # Weights max(0, 1.5 − distance), rows normalised. End cell: (1.5, 0.5, 0) / 2.0.
+    # Middle cell: (0.5, 1.5, 0.5) / 2.5.
+    centroids = np.array([[0.0, 0, 0], [1.0, 0, 0], [2.0, 0, 0]])
+    w = build_density_filter_unstructured(centroids, r_min=1.5).toarray()
+    expected = [[0.75, 0.25, 0.0], [0.2, 0.6, 0.2], [0.0, 0.25, 0.75]]
+    assert w == pytest.approx(np.array(expected), rel=1e-12, abs=1e-15)
+
+
+def test_unstructured_filter_volume_weights_of_three_cells_in_a_row():
+    # The same row of cells with volumes (1, 2, 1); each weight is multiplied by the
+    # neighbour's volume. End cell: (1.5·1, 0.5·2, 0) / 2.5. Middle: (0.5·1, 1.5·2, 0.5·1) / 4.
+    centroids = np.array([[0.0, 0, 0], [1.0, 0, 0], [2.0, 0, 0]])
+    vols = np.array([1.0, 2.0, 1.0])
+    w = build_density_filter_unstructured(centroids, r_min=1.5, element_volumes=vols).toarray()
+    expected = [[0.6, 0.4, 0.0], [0.125, 0.75, 0.125], [0.0, 0.4, 0.6]]
+    assert w == pytest.approx(np.array(expected), rel=1e-12, abs=1e-15)
+
+
+def test_frozen_skin_includes_a_centroid_exactly_at_the_skin_depth():
+    # "Within" the skin thickness includes the boundary: 0.5 from the surface point is frozen,
+    # 0.75 is not (both distances are exact in binary).
+    surface = np.array([[0.0, 0.0, 0.0]])
+    centroids = np.array([[0.0, 0.0, 0.5], [0.0, 0.0, 0.75]])
+    assert classify_frozen_skin(centroids, surface, skin_thickness_m=0.5).tolist() == [True, False]

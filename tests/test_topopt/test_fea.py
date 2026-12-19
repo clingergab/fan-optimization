@@ -12,6 +12,10 @@ if importlib.util.find_spec("skfem") is None:
 
 from skfem import MeshTet
 
+from fanopt.topopt.design_domain import (
+    build_density_filter_unstructured,
+    tet_centroids_and_volumes,
+)
 from fanopt.topopt.fea import (
     assemble_global_stiffness,
     build_fea_model,
@@ -381,3 +385,64 @@ def test_cantilever_approaches_beam_theory_from_below_under_refinement():
         u, f = solve_displacements(model, forces)
         ratios.append(compliance(u, f) / load / theory)
     assert 0.0 < ratios[0] < ratios[1] < ratios[2] < 1.0
+
+
+# --- Added by the kept-code work on 2026-12-19 (plan section 2.6) ----------------------------
+# The sensitivity chain of the tetrahedral path. The plan lists these under simp.py; they are
+# here because they need scikit-fem and this is the file that gates on it.
+
+
+def _sensitivity_cantilever():
+    """1 × 0.3 × 0.2 cantilever (360 tets), ν = 0.3, end shear; compliance as a function of ρ."""
+    nodes, tets = _box((1.0, 0.3, 0.2), (10, 3, 2))
+    support = np.nonzero(nodes[:, 0] < 1e-12)[0]
+    model = build_fea_model(nodes, tets, isotropic_stiffness(1.0, 0.3), support)
+    forces = _face_traction_forces(nodes, tets, 0, 1.0, [0.0, 0.0, 1.0])
+
+    def solve(rho):
+        k = assemble_global_stiffness(model, density=rho, penal=3.0)
+        return solve_displacements(model, forces, k)
+
+    return nodes, tets, model, solve
+
+
+# Both tests: central difference with step 1e-4 on 12 seeded elements. Truncation is of order
+# h² = 1e-8 and the round-off of two solves about 1e-6 of the slope, so 1e-4 is a wide margin;
+# a wrong exponent, sign or filter transpose is an error of order one. The difference never
+# uses the formula.
+
+
+def test_compliance_sensitivity_matches_finite_differences_on_the_tet_path():
+    # C = fᵀu with K(ρ) = Σ ρ_e^p K_e: dC/dρ_e = −p·ρ_e^(p−1)·u_eᵀK_e u_e (self-adjoint).
+    _, tets, model, solve = _sensitivity_cantilever()
+    rng = np.random.default_rng(5)
+    rho = rng.uniform(0.3, 1.0, size=len(tets))
+    u, _ = solve(rho)
+    formula = -3.0 * rho**2 * element_strain_energies(model, u)
+    chosen = rng.choice(len(tets), size=12, replace=False)
+    difference = []
+    for e in chosen:
+        step = np.zeros(len(tets))
+        step[e] = 1.0e-4
+        up, down = solve(rho + step), solve(rho - step)
+        difference.append((compliance(*up) - compliance(*down)) / 2.0e-4)
+    assert formula[chosen] == pytest.approx(np.array(difference), rel=1e-4)
+
+
+def test_filtered_sensitivity_matches_finite_differences():
+    # With ρ = W·x (the unstructured density filter), the chain rule gives dC/dx = Wᵀ·dC/dρ.
+    nodes, tets, model, solve = _sensitivity_cantilever()
+    centroids, volumes = tet_centroids_and_volumes(nodes, tets)
+    w = build_density_filter_unstructured(centroids, 0.15, volumes)
+    rng = np.random.default_rng(6)
+    x = rng.uniform(0.3, 1.0, size=len(tets))
+    u, _ = solve(w @ x)
+    formula = w.T @ (-3.0 * (w @ x) ** 2 * element_strain_energies(model, u))
+    chosen = rng.choice(len(tets), size=12, replace=False)
+    difference = []
+    for e in chosen:
+        step = np.zeros(len(tets))
+        step[e] = 1.0e-4
+        up, down = solve(w @ (x + step)), solve(w @ (x - step))
+        difference.append((compliance(*up) - compliance(*down)) / 2.0e-4)
+    assert formula[chosen] == pytest.approx(np.array(difference), rel=1e-4)
