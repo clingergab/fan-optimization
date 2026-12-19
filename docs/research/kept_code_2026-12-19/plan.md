@@ -457,6 +457,24 @@ improvement as the acquisition is the smallest working path; the optimization AD
 **Risk if not done.** The first campaign planned is on printed fans with one objective (`2_bo.md` §5); the
 module cannot run it. The ledger row stays "kept with fix", so nothing may be built on it (§7.6).
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 1; it decides nothing about
+how wind and effort are combined, ADR-0014 row B5). `propose_candidates` builds
+`qLogNoisyExpectedImprovement` when `y` has one column; `ref_point` became optional (default `None`) and
+two or more objectives without one raise `ValueError`; the multi-objective path is otherwise the same
+statements. `OBJECTIVE_SIGNS` deleted; `to_maximization` requires `signs`. The two tests above edited as
+listed. The comment edits of 2.12 for this file are in the same change. New tests (27 collected): the
+seven above, with the loops split into one assertion each and parametrized by seed; plus
+`test_two_objectives_without_a_reference_point_are_rejected`,
+`test_single_objective_loop_lands_on_a_published_branin_minimiser`,
+`test_single_objective_loop_maximises_when_the_sign_says_so` (hand maximum 308.129 at (−5, 0)) and
+`test_module_has_no_built_in_objective_signs`. Measured over seeds 0–9: noise-free Branin regret
+0.004–0.052 (bar 0.5), distance to a minimiser 0.05–0.21 (bar 0.5); Hartmann-6 regret 0.03–0.14 over six
+seeds (bar 0.5). With 10 % noise the bar of 1.0 is on the noise-free value of the best design **visited**
+(0.02–0.50); the noise-free value at the best **reading** ranged 0.02–5.4, so that reading of the plan's
+row could not be met: with this much noise the best reading is not the best design (3.15, "no function
+recommends by the model's mean"). The new loop tests seed with `torch.manual_seed`, like those of 2.1.
+Collected 492 → 519.
+
 ### 3.2 `bo/backbone.py`: the trust region
 
 **Wrong today.** [M]

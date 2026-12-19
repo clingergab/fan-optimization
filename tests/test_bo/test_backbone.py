@@ -13,6 +13,7 @@ if importlib.util.find_spec("botorch") is None:  # pragma: no cover - env-depend
 
 import torch
 from botorch.test_functions import Branin, BraninCurrin
+from botorch.test_functions.synthetic import Hartmann
 from torch.quasirandom import SobolEngine
 
 from fanopt.bo import backbone as bb
@@ -22,7 +23,7 @@ from fanopt.bo import backbone as bb
 
 def test_to_maximization_flips_minimize_objectives():
     y = np.array([[10.0, 2.0, 3.0]])
-    out = bb.to_maximization(y)
+    out = bb.to_maximization(y, signs=(1.0, -1.0, -1.0))
     assert out[0, 0] == 10.0
     assert out[0, 1] == -2.0
     assert out[0, 2] == -3.0
@@ -30,7 +31,7 @@ def test_to_maximization_flips_minimize_objectives():
 
 def test_to_maximization_rejects_wrong_width():
     with pytest.raises(ValueError, match="objectives"):
-        bb.to_maximization(np.zeros((2, 2)))
+        bb.to_maximization(np.zeros((2, 2)), signs=(1.0, -1.0, -1.0))
 
 
 def test_normalize_objectives_centers_and_scales():
@@ -381,3 +382,217 @@ def test_fit_saas_gp_predicts_the_function_at_held_out_points(saas_case):
         mean = saas_case["model"].posterior(torch.as_tensor(x_held)).mixture_mean.numpy()
     rmse = np.sqrt(np.mean((mean - np.sin(3.0 * x_held[:, :1])) ** 2))
     assert rmse < 0.05 * saas_case["y"].std()
+
+
+# --- Added with the single-objective path on 2026-12-19 (ADR-0013 decision 4; kept-code plan 3.1).
+# Known answers are published values of BoTorch's test functions, or worked by hand. Every objective
+# here is one number chosen only to test the path; nothing says the project's objective is one number. ---
+
+# Branin's published global minimum and its three minimisers (botorch.test_functions.Branin).
+_BRANIN_MIN = 0.397887
+_BRANIN_MINIMISERS = np.array([[-np.pi, 12.275], [np.pi, 2.275], [9.42478, 2.475]])
+# Hand: Branin at the corner (-5, 0) of the box, its largest value there:
+# (0 - 5.1 * 25 / (4 pi^2) - 25 / pi - 6)^2 + 10 * (1 - 1 / (8 pi)) * cos(-5) + 10 = 295.405 + 2.724 + 10.
+_BRANIN_MAX_IN_BOX = 308.129
+# Hartmann's six-input function: published global minimum on the unit cube.
+_HARTMANN6 = Hartmann(dim=6)
+_HARTMANN6_MIN = -3.32237
+
+
+def _hartmann6(x: np.ndarray) -> np.ndarray:
+    return _HARTMANN6(torch.as_tensor(x)).numpy()[:, None]
+
+
+# name: (function, low, high, quasi-random starting designs, proposals)
+_SINGLE_CASES = {
+    "branin": (_branin, _BOX_LOW, _BOX_HIGH, 6, 24),
+    "hartmann6": (_hartmann6, np.zeros(6), np.ones(6), 12, 30),
+}
+
+
+def _branin_noise_sd(noise_fraction: float) -> float:
+    return noise_fraction * float(_branin(_in_box(_sobol(512, seed=999))).std())
+
+
+@functools.cache
+def _designs_visited_by_single_objective_loop(
+    name: str, seed: int, noise_fraction: float = 0.0, sign: float = -1.0
+) -> np.ndarray:
+    """Quasi-random designs, then fit-and-propose steps on one objective whose direction is ``sign``."""
+    f, low, high, n_start, n_proposals = _SINGLE_CASES[name]
+    torch.manual_seed(seed)
+    rng = np.random.default_rng(seed)
+    noise_sd = _branin_noise_sd(noise_fraction) if noise_fraction else 0.0
+    x = low + _sobol(n_start, seed=seed, dim=len(low)) * (high - low)
+    readings = f(x) + noise_sd * rng.normal(size=(n_start, 1))
+    for _ in range(n_proposals):
+        y = bb.to_maximization(readings, signs=(sign,))
+        cand = bb.propose_candidates(
+            bb.fit_gp(x, y, low, high),
+            x,
+            y,
+            low,
+            high,
+            num_restarts=4,
+            raw_samples=32,
+            mc_samples=32,
+        )
+        x = np.vstack([x, cand])
+        readings = np.vstack([readings, f(cand) + noise_sd * rng.normal(size=(1, 1))])
+    return x
+
+
+def _lowest_true_value(name: str, x: np.ndarray) -> float:
+    return float(_SINGLE_CASES[name][0](x).min())
+
+
+def _lowest_true_value_of_sobol(name: str, seed: int) -> float:
+    _, low, high, n_start, n_proposals = _SINGLE_CASES[name]
+    x = low + _sobol(n_start + n_proposals, seed=seed, dim=len(low)) * (high - low)
+    return _lowest_true_value(name, x)
+
+
+# Before this change a one-column y raised "supports m>=2 outcomes" (2_bo.md headline 1). One objective
+# has no reference point, so none is passed; the batch of 2 with a pending point must be inside the box.
+def test_one_objective_is_proposed_without_a_reference_point():
+    torch.manual_seed(0)
+    x = _in_box(_sobol(10, seed=0))
+    y = bb.to_maximization(_branin(x), signs=(-1.0,))
+    cand = bb.propose_candidates(
+        bb.fit_gp(x, y, _BOX_LOW, _BOX_HIGH),
+        x,
+        y,
+        _BOX_LOW,
+        _BOX_HIGH,
+        batch_size=2,
+        X_pending=_in_box(_sobol(1, seed=1)),
+        num_restarts=4,
+        raw_samples=32,
+        mc_samples=32,
+    )
+    assert cand.shape == (2, 2)
+    assert np.all((cand >= _BOX_LOW) & (cand <= _BOX_HIGH))
+
+
+# A hypervolume is measured from a reference point: two objectives without one cannot be proposed for.
+def test_two_objectives_without_a_reference_point_are_rejected():
+    x = _in_box(_sobol(10, seed=0))
+    y = _branin_currin_max(x)
+    with pytest.raises(ValueError, match="ref_point"):
+        bb.propose_candidates(bb.fit_gp(x, y, _BOX_LOW, _BOX_HIGH), x, y, _BOX_LOW, _BOX_HIGH)
+
+
+# The known answer is Branin's published minimum, 0.397887, which nothing can go below. With 30
+# noise-free evaluations the loop must come within 0.5 of it on each seed.
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_single_objective_loop_finds_the_branin_minimum(seed):
+    best = _lowest_true_value("branin", _designs_visited_by_single_objective_loop("branin", seed))
+    assert _BRANIN_MIN - 1e-6 <= best < _BRANIN_MIN + 0.5
+
+
+# The best design visited must sit at one of the three published minimisers: within 0.5 in the box's
+# own units (the box is 15 by 15, and the minimisers are at least 6 apart).
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_single_objective_loop_lands_on_a_published_branin_minimiser(seed):
+    x = _designs_visited_by_single_objective_loop("branin", seed)
+    best_x = x[int(np.argmin(_branin(x)[:, 0]))]
+    assert np.linalg.norm(_BRANIN_MINIMISERS - best_x, axis=1).min() < 0.5
+
+
+# A search that uses its model must beat 30 quasi-random points of the same seed.
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_single_objective_loop_beats_the_same_number_of_sobol_points_on_branin(seed):
+    best = _lowest_true_value("branin", _designs_visited_by_single_objective_loop("branin", seed))
+    assert best < _lowest_true_value_of_sobol("branin", seed)
+
+
+# With noise of 10 % of Branin's spread on every reading (sd about 5, against a minimum of 0.4), the
+# designs visited must still include one whose noise-free value is within 1.0 of the published minimum.
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_noisy_single_objective_loop_still_reaches_the_branin_minimum(seed):
+    x = _designs_visited_by_single_objective_loop("branin", seed, noise_fraction=0.1)
+    assert _lowest_true_value("branin", x) < _BRANIN_MIN + 1.0
+
+
+# Under the same noise the search must still beat 30 quasi-random points, judged on noise-free values.
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_noisy_single_objective_loop_beats_the_same_number_of_sobol_points_on_branin(seed):
+    x = _designs_visited_by_single_objective_loop("branin", seed, noise_fraction=0.1)
+    assert _lowest_true_value("branin", x) < _lowest_true_value_of_sobol("branin", seed)
+
+
+# Six inputs: the published minimum of Hartmann-6 is -3.32237. With 42 noise-free evaluations the loop
+# must come within 0.5 of it, and nothing can go below it.
+@pytest.mark.parametrize("seed", [0, 1])
+def test_single_objective_loop_finds_the_hartmann6_minimum(seed):
+    x = _designs_visited_by_single_objective_loop("hartmann6", seed)
+    assert _HARTMANN6_MIN - 1e-5 <= _lowest_true_value("hartmann6", x) < _HARTMANN6_MIN + 0.5
+
+
+@pytest.mark.parametrize("seed", [0, 1])
+def test_single_objective_loop_beats_the_same_number_of_sobol_points_on_hartmann6(seed):
+    x = _designs_visited_by_single_objective_loop("hartmann6", seed)
+    assert _lowest_true_value("hartmann6", x) < _lowest_true_value_of_sobol("hartmann6", seed)
+
+
+# The stated direction is honoured both ways: the same function with the sign +1 is driven to its
+# largest value on the box (hand: 308.129 at the corner (-5, 0)), not to the minimum the tests above
+# reach with the sign -1. Thirty quasi-random points reach 166 to 230.
+def test_single_objective_loop_maximises_when_the_sign_says_so():
+    x = _designs_visited_by_single_objective_loop("branin", seed=0, sign=1.0)
+    assert 300.0 < float(_branin(x).max()) <= _BRANIN_MAX_IN_BOX + 1e-3
+
+
+@pytest.fixture(scope="module")
+def repeated_case():
+    """20 designs each read three times with noise of 10 % of Branin's spread, one objective, fitted."""
+    x = np.repeat(_in_box(_sobol(20, seed=0)), 3, axis=0)
+    injected_sd = _branin_noise_sd(0.1)
+    readings = _branin(x) + np.random.default_rng(0).normal(0.0, injected_sd, (60, 1))
+    y = bb.to_maximization(readings, signs=(-1.0,))
+    return {
+        "x": x,
+        "y": y,
+        "injected_sd": injected_sd,
+        "model": bb.fit_gp(x, y, _BOX_LOW, _BOX_HIGH),
+    }
+
+
+# Repeated readings of one design differ only by the noise, whose sd is known because it was injected:
+# the model's inferred noise sd must be within a factor of 2 of it.
+def test_single_objective_fit_recovers_the_noise_from_repeated_designs(repeated_case):
+    model = repeated_case["model"]
+    inferred_sd = float(model.likelihood.noise.sqrt() * model.outcome_transform.stdvs)
+    assert 0.5 < inferred_sd / repeated_case["injected_sd"] < 2.0
+
+
+# Designs that appear three times in the data must not stop a proposal from being made, inside the box.
+def test_single_objective_accepts_repeated_designs(repeated_case):
+    torch.manual_seed(0)
+    cand = bb.propose_candidates(
+        repeated_case["model"],
+        repeated_case["x"],
+        repeated_case["y"],
+        _BOX_LOW,
+        _BOX_HIGH,
+        num_restarts=4,
+        raw_samples=32,
+        mc_samples=32,
+    )
+    assert cand.shape == (1, 2) and np.all((cand >= _BOX_LOW) & (cand <= _BOX_HIGH))
+
+
+# The direction of every objective is the caller's to state: there is no built-in table to fall back on.
+def test_to_maximization_requires_signs():
+    with pytest.raises(TypeError, match="signs"):
+        bb.to_maximization(np.array([[2.0]]))
+
+
+# Hand: one objective to minimise, 2 * (-1).
+def test_to_maximization_with_one_minimised_objective():
+    assert bb.to_maximization(np.array([[2.0]]), signs=(-1.0,)).tolist() == [[-2.0]]
+
+
+# The table that named the retired objectives and their directions is gone from the module.
+def test_module_has_no_built_in_objective_signs():
+    assert not hasattr(bb, "OBJECTIVE_SIGNS") and "OBJECTIVE_SIGNS" not in bb.__all__

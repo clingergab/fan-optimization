@@ -1,16 +1,9 @@
-"""Phase 4 BO backbone — multi-objective qLogNEHVI + TuRBO (V1-slim single-fidelity).
+"""GP fit, hypervolume and Pareto helpers, and a batch proposal in the unit cube.
 
-The Stage-2 optimizer engine. Fits a multi-output GP over the observed designs and
-proposes the next batch by maximizing the noisy expected hypervolume improvement
-(qLogNEHVI) inside a TuRBO trust region. Three objectives — ``J_fan`` (maximize),
-``I_wrist`` (minimize), panel deflection (minimize) — are converted to a common
-maximization frame via :data:`OBJECTIVE_SIGNS`. Everything runs in the unit cube
-(bounds-normalized) so the trust-region length is dimensionless.
-
-This replaces the R11 ``bo/`` stubs (multi-fidelity qMFKG + bandit-K): V1-slim is
-single fidelity, so there is no tier promotion — categorical architecture choices
-are searched directly through the codec's continuous relaxation. SAASBO
-(fully-Bayesian sparse GP) is provided as a high-dimensional fallback.
+:func:`propose_candidates` maximizes qLogNEHVI for two or more objectives and
+qLogNEI for one, optionally inside a trust region. Every objective is maximized;
+the caller states each objective's direction through :func:`to_maximization`.
+:func:`fit_saas_gp` is a sparse fully-Bayesian fit for high-dimensional inputs.
 
 Optional dependency: botorch/gpytorch/torch (the ``[bo]`` extra). Imported at the
 top per CLAUDE.md §4.1 — importing this module without them fails cleanly.
@@ -22,6 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
+from botorch.acquisition.logei import qLogNoisyExpectedImprovement
 from botorch.acquisition.multi_objective.logei import (
     qLogNoisyExpectedHypervolumeImprovement,
 )
@@ -36,7 +30,6 @@ from botorch.utils.multi_objective.pareto import is_non_dominated
 from gpytorch.mlls import ExactMarginalLogLikelihood
 
 __all__ = [
-    "OBJECTIVE_SIGNS",
     "SAASBO_DIM_THRESHOLD",
     "TrustRegionState",
     "to_maximization",
@@ -52,9 +45,6 @@ __all__ = [
 ]
 
 _DTYPE = torch.double
-
-# (J_fan, I_wrist, structural): +1 maximize, -1 minimize → common max frame.
-OBJECTIVE_SIGNS: tuple[float, float, float] = (1.0, -1.0, -1.0)
 
 # At or above this dimensionality, prefer the SAASBO sparse-GP fallback.
 SAASBO_DIM_THRESHOLD: int = 50
@@ -98,8 +88,11 @@ class TrustRegionState:
             self.restart_triggered = True
 
 
-def to_maximization(y_raw: np.ndarray, signs: tuple[float, ...] = OBJECTIVE_SIGNS) -> np.ndarray:
-    """Flip minimize objectives so every column is maximized (``y * signs``)."""
+def to_maximization(y_raw: np.ndarray, signs: tuple[float, ...]) -> np.ndarray:
+    """Flip minimize objectives so every column is maximized (``y * signs``).
+
+    ``signs`` has one entry per objective: ``+1`` to maximize it, ``-1`` to minimize it.
+    """
     y = np.atleast_2d(np.asarray(y_raw, dtype=float))
     if y.shape[1] != len(signs):
         raise ValueError(f"y has {y.shape[1]} objectives; expected {len(signs)}")
@@ -109,10 +102,10 @@ def to_maximization(y_raw: np.ndarray, signs: tuple[float, ...] = OBJECTIVE_SIGN
 def sanitize_objectives(y_max: np.ndarray) -> np.ndarray:
     """Replace non-finite objective values with a dominated penalty (per column).
 
-    A divergent CFD eval (degenerate geometry → SU2 blows up) yields ``nan``/``inf``
-    ``J_fan``. Left in, it crashes the GP (``Input data contains NaN``); here each
-    bad value becomes ``min_finite − range`` in the maximization frame — worse than
-    every real design, so the optimizer avoids that region instead of dying.
+    A failed evaluation yields ``nan``/``inf``. Left in, it crashes the GP
+    (``Input data contains NaN``); here each bad value becomes ``min_finite − range``
+    in the maximization frame — worse than every real design, so the optimizer
+    avoids that region instead of dying.
     """
     y = np.atleast_2d(np.asarray(y_max, dtype=float)).copy()
     for j in range(y.shape[1]):
@@ -133,11 +126,10 @@ def sanitize_objectives(y_max: np.ndarray) -> np.ndarray:
 def normalize_objectives(y_max: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Center + unit-scale each objective to ~O(1); return ``(y_norm, loc, scale)``.
 
-    The unsteady ``J_fan`` is a nondimensionalized force ~1e10–1e14. At that scale
-    qNEHVI's hypervolume overflows to inf/nan and the acquisition optimizer's
-    multinomial sampler dies (``probability tensor contains inf/nan``). Normalizing
-    the objectives to unit scale before the GP + acquisition keeps everything O(1);
-    the raw values are kept elsewhere for the Pareto front. ``loc``/``scale`` let
+    Objectives of very different magnitude (~1e10 and above) overflow qNEHVI's
+    hypervolume to inf/nan and the acquisition optimizer's multinomial sampler dies
+    (``probability tensor contains inf/nan``). Normalizing the objectives to unit
+    scale before the GP + acquisition keeps everything O(1). ``loc``/``scale`` let
     later observations transform consistently (:func:`apply_objective_norm`).
     """
     y = np.atleast_2d(np.asarray(y_max, dtype=float))
@@ -242,7 +234,7 @@ def propose_candidates(
     y_max: np.ndarray,
     low: np.ndarray,
     high: np.ndarray,
-    ref_point: np.ndarray,
+    ref_point: np.ndarray | None = None,
     *,
     batch_size: int = 1,
     tr_state: TrustRegionState | None = None,
@@ -252,16 +244,18 @@ def propose_candidates(
     incumbent_objective: int = 0,
     X_pending: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Propose ``batch_size`` designs by maximizing qLogNEHVI (optionally in a TR).
+    """Propose ``batch_size`` designs: qLogNEHVI, or qLogNEI for one objective.
 
     Returns candidates in the **original** parameter space (shape
-    ``(batch_size, n_dims)``). With ``tr_state`` given, the acquisition is
-    optimized inside a TuRBO trust region centred on the incumbent that maximizes
-    ``incumbent_objective`` (default ``J_fan``); otherwise over the full box.
+    ``(batch_size, n_dims)``). ``y_max`` has one column per objective, all
+    maximized. Two or more objectives need ``ref_point``; one objective ignores it.
+    With ``tr_state`` given, the acquisition is optimized inside a TuRBO trust
+    region centred on the incumbent that maximizes ``incumbent_objective``
+    (default: objective 0); otherwise over the full box.
 
     For ``batch_size > 1`` the q points are optimized **greedily** (sequential
     fantasizing) rather than jointly — near-identical quality but peak memory ~q×
-    lower, which keeps an over-provisioned batch (``q = 2·N_WORKERS``) from OOMing.
+    lower, which keeps a large q from running out of memory.
 
     ``X_pending`` (original-space designs currently being evaluated by this or another
     session) is conditioned into the acquisition so an async loop proposes a point that
@@ -277,15 +271,28 @@ def propose_candidates(
         else None
     )
 
+    if y.shape[1] > 1 and ref_point is None:
+        raise ValueError(f"{y.shape[1]} objectives need a ref_point")
+
     sampler = SobolQMCNormalSampler(sample_shape=torch.Size([mc_samples]))
-    acqf = qLogNoisyExpectedHypervolumeImprovement(
-        model=model,
-        ref_point=torch.as_tensor(np.asarray(ref_point), dtype=_DTYPE).tolist(),
-        X_baseline=xn,
-        sampler=sampler,
-        prune_baseline=True,
-        X_pending=pending_n,
-    )
+    if y.shape[1] == 1:
+        # qLogNEI is qLogNEHVI's one-objective counterpart: the best value is the model's, not a noisy reading.
+        acqf = qLogNoisyExpectedImprovement(
+            model=model,
+            X_baseline=xn,
+            sampler=sampler,
+            prune_baseline=True,
+            X_pending=pending_n,
+        )
+    else:
+        acqf = qLogNoisyExpectedHypervolumeImprovement(
+            model=model,
+            ref_point=torch.as_tensor(np.asarray(ref_point), dtype=_DTYPE).tolist(),
+            X_baseline=xn,
+            sampler=sampler,
+            prune_baseline=True,
+            X_pending=pending_n,
+        )
 
     if tr_state is not None:
         incumbent = xn[int(np.argmax(y[:, incumbent_objective]))]
@@ -303,7 +310,7 @@ def propose_candidates(
         raw_samples=raw_samples,
         # Greedy q-batch (fantasize one point at a time): peak RAM is ~q× lower than a
         # joint qLogNEHVI solve, which otherwise grows with q and the Pareto front until
-        # a long over-provisioned campaign (q = 2·N_WORKERS) OOMs the kernel.
+        # a long run with a large q runs out of memory.
         sequential=batch_size > 1,
         # Chunk the raw-sample init and the L-BFGS restarts so peak RAM is bounded.
         options={"init_batch_limit": 32, "batch_limit": 5},
