@@ -597,6 +597,12 @@ ADR-0013 names `design_domain.py` as where the fix goes. I recommend A; the choi
 **Risk if not done.** Small for the V1 blade (it spans ±6.65°), "a real error as soon as the frames are
 reused for a different print orientation or a stronger anisotropy" (`3_topopt.md` §4.3).
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 5; option A). `_frame_from_radial`
+returns the transpose; the two tests above were edited as listed; the new tests are in
+`tests/test_topopt/test_design_domain.py` (the three stiffness tests run at each of the four angles, so
+they collect as 12, plus the centre-line test) and the live-path test is in `tests/test_topopt/test_fea.py`
+(two cases: 0° and 90°), because that file gates on scikit-fem. Collected 403 → 418.
+
 ### 3.6 `geometry/to_stl.py`: remove `carved_blade_mesh` and `laplacian_smooth`
 
 **Wrong today.** [M] A 20 × 10 × 2.5 mm plate of 0.5 mm cells, meshed by `carved_blade_mesh` at 0.3 mm
@@ -703,6 +709,16 @@ vetting's defect 2 and is not in decision 4's sentence; it needs the operator's 
 **Risk if not done.** A retried design can lose its good result; an interrupted write makes a whole
 ledger unreadable; a design at zero can get two identities.
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 7: the five and the
+time-order fix). No existing test changed (30 of 30 pass untouched). 24 tests added (403 → 427 on this
+branch without the other items): the thirteen above, and with them a hand-hashed zero, a negative value
+that keeps its sign, rejected rows (two statuses), the most recent among failed rows, three for the
+time order (instants not text; a stamp without an offset read as UTC; a stamp that is not ISO 8601
+raises), a row without a time stamp, a whole last line without its newline, and reading an older version
+when asked for it. The row format and field names are unchanged (3.12). **The V1 rows, re-hashed at the
+tag `v1-final`: 245 of 838 stored hashes (245 of 805 designs) would change,** all through −0.0 or a
+value rounding to it in `panel_offsets_m`; no two designs merge. Nothing on `main` recomputes them.
+
 ### 3.8 `physical/fab_noise.py`: keep one function
 
 **Wrong today.** Nothing computes wrongly: `coefficient_of_variation_pct` gives 3.5699 % and 1.1299 % on
@@ -733,6 +749,11 @@ readings are summarised.
 **ADR.** Covered by decision 4, in its words.
 
 **Risk if not done.** Low. A gate named for the V1 score stays importable.
+
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 8). The thirteen tests
+above are deleted and the five kept ones are byte-identical; the import block, the two helpers and the
+file's docstring went with the gate. `test_module_exports_only_the_cv` added (`test_cv_of_three_readings_by_hand`
+was already there from 2.11). Collected −13, +1.
 
 ### 3.9 Overwrite-guard follow-ups (`geometry/bambu_3mf.py`, `geometry/print_plate.py`, `geometry/to_stl.py`)
 
@@ -818,6 +839,10 @@ target versions, and the "Python 3.10+" cell of `CLAUDE.md` §2.
 word. It is a statement of what already runs, not a design decision; I would not write an ADR for it.
 
 **Risk if not done.** A documented install path that does not work.
+
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 11). numpy 2.4.6's own
+metadata re-read first: `Requires-Python >=3.11`. `pyproject.toml`: `requires-python`, the 3.10 classifier
+removed, ruff, black and mypy targets; `CLAUDE.md` §2: the Language cell. No test changes.
 
 ### 3.12 Leftovers of the old objective inside kept modules
 
@@ -914,6 +939,10 @@ scope, and where "bring it to the standard" and "frozen until its ADR" pull apar
   right answer an acceptable way for a frozen module to meet the standard until its ADR? The alternative
   is to leave the cantilever untested until then, which is the state the vetting criticised ("the
   cantilever test asserts only that the deflection is positive").
+- **Done 2026-12-19** (the operator's answer, `approval_2026-12-19.md`: yes). The pair of 2.5 is in
+  `tests/test_topopt/test_fea.py`: `test_thin_cantilever_stiffness_error_is_recorded_known_limitation`
+  (0.355 ± 0.01; measured again 0.3546) and `test_thin_cantilever_matches_beam_theory` (strict expected
+  failure, on an assertion error only). `fea.py` is unchanged. Collected +2, one of them expected to fail.
 
 ### 4.2 `topopt/simp.py` — reserved: a new optimizer for the minimum-inertia formulation
 
@@ -931,6 +960,10 @@ scope, and where "bring it to the standard" and "frozen until its ADR" pull apar
   raise is a behaviour change in a frozen module and is not the reserved change. **Question:** record it
   as a known limitation with a test (my recommendation, one more test in 2.6), fix it now under the
   operator's approval, or leave it for the structure ADR?
+- **Done 2026-12-19** (the operator's answer, `approval_2026-12-19.md`: record it as a known limitation).
+  Stated in the docstrings of `oc_update` and `oc_update_unstructured` (no statement changed) and in the
+  ledger row; two tests named `…_returns_silently_when_the_target_is_unreachable_known_limitation`, one
+  per update function, each the case above (target 0.1, floor 0.5, result 0.50).
 
 ### 4.3 `geometry/bambu_3mf.py` — reserved: a per-part extruder for two materials
 

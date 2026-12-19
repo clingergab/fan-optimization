@@ -146,23 +146,27 @@ def classify_frozen_skin(
 
 
 def _frame_from_radial(radial: np.ndarray, pin: np.ndarray) -> np.ndarray:
-    """Right-handed material frame rows ``[radial, thickness, width]`` (width = weak axis).
+    """Right-handed material frame, columns ``[radial, thickness, width]`` (width = weak axis).
 
     Material axis 1 = radial (strong, base-to-tip), axis 2 = through-thickness (strong,
     ≈ −pin), axis 3 = tangential/width (weak build direction). Returns a proper rotation
-    (rows are the material axes in global coords) suitable for ``rotate_stiffness``.
+    whose **columns** are the material axes in global coords, so its rows are the global
+    axes in the material frame: the ``rotation`` that ``rotate_stiffness`` needs to take a
+    material-frame stiffness to the global frame (rows = new axes in the old frame).
     """
     width = np.cross(pin, radial)  # circumferential (tangential) = weak build axis
     width /= np.linalg.norm(width)
     thickness = np.cross(width, radial)  # = −pin, the strong through-thickness axis
-    return np.stack([radial, thickness, width])
+    return np.stack([radial, thickness, width], axis=1)
 
 
 def revolution_material_frames(centroids: np.ndarray, pin_axis: np.ndarray = _PIN_AXIS) -> np.ndarray:
     """Per-element material frames for the surface of revolution about ``pin_axis``.
 
     At each element the radial direction is the centroid projected off the pin axis; the
-    weak build axis follows the local tangential (width) direction. This is the physically
+    weak build axis follows the local tangential (width) direction. Each ``(3, 3)`` frame
+    has the material axes ``[radial, thickness, width]`` as its columns (global coords),
+    which is what ``rotate_stiffness`` and ``build_fea_model`` expect. This is the physically
     faithful field for the curved blade (radial/width rotate with angle θ), versus the
     single :func:`global_material_frame` approximation.
     """

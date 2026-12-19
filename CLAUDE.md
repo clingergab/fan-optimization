@@ -106,7 +106,7 @@ Whether the pivot pin may be a non-printed part has not been asked (ADR-0014 A9)
 
 | Layer | Tools |
 |---|---|
-| Language | Python 3.10+ |
+| Language | Python 3.11+ |
 | Package layout | `src/fanopt/{bo,cfd,geometry,physical,topopt,utils}/`, importable as `fanopt.*` |
 | Scripts | `scripts/*.py` — flat directory of CLI entry points; **not** a Python package. Two at present: `make_bambu_template.py`, `make_print_plate.py` |
 | Tests | `tests/test_<area>/*.py` mirroring `src/fanopt/` + `scripts/` paths |

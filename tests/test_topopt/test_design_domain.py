@@ -15,6 +15,7 @@ from fanopt.topopt.design_domain import (
     revolution_material_frames,
     tet_centroids_and_volumes,
 )
+from fanopt.topopt.material import rotate_stiffness, transversely_isotropic_stiffness
 
 _UNIT_TET = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
 
@@ -116,14 +117,14 @@ def test_revolution_frame_orthonormal_and_proper():
 def test_revolution_weak_axis_is_tangential_on_x():
     # A centroid on +x has radial=x, so the weak (width) axis must be tangential = +y.
     frames = revolution_material_frames(np.array([[0.1, 0.0, 0.0]]))
-    assert np.allclose(frames[0][2], [0.0, 1.0, 0.0])
+    assert np.allclose(frames[0][:, 2], [0.0, 1.0, 0.0])
 
 
 def test_revolution_radial_axis_points_outward():
     # First material axis (radial) aligns with the in-plane centroid direction.
     c = np.array([[0.06, 0.08, 0.0]])
     frames = revolution_material_frames(c)
-    assert np.allclose(frames[0][0], [0.6, 0.8, 0.0])
+    assert np.allclose(frames[0][:, 0], [0.6, 0.8, 0.0])
 
 
 def test_global_frame_matches_centreline_revolution_frame():
@@ -194,3 +195,68 @@ def test_frozen_skin_includes_a_centroid_exactly_at_the_skin_depth():
     surface = np.array([[0.0, 0.0, 0.0]])
     centroids = np.array([[0.0, 0.0, 0.5], [0.0, 0.0, 0.75]])
     assert classify_frozen_skin(centroids, surface, skin_thickness_m=0.5).tolist() == [True, False]
+
+
+# --- Added with the material-frame fix on 2026-12-19 (plan section 3.5; ADR-0013 decision 4) --
+# These go through the stiffness the frames produce, not the layout of the frame array.
+
+# Example transversely isotropic constants (Pa): E 1.3 GPa in the layer plane (material axes
+# 1 and 2), 1.0 GPa along the weak axis 3. Any admissible set with E_p ≠ E_z would do.
+_E_P = 1.30e9
+_E_Z = 1.00e9
+_C_TI = transversely_isotropic_stiffness(_E_P, _E_Z, 0.38, 0.30, 0.28e9)
+_FRAME_ANGLES_DEG = [0.0, 30.0, 90.0, 200.0]
+
+
+def _global_stiffness_of_an_element_at(angle_deg: float) -> np.ndarray:
+    """Global-frame stiffness of an element whose centroid is at ``angle_deg`` about +z."""
+    t = np.radians(angle_deg)
+    centroid = np.array([[0.1 * np.cos(t), 0.1 * np.sin(t), 0.02]])
+    return rotate_stiffness(_C_TI, revolution_material_frames(centroid)[0])
+
+
+def _youngs_modulus_along(stiffness: np.ndarray, direction) -> float:
+    """Young's modulus along a unit direction n: 1/E = (n⊗n) : S : (n⊗n), S = C⁻¹.
+
+    In Voigt order [11, 22, 33, 23, 13, 12] with engineering shear, a unit uniaxial stress
+    along n is s = (n1², n2², n3², n2·n3, n1·n3, n1·n2) and the strain along n is s · (S s).
+    This is a property of the tensor; it does not use the frame convention under test.
+    """
+    n1, n2, n3 = direction
+    s = np.array([n1 * n1, n2 * n2, n3 * n3, n2 * n3, n1 * n3, n1 * n2])
+    return float(1.0 / (s @ np.linalg.inv(stiffness) @ s))
+
+
+@pytest.mark.parametrize("angle_deg", _FRAME_ANGLES_DEG)
+def test_rotated_stiffness_is_strong_along_the_radial_direction(angle_deg):
+    # The radial direction at angle θ is (cos θ, sin θ, 0); it lies in the layer plane, so the
+    # modulus along it is the stated in-plane constant E_p. Tolerance: round-off of two 6×6
+    # inversions at a condition number of order 10.
+    t = np.radians(angle_deg)
+    stiffness = _global_stiffness_of_an_element_at(angle_deg)
+    radial = (np.cos(t), np.sin(t), 0.0)
+    assert _youngs_modulus_along(stiffness, radial) == pytest.approx(_E_P, rel=1e-10)
+
+
+@pytest.mark.parametrize("angle_deg", _FRAME_ANGLES_DEG)
+def test_rotated_stiffness_is_weak_along_the_width(angle_deg):
+    # The width (tangential) direction at angle θ is (−sin θ, cos θ, 0); it is the weak axis,
+    # so the modulus along it is the stated constant E_z.
+    t = np.radians(angle_deg)
+    stiffness = _global_stiffness_of_an_element_at(angle_deg)
+    width = (-np.sin(t), np.cos(t), 0.0)
+    assert _youngs_modulus_along(stiffness, width) == pytest.approx(_E_Z, rel=1e-10)
+
+
+@pytest.mark.parametrize("angle_deg", _FRAME_ANGLES_DEG)
+def test_rotated_stiffness_is_strong_along_the_revolution_axis(angle_deg):
+    # The revolution axis (+z) is the through-thickness direction at every angle: E_p.
+    stiffness = _global_stiffness_of_an_element_at(angle_deg)
+    assert _youngs_modulus_along(stiffness, (0.0, 0.0, 1.0)) == pytest.approx(_E_P, rel=1e-10)
+
+
+def test_global_frame_gives_the_same_stiffness_as_the_revolution_frame_on_the_centreline():
+    # On the centre line (θ = 0) the element's radial direction is the global frame's own.
+    on_centreline = _global_stiffness_of_an_element_at(0.0)
+    single_frame = rotate_stiffness(_C_TI, global_material_frame())
+    assert single_frame == pytest.approx(on_centreline, rel=1e-12, abs=1e-3)

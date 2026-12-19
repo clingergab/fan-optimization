@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import multiprocessing
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -282,3 +283,207 @@ def test_design_hash_is_blake2b_of_the_canonical_json() -> None:
     sorted, JSON text hashed with a 12-byte blake2b."""
     expected = hashlib.blake2b(b'{"a": 0.3, "b": [1, 2.5]}', digest_size=12).hexdigest()
     assert design_hash({"b": [1, 2.5], "a": 0.1 + 0.2}) == expected
+
+
+# --- Added with the ledger fixes, 2026-12-19 (plan section 3.7; ADR-0013 decision 4). ---
+# Every expected value below is worked by hand from the stated rule, not read from the code.
+
+
+def test_design_hash_ignores_the_sign_of_zero() -> None:
+    """−0.0 is 0.0, and −1e-9 rounds to zero at 6 places: one design, one identity (the
+    docstring's promise that rounding removes double-precision noise)."""
+    assert design_hash({"a": -0.0}) == design_hash({"a": 0.0}) == design_hash({"a": -1e-9})
+
+
+def test_design_hash_of_zero_is_blake2b_of_plus_zero() -> None:
+    """The canonical text of a zero, whatever its sign, is "0.0"; hashed here with hashlib."""
+    expected = hashlib.blake2b(b'{"a": 0.0}', digest_size=12).hexdigest()
+    assert design_hash({"a": -0.0}) == expected
+
+
+def test_design_hash_of_other_values_is_unchanged_by_the_zero_fix() -> None:
+    """The hand recipe of the canonical-JSON test above still holds with a zero beside the
+    other values: only the zero's sign is dropped."""
+    expected = hashlib.blake2b(b'{"a": 0.3, "b": [1, 2.5], "c": 0.0}', digest_size=12).hexdigest()
+    assert design_hash({"b": [1, 2.5], "a": 0.1 + 0.2, "c": -0.0}) == expected
+
+
+def test_design_hash_keeps_the_sign_of_a_negative_value_that_does_not_round_to_zero() -> None:
+    """−0.000001 at 6 places is not zero; JSON writes it "-1e-06". Hashed here with hashlib."""
+    expected = hashlib.blake2b(b'{"a": -1e-06, "b": [1, 2.5]}', digest_size=12).hexdigest()
+    assert design_hash({"b": [1, 2.5], "a": -0.000001}) == expected
+
+
+def _status_row(status: str, timestamp_iso: str) -> dict:
+    return {"design_hash": "a" * 24, "status": status, "timestamp_iso": timestamp_iso}
+
+
+def test_dedupe_keeps_the_good_row_when_a_later_one_failed() -> None:
+    """ok at 10:00, failed at 12:00: the 10:00 result is the design's result."""
+    rows = [
+        _status_row("ok", "2026-01-01T10:00:00+00:00"),
+        _status_row("failed", "2026-01-01T12:00:00+00:00"),
+    ]
+    assert dedupe_by_design_hash(rows) == [rows[0]]
+
+
+@pytest.mark.parametrize("status", ["rejected_hard_constraint", "rejected_pre_cfd"])
+def test_dedupe_keeps_the_good_row_when_a_later_one_was_rejected(status: str) -> None:
+    rows = [
+        _status_row("ok", "2026-01-01T10:00:00+00:00"),
+        _status_row(status, "2026-01-01T12:00:00+00:00"),
+    ]
+    assert dedupe_by_design_hash(rows) == [rows[0]]
+
+
+def test_dedupe_replaces_a_failed_row_with_a_later_good_one() -> None:
+    """Failed first, succeeded on retry: the retry is the result."""
+    rows = [
+        _status_row("failed", "2026-01-01T10:00:00+00:00"),
+        _status_row("ok", "2026-01-01T12:00:00+00:00"),
+    ]
+    assert dedupe_by_design_hash(rows) == [rows[1]]
+
+
+def test_dedupe_among_good_rows_keeps_the_most_recent() -> None:
+    rows = [
+        _status_row("ok", "2026-01-01T12:00:00+00:00"),
+        _status_row("retried", "2026-01-01T14:00:00+00:00"),
+        _status_row("ok", "2026-01-01T10:00:00+00:00"),
+    ]
+    assert dedupe_by_design_hash(rows) == [rows[1]]
+
+
+def test_dedupe_among_failed_rows_keeps_the_most_recent() -> None:
+    rows = [
+        _status_row("failed", "2026-01-01T12:00:00+00:00"),
+        _status_row("failed", "2026-01-01T14:00:00+00:00"),
+        _status_row("failed", "2026-01-01T10:00:00+00:00"),
+    ]
+    assert dedupe_by_design_hash(rows) == [rows[1]]
+
+
+def test_dedupe_orders_by_instant_not_by_text() -> None:
+    """12:00 at +02:00 is 10:00 UTC, an hour before 11:00 UTC, though its text sorts later."""
+    rows = [
+        _status_row("ok", "2026-01-01T11:00:00+00:00"),
+        _status_row("ok", "2026-01-01T12:00:00+02:00"),
+    ]
+    assert dedupe_by_design_hash(rows) == [rows[0]]
+
+
+def test_dedupe_reads_a_timestamp_without_an_offset_as_utc() -> None:
+    """11:30 with no offset, read as UTC, is after 12:00 at +02:00 (10:00 UTC)."""
+    rows = [
+        _status_row("ok", "2026-01-01T11:30:00"),
+        _status_row("ok", "2026-01-01T12:00:00+02:00"),
+    ]
+    assert dedupe_by_design_hash(rows) == [rows[0]]
+
+
+def test_dedupe_puts_a_row_without_a_timestamp_first() -> None:
+    rows = [
+        _status_row("ok", "2026-01-01T10:00:00+00:00"),
+        {"design_hash": "a" * 24, "status": "ok"},
+    ]
+    assert dedupe_by_design_hash(rows) == [rows[0]]
+
+
+def test_dedupe_raises_on_a_timestamp_that_is_not_iso() -> None:
+    with pytest.raises(ValueError):
+        dedupe_by_design_hash([_status_row("ok", "yesterday at noon")])
+
+
+def test_append_row_accepts_numpy_integers_and_floats(tmp_path: Path) -> None:
+    """numpy numbers inside params and artifacts, nested too, read back as the Python numbers.
+    0.25 and 1.5 are exact in single precision, so nothing is lost on the way."""
+    p = tmp_path / "results.jsonl"
+    row = _row(
+        params={"n": np.int64(5), "t": np.float32(0.25), "nested": {"k": (np.int32(2), 1.5)}},
+        artifacts={"count": np.int64(3)},
+    )
+    append_row(p, row)
+    (loaded,) = read_rows(p)
+    assert loaded["params"] == {"n": 5, "t": 0.25, "nested": {"k": [2, 1.5]}}
+    assert loaded["artifacts"] == {"count": 3}
+
+
+def test_read_rows_skips_a_cut_off_last_line(tmp_path: Path) -> None:
+    """Two whole rows and the first half of a third, with no newline: an interrupted write."""
+    p = tmp_path / "cut.jsonl"
+    line = json.dumps(_row().to_dict(), sort_keys=True)
+    p.write_text(f"{line}\n{line}\n{line[: len(line) // 2]}")
+    assert read_rows(p) == [json.loads(line), json.loads(line)]
+
+
+def test_read_rows_still_raises_on_a_complete_bad_line(tmp_path: Path) -> None:
+    """A bad line that ends in a newline was written whole: it is damage, not an interruption."""
+    p = tmp_path / "bad.jsonl"
+    line = json.dumps(_row().to_dict(), sort_keys=True)
+    p.write_text(f"{line}\n{line[: len(line) // 2]}\n{line}\n")
+    with pytest.raises(ValueError, match=r"bad\.jsonl:2: malformed JSONL"):
+        read_rows(p)
+
+
+def test_read_rows_keeps_a_whole_last_line_that_lacks_its_newline(tmp_path: Path) -> None:
+    p = tmp_path / "no_newline.jsonl"
+    line = json.dumps(_row().to_dict(), sort_keys=True)
+    p.write_text(f"{line}\n{line}")
+    assert len(read_rows(p)) == 2
+
+
+def _version_file(tmp_path: Path, second_line_version) -> Path:
+    """A current-version row, then a row whose schema_version is as given (None: no such key)."""
+    good = _row().to_dict()
+    other = dict(good)
+    if second_line_version is None:
+        del other["schema_version"]
+    else:
+        other["schema_version"] = second_line_version
+    p = tmp_path / "versions.jsonl"
+    p.write_text(json.dumps(good) + "\n" + json.dumps(other) + "\n")
+    return p
+
+
+def test_read_rows_rejects_another_schema_version(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match=r"versions\.jsonl:2: schema_version is 99"):
+        read_rows(_version_file(tmp_path, 99))
+
+
+def test_read_rows_rejects_a_missing_version(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match=r"versions\.jsonl:2: schema_version is None"):
+        read_rows(_version_file(tmp_path, None))
+
+
+def test_read_rows_can_skip_the_check(tmp_path: Path) -> None:
+    rows = read_rows(_version_file(tmp_path, 99), expected_schema_version=None)
+    assert [r["schema_version"] for r in rows] == [SCHEMA_VERSION, 99]
+
+
+def test_read_rows_accepts_the_version_it_is_asked_for(tmp_path: Path) -> None:
+    p = tmp_path / "old.jsonl"
+    p.write_text('{"schema_version": 1, "design_hash": "x"}\n')
+    assert read_rows(p, expected_schema_version=1) == [{"schema_version": 1, "design_hash": "x"}]
+
+
+def test_row_rejects_a_schema_version_other_than_the_current() -> None:
+    with pytest.raises(ValueError, match="schema_version"):
+        _row(schema_version=SCHEMA_VERSION + 5).to_dict()
+
+
+def _append_fifty_rows(path: str, writer: int) -> None:
+    for i in range(50):
+        append_row(path, _row(design_hash=f"{writer:02d}{i:022d}"))
+
+
+def test_six_processes_appending_lose_no_row(tmp_path: Path) -> None:
+    """6 writers × 50 rows into one file: 300 whole rows, each of the 300 identities once."""
+    p = tmp_path / "shared.jsonl"
+    ctx = multiprocessing.get_context("spawn")
+    writers = [ctx.Process(target=_append_fifty_rows, args=(str(p), w)) for w in range(6)]
+    for w in writers:
+        w.start()
+    for w in writers:
+        w.join()
+    expected = sorted(f"{w:02d}{i:022d}" for w in range(6) for i in range(50))
+    assert sorted(r["design_hash"] for r in read_rows(p)) == expected
