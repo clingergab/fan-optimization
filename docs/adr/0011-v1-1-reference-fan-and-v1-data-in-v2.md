@@ -1,6 +1,11 @@
 # ADR-0011 — V1.1 is the reference fan for V2; how V1 data is used
 
-**Status:** 🕐 Proposed (2026-12-18): this is the data policy behind ADR-0009 and ADR-0010.
+**Status:** Rejected (operator, 2026-12-18). Its first decision, that the V1 CFD campaign is "still
+valid for what it models", is refuted by the architecture review of the same date: the runs used a wrong
+fluid reference state, the inner solver stopped at its minimum iteration count, and the score is a
+straight line in five knobs (`docs/research/architecture_review_2026-12-18/README.md`, Finding 1). The
+data policy for V2 will be set by the objective and simulation ADRs. Originally proposed as the data
+policy behind ADR-0009 and ADR-0010.
 **Related:** `docs/V2_plan.md` (assets table and gaps 1–6), ADR-0008 (flex-blind ranking).
 
 ## Context

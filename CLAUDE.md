@@ -358,7 +358,30 @@ A spike is a throwaway experiment that produces the evidence a decision needs.
 - Promoting a spike's result into `src/` needs an accepted ADR, and the test
   changes follow §5.4.
 
-### 7.6 Tasks and trust
+### 7.6 V1 code is vetted before it is reused
+
+Passing tests are not evidence that V1 code is correct (§5.5). No V1 module is
+built on in V2 work until it has been vetted, and the result recorded:
+
+- **The record** is the vetting ledger,
+  `docs/research/v1_code_vetting_2026-12-18/README.md`: one row per module with
+  a verdict (verified / correct but V1-bound / defect / unverified / retire),
+  the independent check that was run, and the action.
+- **Vetted means checked against something independent of the code and its own
+  tests:** an analytic result, a hand calculation, a conservation or symmetry
+  property, a published benchmark, or a measurement. Reading the code and
+  finding it plausible is not vetting.
+- **Before importing a V1 module from new code,** check its row. `verified`
+  may be reused as is. `correct but V1-bound` and `defect` need the listed fix
+  first, under an ADR where a decision changes. `unverified` is vetted first.
+  `retire` is not reused.
+- **A module's tests are vetted with it.** A test that pins the code's own
+  output, or a behaviour a new decision has changed, is listed in the ledger;
+  it changes only by §5.4.
+- **The ledger row is updated in the same change** that fixes, re-vets or
+  moves a module.
+
+### 7.7 Tasks and trust
 
 - Don't add features beyond what the operator asked for. A bug fix is a bug
   fix, not also a refactor.
@@ -393,6 +416,8 @@ A spike is a throwaway experiment that produces the evidence a decision needs.
   code pass (§5.4).
 - Don't rank designs with, or build on, the V1 simulation results as wind
   data (§1.2).
+- Don't build on a V1 module that the vetting ledger has not marked verified
+  (§7.6).
 - Don't add a non-printed part to the fan while a printed alternative is
   untested (§1.1 tiers).
 - Don't use inline imports, anywhere, ever — including inside `try`/`except`,
