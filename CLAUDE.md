@@ -504,6 +504,48 @@ checks).
   Claude. Pull-request descriptions carry no "Generated with Claude Code"
   line and no session link.
 
+### 7.9 Parallel sessions
+
+(Operator, 2026-12-19.) More than one Claude session may work at the same
+time, each in its own git worktree. Every session is bound by all of this
+file. These rules cover what lies between sessions.
+
+1. **One worktree and one branch per session.** The worktree is in a durable
+   folder, never a temporary or scratchpad directory. The branch starts from
+   the current `main`, never from another session's unmerged branch. Work
+   that depends on an unmerged pull request starts after it merges.
+2. **The brief names the paths the session owns.** A session edits only
+   those paths. If the work turns out to need a change outside them, the
+   session stops and reports; it does not make the change. No two sessions
+   running at the same time own the same path.
+3. **Shared files have one writer at a time:** `CLAUDE.md`,
+   `docs/direction.md`, `docs/adr/README.md`, the vetting ledger
+   (`docs/research/v1_code_vetting_2026-12-18/README.md`), `pyproject.toml`
+   and `.github/workflows/`. The brief says which one session may edit each,
+   or their updates are made in a separate change after the parallel pull
+   requests have merged.
+4. **ADR numbers are given in the brief.** A session does not pick the next
+   free number itself.
+5. **Up to date before merge.** A pull request merges only when its branch
+   contains the current `main` and the full suite has passed on that state.
+   Two branches that each pass alone can fail together; this is the check
+   that catches it.
+6. **The test-change report (§5.4, point 6) is made against the merge base**
+   with `main`, not against wherever `main` has moved to since.
+7. **Merge conflicts.**
+   - The session that owns the branch resolves them, by merging
+     `origin/main` into the branch. No rebase and no force-push: pull
+     requests are squash-merged, so the branch's history is not kept.
+   - A resolution keeps what both sides meant. A conflict is never resolved
+     by taking one side of a whole file.
+   - In a test file, both sides' tests stay. A resolution that removes,
+     weakens or skips a test is a test change under §5.4.
+   - If the conflict is in a file outside the session's paths, or the two
+     changes cannot both stand, the session stops and reports to the
+     operator.
+   - After resolving, the full suite is run, and the report lists each
+     conflicted file and how it was resolved.
+
 ## 8. Where things go
 
 | Want to add | Goes in |
@@ -558,6 +600,9 @@ checks).
   `Co-Authored-By` line, session link or other trailer naming Claude in a
   commit message, and no "Generated with Claude Code" line or session link
   in a pull-request description.
+- Don't edit a path outside the ones your brief names when sessions run in
+  parallel, and don't resolve a merge conflict by dropping the other side's
+  change or a test (§7.9).
 - Don't carry a V1 design constraint into new design work as if it were a
   rule. The V1 constraints (no pivot hole through the rib, fixed rib widths,
   no 14-blade or rib-crank layouts) applied to the V1 / V1.1 fan, whose code
