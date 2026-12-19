@@ -1,12 +1,12 @@
 # ADR-0007 — Phase-2 structural TO: per-design 3D SIMP on the solid blade
 
-**Status:** ✅ Accepted (2026-08-02).
-**Supersedes** the Phase-2 TO *approach* of ADR-0001 / `report-final.md` (§Phase 2, §3.1): "one
+**Status:** Retired by ADR-0013 (2026-12-18). Before that: Accepted (2026-08-02).
+**Supersedes** the Phase-2 TO *approach* of ADR-0001 / `docs/archive/report-final.md` (§Phase 2, §3.1): "one
 representative rib, 2D plate-bending SIMP, applied to all ribs by exact symmetry." Geometry
 (ADR-0003), the optimization redo (ADR-0004), locks, and the V1↔V2 split are unaffected.
 
 ## Context — the superseded decision
-The R11 plan (`report-final.md`) specified Phase-2 TO as a **single, design-independent** 2D
+The R11 plan (`docs/archive/report-final.md`) specified Phase-2 TO as a **single, design-independent** 2D
 plate-bending SIMP run on one representative rib (the tapered 4→6 mm rail), clamped against a
 smooth-baseline panel placeholder, then applied to all ribs by exact symmetry. That was written
 for the **discrete V-unit blade** architecture. The implementation of that plan is
@@ -38,7 +38,7 @@ Phase-2 structural TO for V1 is **per-design 3D SIMP on each design's own solid 
   finite-difference-proven to flip the sign of ~⅓ of the design gradients).
 - **Screen (not binding):** worst tip deflection (< 1 mm) and worst von Mises over all four load
   cases, over all elements. This is **screening**; the binding structural certification remains
-  the **§59.5 combined-blade FEA gate** (`report-final.md` §Phase 2 — not yet built).
+  the **§59.5 combined-blade FEA gate** (`docs/archive/report-final.md` §Phase 2 — not yet built).
 - **Screened default (max removal that keeps integrity):** rather than a fixed volume fraction, the
   default per design searches a volfrac ladder (most-aggressive first) and accepts the lowest that
   still passes the screen with a safety factor (`topology_optimize_blade_screened`) — "remove as
@@ -68,7 +68,7 @@ parallel CPU is the throughput lever.
   (`topopt/solver.py`, `topopt/loads.py`, `topopt/plate_bending.py`) is **kept** — it retains
   independent tests and other consumers (`bo/structural.py`; `blade_topopt` imports SIMP constants
   from `loads`).
-- `report-final.md`'s Phase-2 prose (2D representative rib) is now stale; this ADR is the current
+- `docs/archive/report-final.md`'s Phase-2 prose (2D representative rib) is now stale; this ADR is the current
   decision per the "code + newest ADR wins on drift" rule in `CLAUDE.md §3`.
 - **Known limitation:** for thin winning designs the uniform-shell freeze leaves little to carve (a
   ≤ ~2.4 mm rib is entirely shell), so mass removal is modest on thin blades. `skin_thickness_m` is
