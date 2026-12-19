@@ -1,10 +1,9 @@
-"""Reissner-Mindlin plate-bending finite element (Q4) — the FE core for the
-rib SIMP topology optimization (report-final.md §3.1 / §9.2).
+"""Reissner-Mindlin plate-bending finite element (Q4).
 
-Pure numpy/scipy (the DTU-TopOpt path, §9.2) — no FEniCSx dependency. A 4-node
+A flat-plate reference only (the vetting ledger). Pure numpy/scipy. A 4-node
 bilinear plate element with 3 DOF/node ``[w, θx, θy]`` and **selective reduced
 integration** (2×2 Gauss on bending, 1×1 on shear) to avoid shear locking on
-the thin (2 mm) rib.
+a thin plate.
 
 Kinematics (mid-surface normal rotations βx=θx, βy=θy):
 - curvature   κ = [θx,x, θy,y, θx,y + θy,x]

@@ -1,18 +1,14 @@
-"""3D volume mesher for high-fidelity CFD verification (Phase 5, Tier 0/1).
+"""3D external-flow mesher: a STEP body cut from a padded box, tetrahedra only.
 
-Builds the external-flow mesh for a solid body (a single V-unit blade for V1
-verification — the full deployed fan is a thin multi-body geometry whose click-
-mating faces are non-manifold and won't tet-mesh). The body is imported from a
-STEP file (exported by the CadQuery generator), subtracted from a padded domain
-box, and 3D tet-meshed with wall refinement. Marker names match the ``fan3d_*``
-SU2 configs:
+Frozen until the simulation ADR (ADR-0013 decision 3): domain size, resolution and
+whole-fan handling are V1's. The body is imported from a STEP file, subtracted from a
+padded domain box, and tet-meshed with wall refinement. Two markers are written:
 
-- ``fan_surface`` — the body boundary (MARKER_HEATFLUX / MARKER_MONITORING)
-- ``farfield``    — the domain-box faces (MARKER_FAR)
+- ``fan_surface`` — the body boundary
+- ``farfield``    — the domain-box faces
 
-Geometry-agnostic (like :mod:`fanopt.cfd.mesh_2d_slice`): meshes whatever solids
-the STEP holds, so the caller chooses single-blade vs. (if it meshes) full fan.
-Gmsh-only — no CadQuery dependency; geometry export happens at the call site.
+Geometry-agnostic: meshes whatever solids the STEP holds. Gmsh-only; the STEP export
+happens at the call site.
 """
 
 from __future__ import annotations
@@ -38,8 +34,8 @@ FARFIELD_MARKER = "farfield"
 class VolumeMeshParams:
     """External-flow domain + sizing (SI metres)."""
 
-    pad_upstream_m: float = 0.15  # −z (into the incoming flow)
-    pad_downstream_m: float = 0.30  # +z (wake — user-ward thrust direction)
+    pad_upstream_m: float = 0.15  # padding below the body along z
+    pad_downstream_m: float = 0.30  # padding above the body along z
     pad_lateral_m: float = 0.15  # x and y padding around the body
     wall_mesh_size_m: float = 0.002  # element size on the body surface
     farfield_mesh_size_m: float = 0.03  # element size at the domain boundary

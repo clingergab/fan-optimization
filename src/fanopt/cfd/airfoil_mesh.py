@@ -1,21 +1,17 @@
-"""2D NACA-airfoil-in-farfield mesher for the Spike 0.6c solver-validation case.
+"""2D mesher: a closed polyline cut from a circular far field.
 
-Builds the CFD mesh for a single airfoil in unbounded flow: a large circular
-far-field domain with the airfoil polyline cut out as an internal viscous wall.
-Used by the oscillating-NACA-0012 benchmark that validates SU2's unsteady
-pitching physics against published dynamic-stall data (the SU2 side of the
-Spike 0.6c.2 cross-solver gate; the PyFR side needs the G4 GPU).
+Builds the mesh for a single outline in unbounded flow: a large circular
+far-field domain with the polyline cut out as an internal wall.
 
-Two physical-group markers, written verbatim so the benchmark cfg's ``MARKER_*``
-directives bind:
+Two physical-group markers are written to the mesh file:
 
-- ``airfoil``  — the airfoil surface (MARKER_HEATFLUX / MARKER_MONITORING)
-- ``farfield`` — the outer circle (MARKER_FAR)
+- ``airfoil``  — the outline's surface
+- ``farfield`` — the outer circle
 
-Geometry-agnostic: it meshes whatever closed polyline it is handed, so it works
-for any NACA 4-digit section :func:`fanopt.cfd.airfoil_shapes.airfoil_polyline`
-produces. Unstructured triangles with a Distance+Threshold boundary-layer
-refinement toward the wall — enough for the low-Re (~40k) laminar benchmark.
+Geometry-agnostic: it meshes whatever closed polyline it is handed, for example
+the NACA 4-digit sections of :func:`fanopt.cfd.airfoil_shapes.airfoil_polyline`.
+Unstructured triangles with a Distance+Threshold refinement toward the wall.
+Resolution has not been assessed for any solver run.
 """
 
 from __future__ import annotations
@@ -34,7 +30,7 @@ __all__ = [
     "build_airfoil_mesh",
 ]
 
-# Locked marker names — must match the benchmark cfg's MARKER_* directives.
+# Marker names written to the mesh file.
 AIRFOIL_MARKER = "airfoil"
 FARFIELD_MARKER = "farfield"
 

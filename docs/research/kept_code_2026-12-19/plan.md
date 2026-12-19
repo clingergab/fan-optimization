@@ -375,6 +375,16 @@ Left alone [J]: `geometry/bambu_3mf.py`, `geometry/voxel_mesh.py`, `geometry/thi
 `physical/mass_properties.py` say "blade" as a generic word and name nothing retired.
 `.github/workflows/tests.yml` and `pyproject.toml` comments are in section 5.
 
+**Done 2026-12-19, source files and scripts.** Every row above except the `bo/backbone.py` and
+`cfd/correlation.py` rows (corrected with those modules' own changes) and the test-file rows (3.13):
+14 files under `src/fanopt/` and the 2 scripts. Comments and docstrings only: for each file the syntax
+tree with docstrings removed is identical before and after (two files, `cfd/airfoil_shapes.py` and
+`utils/ledger.py`, also changed the bare string that documents a module constant, which is a statement
+with no effect). The first line of each script's docstring, which is its `--help` description, is
+unchanged. Beyond the table: `geometry/to_stl.py` now reads "Binary STL writer" (3.6 landed);
+`fab_noise.py`'s function docstring no longer speaks of "the three blades" (the gate went with 3.8); and
+the reason beside `design_domain.py`'s one `pragma: no cover` no longer names a removed constant.
+
 **Section 2 in numbers.** 100 new tests (315 → 415 collected, one of them expected to fail by design),
 one small test-support reader, and comment-only edits to 14 source files and 2 scripts. Expected
 per-module line coverage afterwards: `bo/backbone.py` about 98 % (the two lines left are the trust-region
@@ -817,10 +827,15 @@ ADR-0013 decision 18 (ADR-0005, which fixed twelve blades, is retired) and ADR-0
 
 **Risk if not done.** The next plate laid out without thinking gets twelve copies.
 
-**Done 2026-12-19, in part.** `--copies` is required; `test_main_writes_twelve_copies` renamed and edited as
-listed; `test_main_requires_copies` added. Collected 403 → 404. **Not done:** `--pitch-mm` keeps its 16 mm
-default. Making it required fails `test_copies_argument_sets_the_number_of_rows` (added under 2.9 without
-`--pitch-mm`), a test this subsection does not list as edited, so it waits for the operator (§5.4).
+**Done 2026-12-19.** `--copies` is required; `test_main_writes_twelve_copies` renamed and edited as
+listed; `test_main_requires_copies` added. Collected 403 → 404. `--pitch-mm` first kept its 16 mm default:
+making it required fails `test_copies_argument_sets_the_number_of_rows` (added under 2.9 without
+`--pitch-mm`), a test this subsection does not list as edited, so it waited for the operator (§5.4).
+**Completed 2026-12-19** on the operator's reply (`approval_2026-12-19.md`, "The row-spacing argument"):
+`--pitch-mm` is required, with no built-in 16.
+`tests/test_scripts/test_make_print_plate.py::test_copies_argument_sets_the_number_of_rows` now passes
+`--pitch-mm 16` (one argument added; its assertion is unchanged); no other existing test called the script
+without it. Added: `test_main_requires_pitch_mm` (a usage error, nothing written). Collected 491 → 492.
 
 ### 3.11 The Python version floor
 
@@ -891,6 +906,18 @@ request shows it before and after (§5.4 point 6).
 made, however small.
 
 **Risk if not done.** None to correctness. The suite keeps pointing at archived plans.
+
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 12). Two commits. Comments
+and docstrings: the files listed above, plus the docstring of `tests/test_geometry/test_to_stl.py`, which
+still described the removed density-field conversion; `test_fab_noise.py` had been corrected with 3.8, and
+`test_correlation.py` is corrected with that module's change. Paths: `pythonpath = ["scripts"]` added;
+the `sys.path.insert` line, the `import sys` it needed (and in `test_make_print_plate.py` the
+`from pathlib import Path` only it used) and the `# noqa: E402` marks removed from the two test files; the
+path set-up and its two unused constants removed from `tests/test_scripts/conftest.py`, which is now a
+docstring. No check, tolerance or test name changed; collected test ids identical (491 before and after,
+compared as sorted lists). The suite passes with and without `PYTHONPATH=src`; with the new setting
+switched off (`-o pythonpath=`) the two script test files fail to import, so the setting is what finds
+the scripts.
 
 ### 3.14 Optional: the 0.7 default in `ranking_agreement`
 
@@ -1050,6 +1077,16 @@ checked file by file with `--include`. Proposed steps for `.github/workflows/tes
   `# pragma: no cover` comments: six in `src` (each with a reason) and five test-module import gates [M:
   grep]. None is added.
 
+**Done 2026-12-19.** The two workflow steps are in `.github/workflows/tests.yml` as proposed, with two
+differences. (1) The figure is line coverage, as `CLAUDE.md` §5.1 is written: `--cov-branch` is not
+passed. Gating on the stricter figure with branches, proposed above, is left for the operator, since it
+would make the gate stricter than the written rule. (2) The step prints coverage's per-file table before
+the loop. Run locally on the branch: every file passes; 27 files at 100.00 %, `bo/backbone.py` at 98.43 %
+(2 of 127 lines), total 99.88 %. Shown to fail when it should: in a scratch copy with
+`tests/test_physical/test_fab_noise.py` deleted, `physical/fab_noise.py` reads 0.00 %, the loop names it
+and the step exits 1, while the total is still 99.06 % (which is why no total threshold is used).
+No script was added, so there is nothing new to test.
+
 ### 5.2 Test markers
 
 `--strict-markers` is on and no marker is declared [M]. The new tests need none: the built-in `xfail`
@@ -1073,6 +1110,14 @@ by coverage already (section 0).
 | `version = "1.0.0"`, "Development Status :: 4 - Beta" | A package that cannot build a blade | The operator's call (the sweep said so); not proposed |
 | ruff, black, mypy | Configured in pre-commit; not run in CI; not installed locally, so their state on `main` is **not measured** | Out of this plan's scope; noted |
 | Pre-commit hook versions (ruff 0.4.8, black 24.4.2, mypy 1.10.0) | Pinned by `rev` | No change |
+
+**Done 2026-12-19:** rows 1, 2 and 4. `types-PyYAML` removed from the mypy hook (nothing imports `yaml`).
+`pytest-timeout>=2` added to the `dev` extra, pinned at 2.4.0 in `constraints-ci.txt` (the version in the
+"Environment record" step of the last green run on `main`, run 50476581057) and dropped from the
+workflow's install line. The `stl` extra's comment names `voxel_mesh.py` only. Also pinned:
+`coverage==7.18.0`, the version that same run resolved, because the gate of 5.1 now depends on it. 5.2:
+no marker is declared and none is used, so there was nothing to remove. Left as they are, as the table
+says: the version and "Beta" classifier, ruff/black/mypy in CI, the hook versions.
 
 ### 5.5 Python floor against the numpy pin
 

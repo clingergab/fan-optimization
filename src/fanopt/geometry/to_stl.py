@@ -1,14 +1,4 @@
-"""Turn a topology-optimized density field into a printable watertight surface mesh + STL.
-
-The TO output is a per-tet density ``ρ`` on a scattered centroid cloud (``<name>_density.npy`` +
-``<name>_centroids.npy``) — not a printable solid. This module does the standard TO→print conversion:
-voxelize the scattered densities onto a regular grid, then marching-cubes the ``ρ = 0.5`` iso-surface
-into a watertight triangle mesh, and write it as a binary STL you can slice.
-
-The ``rmin`` density filter used during TO already guarantees a printable minimum feature size, so the
-retained material is manufacturable; this module only changes representation (field → surface), it does
-not alter the geometry. Pure numpy + scipy + scikit-image (marching cubes); no CadQuery.
-"""
+"""Binary STL writer for a triangle surface mesh (vertices and faces)."""
 
 from __future__ import annotations
 

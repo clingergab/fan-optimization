@@ -1,4 +1,4 @@
-"""Tests for the orthotropic/transversely-isotropic PETG constitutive model."""
+"""Tests for fanopt.topopt.material (orthotropic and transversely isotropic stiffness)."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from fanopt.topopt.material import (
     weak_axis_normal_stress,
 )
 
-# PETG-like transversely-isotropic constants (Pa); G_z from the cited conservative bracket.
+# Example transversely-isotropic constants (Pa) for these tests; not material data.
 _E_P = 1.30e9
 _E_Z = 1.00e9
 _NU_P = 0.38

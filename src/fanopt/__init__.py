@@ -1,16 +1,15 @@
-"""fanopt — 3D-printed folding fan TO/ASO toolkit.
+"""fanopt — the vetted modules kept after the V1 retirement (ADR-0013).
 
-Canonical specification: docs/plan_R11.md
-Locks-to-location index:  docs/locks_index.md
-Adversarial-review log:   docs/reviews/
+What the project builds: docs/direction.md and docs/adr/.
+Each module's standing:  docs/research/v1_code_vetting_2026-12-18/README.md (the vetting ledger).
 
-Subpackages mirror docs/plan_R11.md §12.1:
-    geometry  CadQuery generator + §N7 manufacturability filter
-    topopt    Rib SIMP / Reissner-Mindlin plate-bending TO
-    cfd       SU2 wrappers + canonical J_fan post-processor
-    bo        Multi-fidelity Bayesian optimization (BoTorch)
-    physical  Post-processing of physical measurements (IMU, acoustic, anemometer)
-    utils     Ledger / Drive IO / Colab session helpers / structured logging
+Subpackages:
+    bo        GP fit, hypervolume and Pareto helpers, candidate proposal, design selection
+    cfd       Gmsh meshers (2D outline in a far field, 3D body in a box), an airfoil outline, rank statistics
+    geometry  Voxel rebuild, STL and Bambu project writers, plate layout, thickness squeeze
+    physical  As-printed mass and inertia, coefficient of variation
+    topopt    Tetrahedral FEA, SIMP helpers, a plate element, a material model
+    utils     JSONL ledger, design hash
 """
 
 from __future__ import annotations

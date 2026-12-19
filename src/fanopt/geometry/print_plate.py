@@ -1,6 +1,6 @@
 """Lay several copies of one single-object Bambu project on a plate, with brim only at a few points.
 
-A tall blade printed on its edge needs some brim to stay down, but a full brim along its 227 mm edge is
+A tall blade printed on its edge needs some brim to stay down, but a full brim along its long edge is
 material to peel off every blade. Bambu Studio's brim *ears* put a small round brim only where asked;
 the points are stored in ``Metadata/brim_ear_points.txt`` (object coordinates, one line per object:
 ``x y z radius 0`` per ear, all at the object's lowest z). Works on projects written by

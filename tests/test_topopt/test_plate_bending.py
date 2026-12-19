@@ -1,4 +1,4 @@
-"""Tests for the Mindlin plate-bending FE core (report-final.md §3.1 / §9.2)."""
+"""Tests for fanopt.topopt.plate_bending (the Reissner-Mindlin Q4 plate element)."""
 
 from __future__ import annotations
 

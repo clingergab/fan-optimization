@@ -1,8 +1,7 @@
 """Tests for fanopt.utils.ledger.
 
-Validates the design_hash deterministic-rounding property (the spec's
-canonical regression case from §6.2.5), the LedgerRow schema, JSONL
-round-trip, and the dedupe-by-design-hash merger helper.
+Validates the design_hash deterministic-rounding property, the LedgerRow
+schema, JSONL round-trip, and the dedupe-by-design-hash helper.
 """
 
 from __future__ import annotations
@@ -33,12 +32,12 @@ from fanopt.utils.ledger import (
 
 
 def test_design_hash_deterministic_round_off_canonical_case() -> None:
-    """Plan §6.2.5 required regression: {x: 0.1+0.2} == {x: 0.3}."""
+    """Rounding regression: {x: 0.1+0.2} == {x: 0.3}."""
     assert design_hash({"x": 0.1 + 0.2}) == design_hash({"x": 0.3})
 
 
 def test_design_hash_nested_dict_round_off() -> None:
-    """Plan §6.2.5 required regression: nested dicts also round."""
+    """Rounding regression: nested dicts also round."""
     assert design_hash({"nested": {"x": 0.1 + 0.2}}) == design_hash({"nested": {"x": 0.3}})
 
 
@@ -267,7 +266,7 @@ def test_dedupe_empty_input() -> None:
 
 
 def test_schema_version_is_2() -> None:
-    """v2 includes composite-key fields per the H16 Round-9 lock."""
+    """Version 2 added the composite-key fields."""
     assert SCHEMA_VERSION == 2
 
 

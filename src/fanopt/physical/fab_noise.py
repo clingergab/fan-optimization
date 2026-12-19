@@ -16,10 +16,8 @@ __all__ = ["coefficient_of_variation_pct"]
 def coefficient_of_variation_pct(values: Iterable[float]) -> float:
     """Return `100 · std(ddof=1) / mean` for the given values.
 
-    Sample standard deviation (ddof=1) is used because the three blades
-    are a sample of the printer's fabrication-noise population, not the
-    full population. With N = 3 this is what "CV across three copies"
-    means physically — anything else under-estimates the spread.
+    Sample standard deviation (ddof=1) is used because the values are a
+    sample of a population, not the full population.
 
     Parameters
     ----------

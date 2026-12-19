@@ -4,17 +4,13 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 import zipfile
-from pathlib import Path
 
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-
-import make_print_plate  # noqa: E402
-from fanopt.geometry.bambu_3mf import write_bambu_project  # noqa: E402
+import make_print_plate
+from fanopt.geometry.bambu_3mf import write_bambu_project
 
 _V = np.array([[x, y, z] for x in (0.0, 200.0) for y in (0.0, 3.0) for z in (0.0, 40.0)])
 _F = np.array(
@@ -62,7 +58,9 @@ def test_main_writes_the_copies_asked_for(project, tmp_path, capsys):
 # What was asked for: --copies 5 gives five build items in the written project and five rows reported.
 def test_copies_argument_sets_the_number_of_rows(project, tmp_path, capsys):
     out = tmp_path / "five.3mf"
-    make_print_plate.main(["--project", str(project), "--out", str(out), "--copies", "5"])
+    make_print_plate.main(
+        ["--project", str(project), "--out", str(out), "--copies", "5", "--pitch-mm", "16"]
+    )
     root = zipfile.ZipFile(out).read("3D/3dmodel.model").decode()
     rep = json.loads(capsys.readouterr().out)
     assert (len(re.findall(r"<item\b", root)), len(rep["row_y_mm"]), rep["copies"]) == (5, 5, 5)
@@ -77,4 +75,16 @@ def test_main_requires_copies(project, tmp_path):
     out = tmp_path / "o.3mf"
     with pytest.raises(SystemExit):
         make_print_plate.main(["--project", str(project), "--out", str(out), "--pitch-mm", "16"])
+    assert not out.exists()
+
+
+# --- Added when --pitch-mm stopped having a default, 2026-12-19 (plan section 3.10). ---
+
+
+# Requirement: the distance between rows is the caller's to give (it depends on the blade's thickness;
+# 16 mm was V1's), so leaving it out is a usage error from the argument parser, and nothing is written.
+def test_main_requires_pitch_mm(project, tmp_path):
+    out = tmp_path / "o.3mf"
+    with pytest.raises(SystemExit):
+        make_print_plate.main(["--project", str(project), "--out", str(out), "--copies", "5"])
     assert not out.exists()

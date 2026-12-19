@@ -381,7 +381,7 @@ The TO densities and campaign shards are recovered from Drive into `print_ready/
    A plate of N copies with brim only at a few ears per blade (the flat control's plate, §1a):
 
    ```
-   python3 scripts/make_print_plate.py --project print_ready/<single-blade>.3mf --copies 12 \
+   python3 scripts/make_print_plate.py --project print_ready/<single-blade>.3mf --copies 12 --pitch-mm 16 \
        --out print_ready/H2C_plate12_<name>_<YYYY-MM-DD>_brim-ears.3mf   # --ears 3 --ear-radius-mm 5
    ```
 
