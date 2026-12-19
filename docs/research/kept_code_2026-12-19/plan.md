@@ -746,6 +746,11 @@ readings are summarised.
 
 **Risk if not done.** Low. A gate named for the V1 score stays importable.
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 8). The thirteen tests
+above are deleted and the five kept ones are byte-identical; the import block, the two helpers and the
+file's docstring went with the gate. `test_module_exports_only_the_cv` added (`test_cv_of_three_readings_by_hand`
+was already there from 2.11). Collected −13, +1.
+
 ### 3.9 Overwrite-guard follow-ups (`geometry/bambu_3mf.py`, `geometry/print_plate.py`, `geometry/to_stl.py`)
 
 **Wrong today.** [M] The guards that landed with the removal refuse to overwrite. Two things remain:
