@@ -51,7 +51,7 @@ run, and its result recorded in `docs/phase_logs/`.
 | Tail test: the flat fan with the 22 mm tapered tail (`spikes/2026-12-tail-test/`) | Operator | Architecture ADR (row A3) |
 | Print coupon C1: does a flexible lip print and stay attached (`spikes/2026-12-print-coupons/`). Then C2–C5 as C1 allows | Operator prints; Claude builds the files | Architecture ADR (rows D1, D5) |
 | Solver spike to a go or no-go (`spikes/2026-12-solver-go-no-go/`): per-step convergence, an incompressible solver, a known-answer check, the air speed forward of the tip, fan 00 in both orientations | Claude | Simulation ADR (row E6) |
-| Tip-deflection test (clamp the hub, hang a known weight) on printed blades at two infills, and a thickness series. From the backlog, section 3 | Operator; Claude writes the protocol | TO formulation ADR (row C4) |
+| Tip-deflection test: clamp one end, hang a known weight on the other, measure the drop. Run on a **spare flat blade from the flat build now printing** and on a few plain printed strips at two infills and two or three thicknesses. It measures how stiff the printed plastic is, so that the structural model can be checked against it; it does not judge a design, which is why a simple flat piece is the right subject and the curved V1 blade is not. From the backlog, section 3 | Operator; Claude writes the protocol and the strip files | TO formulation ADR (row C4) |
 
 **Ends when** each item has a recorded result, or a recorded reason it was dropped.
 
@@ -78,8 +78,13 @@ ADR waits on the coupons. The three do not wait on each other.
 ## Stage 3 — The first fan of the new design
 
 **Purpose:** one printed, hand-tested fan built under the architecture ADR, before any optimization. It is
-the proof that the seal, stop, hold and grip work as a whole fan, and it becomes the baseline every later
+the proof that the seal, stop, hold and grip work as a whole fan, and it becomes a baseline every later
 design is compared with (`CLAUDE.md` §7.4, items 3 and 4).
+
+**This is not the flat fan now printing.** That fan is the V1 blade made flat, with the tail added: it has
+the V1 overlap, so its seams gap and it has no open stop. It is the tail test and the **flat baseline**.
+The stage 3 fan is the first one with the new blade layout (new overlap and outline, printed seal, stop
+and hold), with a plain shape that no optimizer has touched. It does not exist yet.
 
 - New geometry code under the architecture ADR, with tests (`CLAUDE.md` §5), and the print path extended
   for it (the two frozen print modules are unfrozen under that ADR).
@@ -95,25 +100,39 @@ fallback is taken up as a decision of the operator's.
 
 **Purpose:** earn the right to optimize in simulation (row E5). Runs alongside stage 3 where it can.
 
+This stage prepares the two tools that stage 5 uses together, and optimizes nothing itself. The flow
+simulation is the tool of aerodynamic optimization (AO): it says how much wind a shape makes and what
+the air costs in effort. The structural model is the tool of topology optimization (TO): it says whether
+a given placement of material is stiff and strong enough. Each has to match printed fans before either
+is trusted to rank designs.
+
 - The simulation set-up written into the package under the simulation ADR, with known-answer tests
   (`CLAUDE.md` §5.5).
 - A small set of printed fans that differ on purpose (at least the stage 3 fan, the flat control, fan 00
   and one or two contrasts chosen for the purpose), measured by the measurement ADR and simulated. Under
   the working assumption E3 these fans are also the first step of optimization on printed fans.
 - The bend check (backlog, section 2): does bending under the air load change the ranking?
-- **TO formulation ADR:** what the structure step varies, its target (row C1), its limits (row C3, C4),
+- **TO formulation ADR** (the structure side's counterpart of the objective and simulation ADRs, which
+  serve AO): what the structure step varies, its target (row C1), its limits (row C3, C4),
   the element and material model, calibrated with the stage 1 tip-deflection data. The frozen structural
   solver is replaced or re-scoped under it.
 
 **Ends when** the simulation reproduces the measured differences between the printed fans, to a tolerance
-the simulation ADR sets beforehand, and the structural model reproduces the measured deflections. If the
-simulation cannot be made to match, optimization continues on printed fans only, and the roadmap is
-revised with the operator.
+the simulation ADR sets beforehand, and the structural model reproduces the measured deflections. 
+**If the simulation does not match:** first an analysis of why (which measured differences it misses, and
+whether the cause is the set-up, the mesh, the motion, bending, or the measurement itself), and an attempt
+at a fix. Only if that fails does optimization continue on printed fans only, with the roadmap revised
+together with the operator. (The operator, 2026-12-19: "if the simulator fails, we do an analysis first,
+see if we can find a solution, only then on failure we continue and revise...")
 
 ## Stage 5 — Optimization
 
-**Purpose:** the aim itself (rows B1, B4, C1, E2): shape for wind, structure for least swing inertia and
-held weight, by ML, in tandem where that pays.
+**Purpose:** the aim itself (rows B1, B4, C1, E2). **ML does AO and TO together:** AO finds the shape for
+wind forward and low effort from the air; TO places the material for least swing inertia and held weight
+while keeping the blade stiff enough; and each feeds the other, since the shape sets the loads the
+structure carries and the structure sets the weight and the bending the shape lives with. The operator's
+ideal is the two in tandem (row E2, Decided); how tightly they are coupled at each step is row E6 (open)
+and is settled in the optimization ADR.
 
 - **Optimization ADR:** the description of a blade (buildable by construction first), the optimizer, the
   learned stand-ins, how shape and structure are coupled (alternating first, joint later), and how data
@@ -123,14 +142,15 @@ held weight, by ML, in tandem where that pays.
 - A second step of design freedom (free-form shapes), seeded from the first's best and required to beat
   it, only once the first has delivered.
 
-**Ends when** a design beats the stage 3 baseline on the objective, in measurement and not only in
-simulation.
+**Ends when** a design is better, in measurement and not only in simulation, than all three: the store-
+bought fans, the flat baseline fan, and the stage 3 fan. (The operator, 2026-12-19: "optimized design
+should be better than both store bought fan and the printed baseline flat fan...")
 
 ## Stage 6 — Verify, print, compare
 
-The best designs re-checked at full fidelity, printed, and measured against the baseline, the controls
-and the store fans. **Ends when** the operator judges the fan against row A7: "at least as good as a
-store bought fan".
+The best designs re-checked at full fidelity, printed, and measured against the baselines, the controls
+and the store fans. **Ends when** the operator judges the fan against row A7 ("at least as good as a
+store bought fan") and the stage 5 bar above.
 
 ## Later
 
@@ -149,3 +169,19 @@ simulation set-up; in stage 5, the flow side against the structure side.
 
 Only to record what the operator decided or asked for (`CLAUDE.md` §7.3). When a stage ends, its state in
 the table is updated with the date and where the evidence is.
+
+## The operator's comments on the first draft (2026-12-19), verbatim
+
+> for stage 3: you mean the plain fan is the flat 3d printed fan thats currently being printed?
+> stage 4: sounds reasonable, but if the simulator fails, we do an analysis first, see if we can find a
+> solution, only then on failure we continue and revise...
+> stage 1 weight test: do we run this on the currrently printing flat baseline build? i dont think it
+> would be usefull to do it on the failing V1 design right? do you mean something else?
+> TO is mentioned in stage 4 but AO is not mentioned in any stage? the ML should be doing AO and TO in
+> tandum right??
+> stage 5: optimized design should be better than both store bought fan and the printed baseline flat
+> fan...
+> FYI i've been using an anemometer to measure wind m/s or so...
+
+Each is taken up in the stage it concerns. The anemometer is the instrument the measurement ADR starts
+from; evening test T3 establishes what it reads and where it has to be held.
