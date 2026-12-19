@@ -214,6 +214,10 @@ def test_failed_plate_write_leaves_no_file(project, tmp_path):
             z.writestr(i, data)
     with pytest.raises(ValueError, match="instance"):
         write_plate(
-            bare, tmp_path / "x.3mf", [(0.0, 0.0)], ear_points_mm=np.zeros((1, 3)), ear_radius_mm=5.0
+            bare,
+            tmp_path / "x.3mf",
+            [(0.0, 0.0)],
+            ear_points_mm=np.zeros((1, 3)),
+            ear_radius_mm=5.0,
         )
     assert sorted(p.name for p in tmp_path.iterdir()) == ["bare.3mf", "p.3mf", "t.3mf"]

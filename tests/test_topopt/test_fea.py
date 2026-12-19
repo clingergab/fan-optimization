@@ -141,7 +141,9 @@ def test_element_energies_sum_to_compliance():
 def test_material_frames_identity_matches_global():
     nodes, tets = _cube(1)
     frames = np.broadcast_to(np.eye(3), (len(tets), 3, 3)).copy()
-    with_frames = build_fea_model(nodes, tets, _C_ISO, np.array([], dtype=int), material_frames=frames)
+    with_frames = build_fea_model(
+        nodes, tets, _C_ISO, np.array([], dtype=int), material_frames=frames
+    )
     global_frame = build_fea_model(nodes, tets, _C_ISO, np.array([], dtype=int))
     assert np.allclose(with_frames.base_stiffness, global_frame.base_stiffness)
 

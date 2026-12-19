@@ -110,7 +110,9 @@ def test_rotation_about_symmetry_axis_is_invariant():
 def test_rotation_off_symmetry_axis_changes_stiffness():
     # Tilting the weak axis away from z (rotation about x) is NOT a no-op (sanity it acts).
     c = transversely_isotropic_stiffness(_E_P, _E_Z, _NU_P, _NU_ZP, _G_Z)
-    rot_x = np.array([[1.0, 0.0, 0.0], [0.0, np.cos(0.6), -np.sin(0.6)], [0.0, np.sin(0.6), np.cos(0.6)]])
+    rot_x = np.array(
+        [[1.0, 0.0, 0.0], [0.0, np.cos(0.6), -np.sin(0.6)], [0.0, np.sin(0.6), np.cos(0.6)]]
+    )
     assert not np.allclose(rotate_stiffness(c, rot_x), c)
 
 

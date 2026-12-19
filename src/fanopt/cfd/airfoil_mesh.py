@@ -108,9 +108,7 @@ def build_airfoil_mesh(
         airfoil_surface = gmsh.model.occ.addPlaneSurface([airfoil_loop])
         gmsh.model.occ.synchronize()
 
-        fluid, _ = gmsh.model.occ.cut(
-            [(2, domain)], [(2, airfoil_surface)], removeTool=True
-        )
+        fluid, _ = gmsh.model.occ.cut([(2, domain)], [(2, airfoil_surface)], removeTool=True)
         gmsh.model.occ.synchronize()
         surfaces = [tag for dim, tag in fluid if dim == 2]
 

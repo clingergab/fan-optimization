@@ -111,6 +111,7 @@ def test_oc_update_leaves_preserved_fixed():
 
 # --- unstructured (3D tet) OC update -------------------------------------------------
 
+
 def _unstructured_case(n=6, n_design=4, volfrac=0.4):
     """Flat n-element case: first n_design are carvable, the rest are frozen skin (ρ=1)."""
     x = np.full(n, volfrac)
@@ -166,8 +167,12 @@ def test_oc_unstructured_empty_design_returns_unchanged():
     # A fully-frozen mesh (no carvable elements) must not crash on b.max() of an empty array.
     x = np.array([1.0, 1.0, 1.0])
     out = oc_update_unstructured(
-        x, -np.ones(3), np.ones(3), identity(3, format="csr"),
-        volfrac=0.4, design_mask=np.zeros(3, dtype=bool),
+        x,
+        -np.ones(3),
+        np.ones(3),
+        identity(3, format="csr"),
+        volfrac=0.4,
+        design_mask=np.zeros(3, dtype=bool),
     )
     assert np.array_equal(out, x)
 
@@ -178,8 +183,13 @@ def test_oc_unstructured_volume_sensitivity_changes_direction():
     x = np.full(2, 0.5)
     design = np.array([True, True])
     out = oc_update_unstructured(
-        x, -np.ones(2), np.ones(2), identity(2, format="csr"),
-        volfrac=0.5, design_mask=design, volume_sensitivity=np.array([4.0, 1.0]),
+        x,
+        -np.ones(2),
+        np.ones(2),
+        identity(2, format="csr"),
+        volfrac=0.5,
+        design_mask=design,
+        volume_sensitivity=np.array([4.0, 1.0]),
     )
     assert out[0] < out[1]
 
@@ -190,8 +200,12 @@ def test_oc_unstructured_moves_material_to_sensitive_elements():
     design = np.array([True, True, False, False])
     x[~design] = 1.0
     x_new = oc_update_unstructured(
-        x, np.array([-10.0, -1.0, 0.0, 0.0]), np.ones(4), identity(4, format="csr"),
-        volfrac=0.5, design_mask=design,
+        x,
+        np.array([-10.0, -1.0, 0.0, 0.0]),
+        np.ones(4),
+        identity(4, format="csr"),
+        volfrac=0.5,
+        design_mask=design,
     )
     assert x_new[0] > x_new[1]
 
@@ -241,16 +255,25 @@ def test_simp_modulus_slope_matches_finite_differences():
 def test_oc_update_of_two_cells_obeys_the_optimality_condition():
     everything = np.ones((1, 2), dtype=bool)
     x_new = oc_update(
-        np.array([[0.3, 0.3]]), np.array([[-4.0, -1.0]]), np.ones((1, 2)),
-        identity(2, format="csr"), volfrac=0.3, free=everything, active=everything,
+        np.array([[0.3, 0.3]]),
+        np.array([[-4.0, -1.0]]),
+        np.ones((1, 2)),
+        identity(2, format="csr"),
+        volfrac=0.3,
+        free=everything,
+        active=everything,
     )
     assert x_new.ravel() == pytest.approx([0.4, 0.2], rel=1e-5)
 
 
 def test_oc_update_unstructured_of_two_cells_obeys_the_optimality_condition():
     x_new = oc_update_unstructured(
-        np.array([0.3, 0.3]), np.array([-4.0, -1.0]), np.ones(2), identity(2, format="csr"),
-        volfrac=0.3, design_mask=np.ones(2, dtype=bool),
+        np.array([0.3, 0.3]),
+        np.array([-4.0, -1.0]),
+        np.ones(2),
+        identity(2, format="csr"),
+        volfrac=0.3,
+        design_mask=np.ones(2, dtype=bool),
     )
     assert x_new == pytest.approx([0.4, 0.2], rel=1e-5)
 
@@ -259,8 +282,14 @@ def test_oc_update_with_no_sensitivity_stays_finite_and_within_the_move_limit():
     x = np.full((2, 3), 0.5)
     everything = np.ones((2, 3), dtype=bool)
     x_new = oc_update(
-        x, np.zeros((2, 3)), np.ones((2, 3)), identity(6, format="csr"),
-        volfrac=0.3, free=everything, active=everything, move=0.2,
+        x,
+        np.zeros((2, 3)),
+        np.ones((2, 3)),
+        identity(6, format="csr"),
+        volfrac=0.3,
+        free=everything,
+        active=everything,
+        move=0.2,
     )
     assert np.all(np.isfinite(x_new)) and np.abs(x_new - x).max() <= 0.2 + 1e-12
 
@@ -268,8 +297,13 @@ def test_oc_update_with_no_sensitivity_stays_finite_and_within_the_move_limit():
 def test_oc_update_unstructured_with_no_sensitivity_stays_finite_and_within_the_move_limit():
     x = np.full(6, 0.5)
     x_new = oc_update_unstructured(
-        x, np.zeros(6), np.ones(6), identity(6, format="csr"),
-        volfrac=0.3, design_mask=np.ones(6, dtype=bool), move=0.2,
+        x,
+        np.zeros(6),
+        np.ones(6),
+        identity(6, format="csr"),
+        volfrac=0.3,
+        design_mask=np.ones(6, dtype=bool),
+        move=0.2,
     )
     assert np.all(np.isfinite(x_new)) and np.abs(x_new - x).max() <= 0.2 + 1e-12
 
@@ -283,8 +317,13 @@ def test_oc_unstructured_conserves_filtered_volume_through_a_real_filter():
     volumes = rng.uniform(0.5, 2.0, size=60)
     w = build_density_filter_unstructured(centroids, 0.35, volumes)
     x_new = oc_update_unstructured(
-        np.full(60, 0.5), -rng.uniform(0.1, 1.0, size=60), volumes, w,
-        volfrac=0.5, design_mask=np.ones(60, dtype=bool), volume_sensitivity=w.T @ volumes,
+        np.full(60, 0.5),
+        -rng.uniform(0.1, 1.0, size=60),
+        volumes,
+        w,
+        volfrac=0.5,
+        design_mask=np.ones(60, dtype=bool),
+        volume_sensitivity=w.T @ volumes,
     )
     assert float(volumes @ (w @ x_new)) == pytest.approx(0.5 * volumes.sum(), rel=1e-5)
 
@@ -340,8 +379,13 @@ def test_oc_update_returns_silently_when_the_target_is_unreachable_known_limitat
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         x_new = oc_update(
-            x, -np.ones((1, 4)), np.ones((1, 4)), identity(4, format="csr"),
-            volfrac=0.1, free=free, active=np.ones((1, 4), dtype=bool),
+            x,
+            -np.ones((1, 4)),
+            np.ones((1, 4)),
+            identity(4, format="csr"),
+            volfrac=0.1,
+            free=free,
+            active=np.ones((1, 4), dtype=bool),
         )
     assert x_new.mean() == pytest.approx(0.5, abs=1e-4)
 
@@ -357,6 +401,11 @@ def test_oc_update_unstructured_returns_silently_when_the_target_is_unreachable_
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         x_new = oc_update_unstructured(
-            np.array([1.0, 0.15]), -np.ones(2), volumes, w, volfrac=0.1, design_mask=design,
+            np.array([1.0, 0.15]),
+            -np.ones(2),
+            volumes,
+            w,
+            volfrac=0.1,
+            design_mask=design,
         )
     assert (w @ x_new)[design] == pytest.approx([0.5], abs=1e-4)

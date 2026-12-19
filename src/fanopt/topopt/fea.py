@@ -155,7 +155,9 @@ def assemble_global_stiffness(
     model: FeaModel, density: np.ndarray | None = None, penal: float = 3.0
 ):
     """Global stiffness ``K``; with ``density`` applies SIMP scaling ``ρ_e^penal``."""
-    return _anisotropic_stiffness.assemble(model.basis, C=_element_stiffness_field(model, density, penal))
+    return _anisotropic_stiffness.assemble(
+        model.basis, C=_element_stiffness_field(model, density, penal)
+    )
 
 
 def _force_vector(model: FeaModel, node_forces: np.ndarray) -> np.ndarray:
@@ -167,7 +169,9 @@ def _force_vector(model: FeaModel, node_forces: np.ndarray) -> np.ndarray:
     return f
 
 
-def solve_displacements(model: FeaModel, node_forces: np.ndarray, k=None) -> tuple[np.ndarray, np.ndarray]:
+def solve_displacements(
+    model: FeaModel, node_forces: np.ndarray, k=None
+) -> tuple[np.ndarray, np.ndarray]:
     """Solve ``K u = f`` with the hub clamped; return ``(u, f)``.
 
     ``k`` may be a prebuilt stiffness (e.g. the SIMP-scaled one) to avoid re-assembly;
