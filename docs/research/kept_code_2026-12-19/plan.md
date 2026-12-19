@@ -597,6 +597,12 @@ ADR-0013 names `design_domain.py` as where the fix goes. I recommend A; the choi
 **Risk if not done.** Small for the V1 blade (it spans ±6.65°), "a real error as soon as the frames are
 reused for a different print orientation or a stronger anisotropy" (`3_topopt.md` §4.3).
 
+**Done 2026-12-19** (approved by the operator, `approval_2026-12-19.md`, item 5; option A). `_frame_from_radial`
+returns the transpose; the two tests above were edited as listed; the new tests are in
+`tests/test_topopt/test_design_domain.py` (the three stiffness tests run at each of the four angles, so
+they collect as 12, plus the centre-line test) and the live-path test is in `tests/test_topopt/test_fea.py`
+(two cases: 0° and 90°), because that file gates on scikit-fem. Collected 403 → 418.
+
 ### 3.6 `geometry/to_stl.py`: remove `carved_blade_mesh` and `laplacian_smooth`
 
 **Wrong today.** [M] A 20 × 10 × 2.5 mm plate of 0.5 mm cells, meshed by `carved_blade_mesh` at 0.3 mm
