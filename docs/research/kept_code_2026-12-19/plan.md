@@ -827,10 +827,15 @@ ADR-0013 decision 18 (ADR-0005, which fixed twelve blades, is retired) and ADR-0
 
 **Risk if not done.** The next plate laid out without thinking gets twelve copies.
 
-**Done 2026-12-19, in part.** `--copies` is required; `test_main_writes_twelve_copies` renamed and edited as
-listed; `test_main_requires_copies` added. Collected 403 → 404. **Not done:** `--pitch-mm` keeps its 16 mm
-default. Making it required fails `test_copies_argument_sets_the_number_of_rows` (added under 2.9 without
-`--pitch-mm`), a test this subsection does not list as edited, so it waits for the operator (§5.4).
+**Done 2026-12-19.** `--copies` is required; `test_main_writes_twelve_copies` renamed and edited as
+listed; `test_main_requires_copies` added. Collected 403 → 404. `--pitch-mm` first kept its 16 mm default:
+making it required fails `test_copies_argument_sets_the_number_of_rows` (added under 2.9 without
+`--pitch-mm`), a test this subsection does not list as edited, so it waited for the operator (§5.4).
+**Completed 2026-12-19** on the operator's reply (`approval_2026-12-19.md`, "The row-spacing argument"):
+`--pitch-mm` is required, with no built-in 16.
+`tests/test_scripts/test_make_print_plate.py::test_copies_argument_sets_the_number_of_rows` now passes
+`--pitch-mm 16` (one argument added; its assertion is unchanged); no other existing test called the script
+without it. Added: `test_main_requires_pitch_mm` (a usage error, nothing written). Collected 491 → 492.
 
 ### 3.11 The Python version floor
 

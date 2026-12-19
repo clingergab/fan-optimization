@@ -5,9 +5,11 @@ The blades lie in parallel rows (each standing on its edge, as in the source pro
 bed region both H2C nozzles reach; each gets ``--ears`` small round brims along its bed edge (both ends
 plus evenly between) instead of a full brim. The output is a new project; it never overwrites.
 
-    python3 scripts/make_print_plate.py --project blade.3mf --copies 4 --out plate_of_4.3mf
+    python3 scripts/make_print_plate.py --project blade.3mf --copies 4 --pitch-mm 20 \\
+        --out plate_of_4.3mf
 
-``--copies`` has no default: the number of blades must be given.
+``--copies`` and ``--pitch-mm`` have no defaults: the number of blades and the distance between
+rows must be given.
 """
 
 from __future__ import annotations
@@ -51,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--project", type=Path, required=True, help="single-blade .3mf project")
     ap.add_argument("--out", type=Path, required=True, help="new plate project (.3mf)")
     ap.add_argument("--copies", type=int, required=True)
-    ap.add_argument("--pitch-mm", type=float, default=16.0, help="distance between rows")
+    ap.add_argument("--pitch-mm", type=float, required=True, help="distance between rows")
     ap.add_argument("--ears", type=int, default=3, help="brim ears per blade (ends + between)")
     ap.add_argument("--ear-radius-mm", type=float, default=5.0)
     ap.add_argument(
