@@ -3,7 +3,9 @@
 **Question:** what are the real stroke, the real meter behaviour and the real effect of fan 00's shape,
 before any design or simulation work builds on assumptions about them?
 
-**Source:** `docs/research/architecture_review_2026-12-18/README.md` (spikes S1–S7, S10).
+**Source:** `docs/research/architecture_review_2026-12-18/README.md` (spikes S1–S7, S10, which are T1–T8
+here). T9, the tuft test, is defined here: the review and ADR-0014 row B6 refer to a "tuft survey" that
+no document had written down.
 **Time:** one evening, about 2–3 hours. **Cost:** none, or a luggage scale (about 10 USD).
 **Record results in:** `docs/phase_logs/v2_w0_ground_truth.md`.
 
@@ -12,10 +14,18 @@ out wrong is the useful result.
 
 Fans: **00** (212 g, printed), **small** (23.6 g store fan), **party** (126 g store fan).
 
-**Where the meter goes.** The wind that counts is wind forward: air moving in the direction from the fan's
-base to its tip (`docs/direction.md` §2). So in every wind test below the meter sits **ahead of the tip, on
-the line from base to tip at the middle of the swing, facing the fan**, at a marked distance. Earlier
-readings were taken "a few cm away" without recording the position; note it from now on.
+**Where the meter goes.** The wind that counts is wind forward, and the operator has defined forward
+(2026-12-19; ADR-0014 row B2, quote Q24): "forward is the direction from base or a blade to its tip. when
+open, if im aiming the fan towards my face then forward is the direction from my hand to my face...". So
+for wind forward the meter sits **ahead of the tip, on the base-to-tip line at the middle of the swing,
+facing the fan**. That is position 1 in every wind test below.
+
+- **Position 2, a comparison:** the meter facing the flat of the fan, at the same distance. It shows how
+  much air goes off the faces instead of forward. T6 uses both positions.
+- **How far from the fan, and over how large a zone, forward wind is counted is open** (ADR-0014 row B6).
+  The distances in the steps below are choices made for these tests, not decisions. Mark the distance and
+  write it down with every reading. Earlier readings were taken "a few cm away" without recording the
+  position.
 
 ---
 
@@ -42,7 +52,9 @@ that stroke's tip speed, so the assumption is probably wrong.
 **Prediction (write before filming):** frequency ______ Hz; angle ______°; pivot ______; down half is
 faster / slower / same: ______.
 
-**Decides:** the stroke the simulation and the rig must use; where delivered wind is counted.
+**Decides:** the stroke a simulation must use (and a rig, if one is ever built: it is deferred, ADR-0014
+row E4). With T9, it informs how far from the fan forward wind is counted (row B6); it does not decide
+it.
 
 ## T2 — Up against down
 
@@ -60,7 +72,9 @@ must be weighted by direction.
 small fan.
 
 **Decides:** the direction weights in the effort measure; whether the stroke should be asymmetric in the
-simulation.
+simulation. This is the test of the working assumption that effort is weighted by direction (ADR-0014 row
+B3: pulling down is easier for a person than pushing up, so effort on the up stroke counts for more). If
+down and up come out the same, the two strokes are weighted equally.
 
 ## T3 — What the meter measures
 
@@ -123,9 +137,10 @@ weight, same seams; only the direction the shape faces changes.
 
 **Steps**
 1. Tape every seam of fan 00, as in the earlier sealed test.
-2. Mark the two faces A and B. Fix the meter on its tripod ahead of the tip (see "Where the meter goes"),
-   25–30 cm from the tip. If time allows, repeat the whole test with the meter facing the flat of the fan
-   at the same distance, to see how much of the air goes forward and how much goes sideways.
+2. Mark the two faces A and B. Fix the meter on its tripod at position 1, ahead of the tip (see "Where
+   the meter goes"), 25–30 cm from the tip (a distance chosen for this test; row B6 is open). After
+   steps 3 and 4, repeat them with the meter at position 2, facing the flat of the fan at the same
+   distance, as the comparison: how much of the air goes forward and how much goes off the faces.
 3. Metronome at your T1 frequency. Runs of 20 s in the order A, B, B, A, repeated five times
    (20 runs). Swap faces by turning the fan over in your hand, not by moving yourself.
 4. Do the same A, B, B, A pattern with the small store fan (it is symmetric, so A and B should match;
@@ -174,6 +189,38 @@ clamped, ______ mm on the pin.
 
 **Decides:** if the open gap is the same on every pair, a designed twist can cancel it; the clamped
 versus on-pin difference separates blade bending from hub tilt.
+
+## T9 — Where the air goes (tuft test)
+
+**Why:** how far from the fan forward wind should be counted, and over how large a zone, is open (ADR-0014
+row B6). A meter gives one number at one spot. Tufts show which way the air moves all around the fan.
+
+**What a tuft is:** a short thread or a strip of tissue that hangs loose and points the way the air
+pushes it.
+
+**Steps**
+1. Tape three or four tufts, each about 5 cm long, along a thin stick (a skewer or a ruler), spaced so
+   they cannot touch each other.
+2. Fan naturally at your T1 frequency with fan 00, standing still. A helper holds the stick still at each
+   position below for about 10 s while the phone films it. (Alone: clamp the stick to the tripod.)
+3. Positions. Write down each distance; these are choices for this test, not decisions:
+   - ahead of the tip, on the base-to-tip line at the middle of the swing, at three distances (for
+     example 10, 30 and 60 cm from the tip);
+   - at the same three distances, one hand-width to each side of that line, and one hand-width above
+     and below it;
+   - in front of each flat face, at mid-blade, one hand-width away;
+   - behind the hand.
+4. Repeat with the party fan.
+
+**Read off the video, per position:** which way the tufts point on average (away from the fan, toward
+it, sideways); whether they hold steady or flap back and forth; and the farthest distance at which they
+still move.
+
+**Prediction (write before testing):** at 30 cm ahead of the tip the tufts point ______ and are steady /
+flapping; in front of the flat they point ______; they stop moving at about ______ cm ahead of the tip.
+
+**Decides:** nothing on its own. It is the evidence row B6 waits on, with the T1 video: how far ahead
+the forward wind reaches, how wide it is, and how much air goes off the faces instead.
 
 ---
 

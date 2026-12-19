@@ -14,7 +14,7 @@
 >   it."** "W1" is a retired label; the thickness series is not in the current list of tests.
 > - **§4, "The fix goes into V1.1 (ADR-0010)."** ADR-0012 superseded that fix the same day: the detent
 >   stays as in V1. The glued seam strip that ADR-0010 and ADR-0012 use to set the open angle is on hold
->   for the fan itself (`direction.md` D3).
+>   for the fan itself (ADR-0014 row D3).
 > - **§5, "Still to measure."** Replaced by tests T1–T8 in
 >   [`../../spikes/2026-12-evening-facts/README.md`](../../spikes/2026-12-evening-facts/README.md), which
 >   no longer assume a 2 Hz stroke: the real stroke is what T1 measures.

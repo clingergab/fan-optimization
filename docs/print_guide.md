@@ -10,7 +10,7 @@
 >   already exist in `print_ready/`, so printing them needs no rebuild. `scripts/make_bambu_template.py`
 >   and `scripts/make_print_plate.py` are still on `main`.
 > - **The glued seam strip (§1b) is on hold.** A glued strip is a non-printed part, the last of the three
->   printing tiers, and is on hold for the fan itself (`direction.md` D3; ADR-0014 rows A1 and D3). It is
+>   printing tiers, and is on hold for the fan itself (ADR-0014 rows A1 and D3). It is
 >   not fitted before the printed alternatives (print coupons C1–C6) have been tried. A paper or film
 >   strip remains acceptable as a test tool.
 > - **"Best wind" for blade 00 (§1) means the highest V1 score, not the most wind.** The V1 simulation
