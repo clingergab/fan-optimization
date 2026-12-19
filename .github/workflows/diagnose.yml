@@ -21,22 +21,17 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.7.1"
           python -m pip install -c constraints-ci.txt -e ".[bo,cfd,topopt,stl,dev]"
-      - name: Single-proposal quantities
+      - name: Short trust-region loops, seeds 0-19
         run: |
-          python ci_diag/oneshot.py 2>&1 | grep ONESHOT
-          OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python ci_diag/oneshot.py 2>&1 | grep ONESHOT
-      - name: Maximisation, seeds 0-19
-        run: |
-          python ci_diag/diag_optimizer.py --case branin_max --seeds 0-19 2>&1 | grep -E "ROW|SUMMARY"
-          OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python ci_diag/diag_optimizer.py --case branin_max --seeds 0-9 2>&1 | grep -E "SUMMARY"
-      - name: Branin with distances, seeds 0-19, one thread
-        run: OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python ci_diag/diag_optimizer.py --case branin --seeds 0-19 2>&1 | grep -E "ROW|SUMMARY"
-      - name: Hartmann-6, seeds 0-19, one thread (env)
-        run: OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python ci_diag/diag_optimizer.py --case hartmann6 --seeds 0-19 2>&1 | grep -E "ROW|SUMMARY"
-      - name: Noisy Branin, seeds 0-19, one thread (env)
-        run: OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python ci_diag/diag_optimizer.py --case branin_noisy --seeds 0-19 2>&1 | grep -E "SUMMARY"
+          python ci_diag/diag_optimizer.py --case branin_tr_short --seeds 0-19 2>&1 | grep -E "SUMMARY"
+          OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python ci_diag/diag_optimizer.py --case branin_tr_short --seeds 0-19 2>&1 | grep -E "SUMMARY"
       - name: tests/test_bo alone, as the workflow runs it
         env:
           OMP_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
-        run: python -m pytest -q tests/test_bo --timeout=180 --timeout-method=thread --durations=30 -p no:cacheprovider 2>&1 | grep -E "s call|s setup|passed|failed|FAILED|assert" || true
+        run: python -m pytest -q tests/test_bo --dist worksteal --timeout=180 --timeout-method=thread --durations=30 -p no:cacheprovider 2>&1 | grep -E "s call|s setup|passed|failed|FAILED|assert" || true
+      - name: tests/test_bo alone, default distribution
+        env:
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+        run: python -m pytest -q tests/test_bo --timeout=180 --timeout-method=thread --durations=5 -p no:cacheprovider 2>&1 | grep -E "passed|failed|FAILED|assert" || true

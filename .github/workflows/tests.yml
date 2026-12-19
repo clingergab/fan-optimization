@@ -63,11 +63,13 @@ jobs:
         # One maths thread per pytest-xdist worker: with the default (two threads in each of four
         # workers on a four-thread runner) tests/test_bo took 343 s, slower than without xdist
         # (176 s); with one thread it took 99 s (measured on this runner, 2026-12-19).
+        # --dist worksteal: an idle worker takes queued tests from a busy one, so a few long
+        # tests do not wait behind each other.
         env:
           OMP_NUM_THREADS: "1"
           MKL_NUM_THREADS: "1"
         run: >
-          python -m pytest -q --timeout=180 --timeout-method=thread --durations=15
+          python -m pytest -q --dist worksteal --timeout=180 --timeout-method=thread --durations=15
           --cov=fanopt --cov=scripts --cov-report=
 
       - name: Coverage of each file (CLAUDE.md 5.1, more than 80 % of lines)
