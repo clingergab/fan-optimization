@@ -250,3 +250,99 @@ def test_with_project_settings_refuses_to_overwrite(tmp_path):
     with pytest.raises(FileExistsError):
         with_project_settings(_template(tmp_path / "t.3mf"), out, {})
     assert out.read_text() == "an earlier build"
+
+
+# --- Added by the kept-code work, 2026-12-19 (plan section 2.9). A project is written, opened again and
+# compared with what was put in. Nothing here asserts the extruder number or the single-object layout
+# (reserved for the architecture ADR, ADR-0013 decision 3). ---
+
+_CORE_NS = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
+_CONTENT_TYPES = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n'
+    ' <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n'
+    ' <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n'
+    "</Types>\n"
+)
+# A root that already declares the production namespace, as a project saved by the slicer does.
+_ROOT_WITH_P = _ROOT.replace(
+    "<model ",
+    '<model xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" '
+    'requiredextensions="p" ',
+    1,
+)
+
+
+@pytest.fixture
+def written(tmp_path):
+    """A 10 mm tetrahedron placed at (100, 50, 7) mm, written into a template with content types."""
+    t = _template(tmp_path / "full.3mf", with_rels=True, root=_ROOT_WITH_P)
+    with zipfile.ZipFile(t, "a") as z:
+        z.writestr("[Content_Types].xml", _CONTENT_TYPES)
+    out = write_bambu_project(
+        t, tmp_path / "w.3mf", _TET_V + [100.0, 50.0, 7.0], _TET_F, name="tet.stl", settings={}
+    )
+    return zipfile.ZipFile(out)
+
+
+def _stored_mesh(zf):
+    model = ET.fromstring(zf.read("3D/Objects/object_1.model"))
+    v = [[float(e.get(k)) for k in "xyz"] for e in model.iter(f"{_CORE_NS}vertex")]
+    f = [[int(e.get(k)) for k in ("v1", "v2", "v3")] for e in model.iter(f"{_CORE_NS}triangle")]
+    return np.array(v), np.array(f)
+
+
+# The package layout: content types, the root model, the object model, one relationship file for the
+# package and one for the root model, and the slicer's two configs (4_geometry_print.md §3.6: 7 members).
+def test_written_project_has_exactly_seven_members(written):
+    assert sorted(written.namelist()) == sorted(
+        [
+            "[Content_Types].xml",
+            "_rels/.rels",
+            "3D/3dmodel.model",
+            "3D/_rels/3dmodel.model.rels",
+            "3D/Objects/object_1.model",
+            "Metadata/project_settings.config",
+            "Metadata/model_settings.config",
+        ]
+    )
+
+
+# 3MF core specification: the model's unit attribute; the writer's contract is millimetres.
+def test_object_model_declares_millimetres(written):
+    assert ET.fromstring(written.read("3D/Objects/object_1.model")).get("unit") == "millimeter"
+
+
+# By hand: the bounding box of the input runs 100…110, 50…60, 7…17, centre (105, 55, 12); each vertex
+# minus that centre.
+def test_object_vertices_are_the_input_centred_on_its_bounding_box(written):
+    v, _f = _stored_mesh(written)
+    assert v.tolist() == [[-5, -5, -5], [5, -5, -5], [-5, 5, -5], [-5, -5, 5]]
+
+
+# A right tetrahedron with 10 mm legs: 10³ / 6 mm³, positive when the stored triangles face outward.
+def test_object_mesh_encloses_the_input_volume(written):
+    v, f = _stored_mesh(written)
+    t = v[f]
+    signed = np.einsum("ij,ij->i", t[:, 0], np.cross(t[:, 1], t[:, 2])).sum() / 6.0
+    assert signed == pytest.approx(1000.0 / 6.0)
+
+
+# The centred part's lowest point is z = −5, so resting on the bed needs a lift of 5 mm; the build item
+# and the assemble item both store it.
+def test_plate_lift_is_the_same_in_both_places_it_is_stored(written):
+    cfg = ET.fromstring(written.read("Metadata/model_settings.config"))
+    assemble = float(cfg.find("assemble/assemble_item").get("transform").split()[-1])
+    assert (_item_transform(written)[11], assemble) == (5.0, 5.0)
+
+
+# XML allows an attribute once per element: a root that already declares xmlns:p keeps a single one.
+def test_namespace_is_not_declared_twice(written):
+    root = written.read("3D/3dmodel.model").decode()
+    ET.fromstring(root)
+    assert root.count("xmlns:p=") == 1
+
+
+# What was put in comes back byte for byte.
+def test_content_types_member_is_copied_unchanged(written):
+    assert written.read("[Content_Types].xml") == _CONTENT_TYPES.encode()

@@ -269,3 +269,98 @@ def test_thin_fraction_passes_a_wall_one_voxel_over_the_limit():
     s = np.zeros((40, 40, 3), dtype=bool)
     s[5:35, 10:15, :] = True  # 5 px = 0.5 mm wall
     assert layer_thin_fraction(s, 1e-4, 4e-4).max() == pytest.approx(0.0)
+
+
+# --- Added by the kept-code work, 2026-12-19 (plan section 2.8). Expected values are hand arithmetic or
+# closed forms, stated above each test; none was taken from the code's output. ---
+
+# A 2 × 2 × 2 box with twelve outward triangles; vertex index = 4·ix + 2·iy + iz.
+_CUBE_V = np.array([[x, y, z] for x in (0.0, 2.0) for y in (0.0, 2.0) for z in (0.0, 2.0)])
+_CUBE_F = np.array(
+    [[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1],
+     [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]]
+)  # fmt: skip
+
+
+# Hand count: 2 pitches of margin put the first sample at 0 − 2·0.5 = −1; samples every 0.5 from −1 to
+# (1, 2, 3) + 1 are 3/0.5 + 1 = 7, 4/0.5 + 1 = 9 and 5/0.5 + 1 = 11.
+def test_grid_for_points_origin_and_shape():
+    grid = grid_for_points(np.array([[0.0, 0.0, 0.0], [1.0, 2.0, 3.0]]), 0.5, pad_voxels=2)
+    assert (grid.lo.tolist(), grid.shape, grid.pitch) == ([-1.0, -1.0, -1.0], (7, 9, 11), 0.5)
+
+
+# The class's own definition, lo + i·pitch: −1 + (1, 2, 4)·0.5 = (−0.5, 0, 1).
+def test_grid_points_are_origin_plus_index_times_pitch():
+    grid = VoxelGrid(lo=np.full(3, -1.0), pitch=0.5, shape=(7, 9, 11))
+    assert grid.points(np.array([[1, 2, 4]])).tolist() == [[-0.5, 0.0, 1.0]]
+
+
+# The stated encoding, 1 + round(ρ·254): 0 → 1, 0.5 → 1 + 127 = 128, 1 → 255. Known quantisation
+# (4_geometry_print.md §3.5): 0.499·254 = 126.746 rounds to 127, so 0.499 shares the code of 0.5.
+@pytest.mark.parametrize(("rho", "code"), [(0.0, 1), (0.5, 128), (1.0, 255), (0.499, 128)])
+def test_density_code_is_one_plus_round_of_rho_times_254(rho, code):
+    nodes = np.array([[0, 0, 0], [4, 0, 0], [0, 4, 0], [0, 0, 4]], dtype=float)
+    grid = VoxelGrid(lo=np.zeros(3), pitch=1.0, shape=(5, 5, 5))
+    out = rasterize_tets(nodes, np.array([[0, 1, 2, 3]]), np.array([rho]), grid)
+    assert out[1, 1, 1] == code  # (1, 1, 1) is inside the tetrahedron: 1 + 1 + 1 < 4
+
+
+# A layer with no solid has no thin area: 0. Its 0.3 mm-wall neighbours are all thin (1), as the
+# existing sub-nozzle test establishes.
+def test_thin_fraction_of_an_empty_layer_is_zero():
+    s = np.zeros((40, 40, 3), dtype=bool)
+    s[5:35, 10:13, 0] = True
+    s[5:35, 10:13, 2] = True
+    assert layer_thin_fraction(s, 1e-4, 4e-4).tolist() == [1.0, 0.0, 1.0]
+
+
+def _blurred_box_and_stray_voxel():
+    """A 7 × 20 × 20 voxel box (x samples 5…11) and one stray voxel alone in the x-slab 16…32."""
+    s = np.zeros((40, 30, 30), dtype=bool)
+    s[5:12, 5:25, 5:25] = True
+    s[26, 15, 15] = True
+    grid = VoxelGrid(lo=np.zeros(3), pitch=1.0, shape=s.shape)
+    return solid_surface_mesh(s, grid, slab=16, smooth_sigma_vox=0.6)
+
+
+# Gaussian σ = 0.6: centre weight 1 / (1 + 2·e^(−1/0.72) + 2·e^(−4/0.72)) = 0.664, so a lone voxel
+# blurs to 0.664³ = 0.29 < 0.5 and leaves no surface. A flat face blurs to 0.5 ± 0.332 on the two
+# samples either side of it, so the box's faces stay half a pitch outside its end samples: 4.5 and 11.5.
+def test_blurred_single_voxel_slab_is_skipped():
+    v, _f = _blurred_box_and_stray_voxel()
+    assert (v[:, 0].min(), v[:, 0].max()) == pytest.approx((4.5, 11.5), abs=1e-3)
+
+
+# Volume 7·20·20 = 2800. The blur rounds the 4·(7 + 20 + 20) = 188 voxels of edge by about 0.34 voxel²
+# each (hand estimate from the blurred corner values 0.69, 0.14, 0.03): about 2.3 %, hence 3 %.
+def test_blurred_box_keeps_its_volume_beside_a_skipped_slab():
+    v, f = _blurred_box_and_stray_voxel()
+    assert mesh_volume(v, f) == pytest.approx(2800.0, rel=0.03)
+
+
+def _box_on_sample_planes():
+    """A 20 × 10 × 2.5 mm box with every face on a sample plane of a 0.1 mm grid, rasterized and meshed."""
+    nodes, tets = _box_tets(np.zeros(3), np.array([20.0, 10.0, 2.5]) * MM, (4, 2, 1))
+    grid = grid_for_points(nodes, 0.1 * MM)
+    solid = rasterize_tets(nodes, tets, np.ones(len(tets)), grid) >= 128
+    return solid_surface_mesh(solid, grid)
+
+
+# Known limitation (4_geometry_print.md §3.5): samples on a face count as inside, and the 0.5 surface
+# of a 0/1 field lies half a pitch beyond the last inside sample, so each dimension gains one pitch.
+def test_face_on_a_sample_plane_gains_one_voxel_known_limitation():
+    v, _f = _box_on_sample_planes()
+    assert np.ptp(v, axis=0) == pytest.approx(np.array([20.1, 10.1, 2.6]) * MM, abs=1e-3 * MM)
+
+
+# By hand, for sides a, b, c and pitch p: abc + (ab + bc + ca)·p (half-pitch face slabs)
+# + 4(a + b + c)·p²/8 (edge prisms) + 8·p³/48 (corner tetrahedra) = 500 + 27.5 + 0.1625 + 0.0002
+# = 527.6627 mm³, 1.0553 of the true 500.
+def test_box_on_sample_planes_encloses_the_one_voxel_larger_volume():
+    v, f = _box_on_sample_planes()
+    assert mesh_volume(v, f) == pytest.approx(527.6627 * MM**3, rel=1e-4)
+
+
+# 2³ = 8, from twelve hand-wound outward triangles.
+def test_mesh_volume_of_a_two_unit_cube():
+    assert mesh_volume(_CUBE_V, _CUBE_F) == pytest.approx(8.0)

@@ -7,6 +7,7 @@ round-trip, and the dedupe-by-design-hash merger helper.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -271,3 +272,13 @@ def test_schema_version_is_2() -> None:
 
 def test_default_hash_precision_is_6() -> None:
     assert DEFAULT_HASH_PRECISION == 6
+
+
+# --- Added by the kept-code work, 2026-12-19 (plan section 2.11). ---
+
+
+def test_design_hash_is_blake2b_of_the_canonical_json() -> None:
+    """The documented recipe, done with hashlib: floats rounded to 6 places (0.1 + 0.2 → 0.3), keys
+    sorted, JSON text hashed with a 12-byte blake2b."""
+    expected = hashlib.blake2b(b'{"a": 0.3, "b": [1, 2.5]}', digest_size=12).hexdigest()
+    assert design_hash({"b": [1, 2.5], "a": 0.1 + 0.2}) == expected

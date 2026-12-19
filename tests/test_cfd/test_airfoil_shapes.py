@@ -175,3 +175,40 @@ def test_polyline_traverses_around_airfoil_monotonically() -> None:
             f"lower-surface traversal not monotonic at index {i}: "
             f"x[{i}]={pts[i][0]:.4f}, x[{i+1}]={pts[i+1][0]:.4f}"
         )
+
+
+# --- Added by the kept-code work, 2026-12-19 (plan section 2.10). Expected values are the four-digit
+# thickness polynomial worked by hand (closed trailing edge, last coefficient −0.1036), not code output. ---
+
+
+# 0.6·(0.2969·√0.3 − 0.1260·0.3 − 0.3516·0.09 + 0.2843·0.027 − 0.1036·0.0081)
+# = 0.6·(0.1626188 − 0.0378 − 0.031644 + 0.0076761 − 0.0008392) = 0.6·0.1000118 = 0.0600071.
+# (The published table's 6.002 % is the open-edge −0.1015 form, 0.00001 higher.)
+def test_half_thickness_at_30_percent_chord() -> None:
+    assert naca0012_y(0.3) == pytest.approx(0.0600071, abs=5e-8)
+
+
+# Area = 2·∫y dx = 2·0.6·(0.2969·⅔ − 0.1260/2 − 0.3516/3 + 0.2843/4 − 0.1036/5)·c² = 0.081706·c²;
+# for c = 2, 0.326824. A polygon inscribed in the convex outline falls short by at most
+# (longest side)²/12 · 2π ≈ 8e-6·c², hence the tolerance.
+def test_enclosed_area_is_0_081706_chord_squared() -> None:
+    pts = airfoil_polyline(400, chord=2.0)
+    twice = sum(
+        x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1], strict=True)
+    )
+    assert abs(twice) / 2.0 == pytest.approx(0.326824, abs=4e-5)
+
+
+# The docstring's count: n points per surface, the leading and trailing edge shared: 2·50 − 2 = 98,
+# all distinct.
+def test_polyline_has_2n_minus_2_points() -> None:
+    pts = airfoil_polyline(50)
+    assert (len(pts), len(set(pts))) == (98, 98)
+
+
+# Near the nose y ≈ (t/0.2)·0.2969·√x, a parabola of radius y²/2x = (t/0.2)²·0.2969²/2 = 1.1019·t²
+# (the standard four-digit value) = 0.015867 for t = 0.12. At x = 1e-10 the next term changes it by
+# under 1e-5 of itself.
+def test_leading_edge_radius_is_1_1019_t_squared() -> None:
+    x = 1e-10
+    assert naca0012_y(x) ** 2 / (2.0 * x) == pytest.approx(0.015867, abs=1e-6)

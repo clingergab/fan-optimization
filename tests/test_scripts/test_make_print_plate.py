@@ -52,3 +52,15 @@ def test_main_writes_twelve_copies(project, tmp_path, capsys):
     rc = make_print_plate.main(["--project", str(project), "--out", str(tmp_path / "o.3mf")])
     rep = json.loads(capsys.readouterr().out)
     assert rc == 0 and rep["copies"] == 12 and len(rep["ear_points_object_mm"]) == 3
+
+
+# --- Added by the kept-code work, 2026-12-19 (plan section 2.9). ---
+
+
+# What was asked for: --copies 5 gives five build items in the written project and five rows reported.
+def test_copies_argument_sets_the_number_of_rows(project, tmp_path, capsys):
+    out = tmp_path / "five.3mf"
+    make_print_plate.main(["--project", str(project), "--out", str(out), "--copies", "5"])
+    root = zipfile.ZipFile(out).read("3D/3dmodel.model").decode()
+    rep = json.loads(capsys.readouterr().out)
+    assert (len(re.findall(r"<item\b", root)), len(rep["row_y_mm"]), rep["copies"]) == (5, 5, 5)
