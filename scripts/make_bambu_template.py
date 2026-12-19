@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Have Bambu Studio export a project (.3mf) for a printer / process / filament from its system presets.
 
-The result is a template for :func:`fanopt.geometry.bambu_3mf.write_bambu_project` (``--template`` of
-``build_print_blades.py``): Bambu Studio itself writes every printer-specific setting, so a printer with a
-different layout (e.g. the two-nozzle H2C) gets a consistent project rather than values patched onto
-another printer's. Any model works as ``--model``; the blade build replaces it.
+The result is a template for :func:`fanopt.geometry.bambu_3mf.write_bambu_project`: Bambu Studio itself
+writes every printer-specific setting, so a printer with a different layout (e.g. the two-nozzle H2C)
+gets a consistent project rather than values patched onto another printer's. Any model works as
+``--model``; ``write_bambu_project`` replaces it.
 
-    python3 scripts/make_bambu_template.py --model print_ready/P2C_blade_00_rebuilt.3mf \\
+    python3 scripts/make_bambu_template.py --model any_model.3mf \\
         --machine "Bambu Lab H2C 0.4 nozzle" --process "0.20mm Standard @BBL H2C" \\
-        --filament "Generic PETG @BBL H2C 0.4 nozzle" --out print_ready/rebuild/H2C_petg_template.3mf
+        --filament "Generic PETG @BBL H2C 0.4 nozzle" --out H2C_template.3mf
 """
 
 from __future__ import annotations

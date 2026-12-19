@@ -4,17 +4,17 @@ Turns a raw tet mesh of the blade solid into the arrays SIMP needs:
 
 - **element centroids + volumes** (unstructured — tets have unequal volume, which the
   volume-weighted OC and density filter must respect);
-- a **frozen mask** — the aero skin (a shell of fixed thickness on the top/bottom panel
-  faces) is ``ρ ≡ 1`` and OUT of the design set, so TO can never punch a hole through the
-  air-pushing surface. The carvable design region is everything else (rib + interior);
+- a **frozen mask** — elements within a fixed distance of given surface points are
+  ``ρ ≡ 1`` and OUT of the design set, so the optimizer can never remove them. The
+  carvable design region is everything else;
 - a **density filter** (unstructured cone filter — the anti-checkerboard regularizer);
-- a **per-element material orientation** field mapping the transversely-isotropic PETG
-  frame (weak build axis = blade **width/tangential**) onto each element of the curved
-  surface-of-revolution. A cheaper single global frame is offered for a v1 approximation.
+- a **per-element material orientation** field mapping a transversely-isotropic material
+  frame (weak axis = tangential) onto each element of a body of revolution about an
+  axis. A single global frame is also offered.
 
 Pure numpy + scipy.spatial (KDTree) — no mesh library, no FEA dependency; every function
-takes plain arrays so it is testable on a hand-built element set. The blade's CAD frame
-has the pin on **+z**, radial extent about **+x**, thickness/bow along **z**.
+takes plain arrays so it is testable on a hand-built element set. The default revolution
+axis is **+z**.
 """
 
 from __future__ import annotations
@@ -41,14 +41,14 @@ _PIN_AXIS = np.array([0.0, 0.0, 1.0])
 class DesignDomain:
     """Everything SIMP needs about one blade mesh's element field.
 
-    ``frozen_mask`` (aero skin, always solid) and ``design_mask`` (carvable) partition the
-    elements; ``support_node_ids`` are clamped (the hub/pivot boss); ``material_frames`` is
+    ``frozen_mask`` (always solid) and ``design_mask`` (carvable) partition the
+    elements; ``support_node_ids`` are clamped; ``material_frames`` is
     the per-element rotation (material→global) for the orthotropic stiffness.
     """
 
     element_centroids: np.ndarray  # (n, 3)
     element_volumes: np.ndarray  # (n,)
-    frozen_mask: np.ndarray  # (n,) bool — aero skin, ρ≡1, non-design
+    frozen_mask: np.ndarray  # (n,) bool — ρ≡1, non-design
     design_mask: np.ndarray  # (n,) bool — carvable
     support_node_ids: np.ndarray  # (k,) int
     material_frames: np.ndarray | None = None  # (n, 3, 3) or None
@@ -133,12 +133,11 @@ def build_density_filter_unstructured(
 def classify_frozen_skin(
     element_centroids: np.ndarray, aero_surface_points: np.ndarray, skin_thickness_m: float
 ) -> np.ndarray:
-    """Boolean mask of elements within ``skin_thickness_m`` of the aero surface.
+    """Boolean mask of elements within ``skin_thickness_m`` of the given surface points.
 
-    These form the frozen (always-solid) skin that keeps the air-pushing faces intact;
-    the complement is the carvable design region. Distance is to the nearest supplied
-    aero-surface point (the mesher passes the top/bottom panel facet nodes — NOT the rib
-    flanks or hub, so only the true aero skin is frozen).
+    These form the frozen (always-solid) skin; the complement is the carvable design
+    region. Distance is from the element centroid to the nearest point of
+    ``aero_surface_points``; which surface points are passed is the caller's choice.
     """
     tree = cKDTree(aero_surface_points)
     dist, _ = tree.query(element_centroids)
@@ -179,7 +178,7 @@ def revolution_material_frames(centroids: np.ndarray, pin_axis: np.ndarray = _PI
     degenerate = (norm[:, 0] == 0.0)
     radial = np.where(norm == 0.0, np.array([1.0, 0.0, 0.0]), radial / np.where(norm == 0.0, 1.0, norm))
     frames = np.stack([_frame_from_radial(r, pin) for r in radial])
-    if degenerate.any():  # pragma: no cover - blade elements are all at r ≥ HUB_RADIUS
+    if degenerate.any():  # pragma: no cover - a centroid exactly on the axis; V1's meshes had none
         frames[degenerate] = global_material_frame(pin_axis=pin)
     return frames
 
@@ -187,11 +186,10 @@ def revolution_material_frames(centroids: np.ndarray, pin_axis: np.ndarray = _PI
 def global_material_frame(
     radial_dir: np.ndarray = np.array([1.0, 0.0, 0.0]), pin_axis: np.ndarray = _PIN_AXIS
 ) -> np.ndarray:
-    """Single material frame (v1 approximation): weak axis = width at the blade centreline.
+    """Single material frame for every element: weak axis = width at ``radial_dir``.
 
-    Exact only where the local radial equals ``radial_dir`` (θ = 0); drifts by the blade
-    half-angle at the tangential edges. Cheaper than the per-element field and adequate for
-    a first structural pass.
+    Exact only where the local radial equals ``radial_dir`` (θ = 0); off by the angle
+    from it elsewhere. Cheaper than the per-element field.
     """
     pin = np.asarray(pin_axis, dtype=float)
     pin = pin / np.linalg.norm(pin)

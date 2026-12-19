@@ -1,9 +1,10 @@
-"""Linear-elastic FEA of the blade solid with per-element anisotropic PETG stiffness.
+"""Linear-elastic tetrahedral FEA with a per-element 6×6 stiffness.
+
+Frozen (ADR-0013 decision 3): linear tetrahedra are too stiff in bending.
 
 Assembles and solves ``K u = f`` on the tet mesh using scikit-fem, with each element
-carrying its own rotated transversely-isotropic stiffness (the weak build axis follows
-the blade's local width). Precomputes the strain-displacement operator and per-element
-base stiffness in a reusable :class:`FeaModel` so the SIMP loop can re-assemble
+carrying its own rotated stiffness. Precomputes the strain-displacement operator and
+per-element base stiffness in a reusable :class:`FeaModel` so the SIMP loop can re-assemble
 ``K(ρ) = Σ ρ_e^p K_e`` cheaply each iteration and read per-element strain energies (the
 compliance sensitivity) and stresses (the yield / weak-Z constraint).
 
@@ -24,7 +25,7 @@ from skfem.helpers import sym_grad
 from fanopt.topopt.material import rotate_stiffness
 
 try:
-    _LIBC = ctypes.CDLL("libc.so.6")  # glibc (Linux/Colab): lets us return freed pages to the OS
+    _LIBC = ctypes.CDLL("libc.so.6")  # glibc (Linux): lets us return freed pages to the OS
 except OSError:  # pragma: no cover - non-glibc (macOS/Windows) frees via the native allocator
     _LIBC = None
 

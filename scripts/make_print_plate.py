@@ -5,9 +5,9 @@ The blades lie in parallel rows (each standing on its edge, as in the source pro
 bed region both H2C nozzles reach; each gets ``--ears`` small round brims along its bed edge (both ends
 plus evenly between) instead of a full brim. The output is a new project; it never overwrites.
 
-    python3 scripts/make_print_plate.py \\
-        --project print_ready/P2C_blade_00-FLAT-CONTROL_2026-11-25_..._PLA-15pct.3mf \\
-        --copies 12 --out print_ready/H2C_plate12_00-FLAT-CONTROL_2026-11-26_brim-ears.3mf
+    python3 scripts/make_print_plate.py --project blade.3mf --copies 4 --out plate_of_4.3mf
+
+``--copies`` has no default: the number of blades must be given.
 """
 
 from __future__ import annotations

@@ -1,13 +1,14 @@
-"""SIMP material interpolation, density filter, and OC update for the rib TO
-(report-final.md §3.1.1 / §3.1.4).
+"""SIMP material interpolation, density filter, and OC update.
 
-- ``simp_modulus`` — ``E_eff(ρ) = E_min + ρ^p (E0 − E_min)`` (§3.1.1).
+Frozen, kept for benchmarks only (ADR-0013 decision 3).
+
+- ``simp_modulus`` — ``E_eff(ρ) = E_min + ρ^p (E0 − E_min)``.
 - ``build_density_filter`` — row-normalized linear (cone) filter of radius
   ``r_min`` so the physical density ``ρ̃ = Hs · x`` is mesh-independent and
-  checkerboard-free (§3.1.4).
+  checkerboard-free.
 - ``oc_update`` — optimality-criteria design update with a bisection on the
   Lagrange multiplier to hit the volume target, respecting the ``active`` /
-  ``preserved`` masks (§9.2).
+  ``preserved`` masks.
 
 All arrays are ``(nely, nelx)`` unless noted; the filter works on the flattened
 grid (C order).
@@ -103,7 +104,7 @@ def oc_update(
     # are scale-invariant. Without this, a low-compliance problem (e.g. a stiff panel
     # under light load) has its true multiplier fall below l1 and the bisection
     # saturates → garbage update. Normalizing leaves the result identical whenever the
-    # un-normalized bisection already bracketed correctly (so the rib TO is unchanged).
+    # un-normalized bisection already bracketed correctly.
     bmax = b.max()
     if bmax > 0.0:
         b = b / bmax
@@ -142,7 +143,7 @@ def oc_update_unstructured(
     the OC ratio and the volume constraint weight each element by ``volumes[e]`` (a plain
     element count would bias material toward the small tets). ``x``/``dc``/``volumes`` are
     flat ``(n,)``; ``dc = ∂C/∂x`` (already filter-chained). ``design_mask`` is the carvable
-    set — non-design elements (the frozen aero skin) keep their current value. The
+    set — non-design elements keep their current value. The
     bisection finds the Lagrange multiplier so the **filtered physical** volume
     ``Σ V_e ρ̃_e`` over the design region hits ``volfrac · Σ_design V_e``.
 

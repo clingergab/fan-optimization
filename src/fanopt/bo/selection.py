@@ -61,7 +61,7 @@ def select_diverse(
 
 @dataclass(frozen=True)
 class FidelityAgreement:
-    """Does coarse-3D preserve the fine-3D ranking? (paired over the same designs)."""
+    """Rank agreement between two evaluations of the same designs."""
 
     n: int
     kendall_tau: float | None
@@ -72,11 +72,10 @@ class FidelityAgreement:
 def ranking_agreement(
     coarse: np.ndarray, fine: np.ndarray, *, tau_threshold: float = 0.7
 ) -> FidelityAgreement:
-    """Kendall τ / Spearman ρ between coarse- and fine-3D values over the same designs.
+    """Kendall τ / Spearman ρ between two evaluations of the same designs.
 
-    ``ranking_preserved`` is ``True`` iff ``τ ≥ tau_threshold`` — i.e. the cheap tier orders
-    designs closely enough to drive the BO and let the fine tier confirm. Non-finite pairs
-    (a diverged eval at either fidelity) are dropped; ``None`` if fewer than 2 pairs remain.
+    ``ranking_preserved`` is ``True`` iff ``τ ≥ tau_threshold``. Non-finite pairs are
+    dropped; ``None`` if fewer than 2 pairs remain.
     """
     c = np.asarray(coarse, dtype=float)
     f = np.asarray(fine, dtype=float)

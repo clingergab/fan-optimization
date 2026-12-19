@@ -375,6 +375,16 @@ Left alone [J]: `geometry/bambu_3mf.py`, `geometry/voxel_mesh.py`, `geometry/thi
 `physical/mass_properties.py` say "blade" as a generic word and name nothing retired.
 `.github/workflows/tests.yml` and `pyproject.toml` comments are in section 5.
 
+**Done 2026-12-19, source files and scripts.** Every row above except the `bo/backbone.py` and
+`cfd/correlation.py` rows (corrected with those modules' own changes) and the test-file rows (3.13):
+14 files under `src/fanopt/` and the 2 scripts. Comments and docstrings only: for each file the syntax
+tree with docstrings removed is identical before and after (two files, `cfd/airfoil_shapes.py` and
+`utils/ledger.py`, also changed the bare string that documents a module constant, which is a statement
+with no effect). The first line of each script's docstring, which is its `--help` description, is
+unchanged. Beyond the table: `geometry/to_stl.py` now reads "Binary STL writer" (3.6 landed);
+`fab_noise.py`'s function docstring no longer speaks of "the three blades" (the gate went with 3.8); and
+the reason beside `design_domain.py`'s one `pragma: no cover` no longer names a removed constant.
+
 **Section 2 in numbers.** 100 new tests (315 → 415 collected, one of them expected to fail by design),
 one small test-support reader, and comment-only edits to 14 source files and 2 scripts. Expected
 per-module line coverage afterwards: `bo/backbone.py` about 98 % (the two lines left are the trust-region
