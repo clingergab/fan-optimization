@@ -143,7 +143,7 @@ source, see the comments in the file). On the same mesh and motion as the three-
 | Peak force across the face | 47.4 mN | **8.1 mN** |
 | Mean absolute force across the face | 28.5 mN | 5.0 mN |
 | Mean force across the face over the cycle | 1.0 mN | 0.2 mN |
-| Mean force along the blade (negative = air pushed toward the tip) | −3.4 mN | **−1.1 mN** |
+| Mean force on the blade in the forward direction, room frame (negative = air pushed forward; see the correction in the next section) | −3.4 mN | **−1.1 mN** |
 | Inner iterations per step | 53–59 of 60, target not met | median 28, target met on every step |
 | Time for one cycle | about 75 minutes | about 15 minutes |
 
@@ -176,6 +176,63 @@ added mass by a factor of three.
 solver's 3D code as a thin slab) is running. No 3D run has been repeated on a finer mesh. No blade here
 is the printed blade: a mesh of the real flat-blade outline in a larger domain is built
 (`blade3d/make_flat_blade_mesh.py`) and running. Nothing has been compared with a measurement of a fan.
+
+## Result: the real flat-blade outline, and the longer plate checks (2026-12-19, afternoon)
+
+**1. The plate check over 20 cycles is less flattering than over five.** Same 2D solver check as point 4
+above (not design data), run for 20 cycles at two stroke sizes; cycles 2–19 used, coefficients by the
+same Fourier averaging as the published table:
+
+| | C_d, run | C_d, published | Added mass, run | Added mass, published |
+|---|---|---|---|---|
+| KC 5 | **7.66** (least-squares fit 7.50, sd 1.11 between cycles, standard error 0.26) | 7.06, 7.25 | **1.74** (sd 0.80, s.e. 0.19) | 2.12, 2.17 |
+| KC 10 | **5.02** (fit 4.89, sd 0.73, s.e. 0.17) | 4.61, 4.43 (KC 10.3, 10.5) | **1.31** (sd 0.60, s.e. 0.14) | 2.08, 2.25 |
+
+Drag is 6–13 % above the experiment at both stroke sizes and follows its fall with stroke size. The
+added-mass coefficient is low: by about 20 % at KC 5 and about 40 % at KC 10. **The five-cycle value of
+2.12 reported above matched by luck of a short sample; it is withdrawn.** At KC 10 the added-mass part is
+about a quarter of the drag part of the force, so it is poorly determined by a fit and matters little to
+the peak force, but the gap is not explained. Candidates, none tested: a 2D laminar run against a water
+experiment whose wake is three-dimensional; the coarse mesh; the experiment's different viscosity
+parameter. The compressible set-up's errors were of a different order (drag +30 %, added mass ×3).
+
+**2. The same plate through the solver's 3D code.** The 2D plate mesh extruded into a thin slab of prisms
+with symmetry faces (`known_answer/make_plate_slab_mesh.py`), six cycles. Until the wake turns irregular
+the 3D and 2D force histories agree to about 1 % (step 300: 22.17 against 22.45 mN per metre of span;
+first-cycle peak 49.1 against 49.3). After that the two diverge cycle by cycle, as two runs of an
+irregular flow do; over the same cycles 2–5 the mean C_d is 6.68 in 3D and 6.70 in 2D. The solver's 3D
+path reproduces its 2D path.
+
+**3. The real flat-blade outline** (220 mm, 12 → 51 mm wide, 2.5 mm thick, one blade alone, sphere of
+1.2 m radius, 186,688 cells, 2 mm cells at the blade; `blade3d/make_flat_blade_mesh.py`,
+`runs/g_blade/inc_h2.0`). Incompressible set-up, three cycles of the same ±40°, 0.5 s swing.
+
+| | Cycle 1 | Cycle 2 | Cycle 3 |
+|---|---|---|---|
+| Peak force across the face | (start-up) | 17.06 mN | 17.04 mN |
+| Peak torque about the pin | (start-up) | 2.73 mN·m | 2.72 mN·m |
+| Mean force on the blade in the forward direction, room frame | −2.55 mN | −2.10 mN | −2.08 mN |
+| Mean power the blade puts into the air | | 11.4 mW | 11.3 mW |
+
+- **The cycles repeat** to 0.1 % in peak force and 1 % in the mean forward force.
+- **Per-step convergence:** median 54 inner iterations of 60 allowed; no step hit the cap.
+- **Against the hand estimate.** For this outline the strip estimate is F = 6.62e-3 × C_d newtons
+  (∫ r² c dr = 1.464e-4 m⁴, peak angular speed 8.77 rad/s), so 17 mN means an effective C_d of 2.6.
+  Published 2D plate values at the stroke-to-width ratios along this blade are about 3.5 to 5; a blade
+  with a free tip and free edges should come out lower. Within the 2× of the go criterion.
+- **The force is drag-like:** the part in step with speed has amplitude 18.5 mN, the part in step with
+  acceleration 6.1 mN.
+- **The force across the face averages to nearly nothing over a cycle** (−0.04 mN), as it must for a flat
+  blade swung evenly both ways.
+
+**4. A correction to "force along the blade".** SU2 reports forces in the room's fixed axes, not the
+blade's. Turned into the blade's own axes, the force *along* the blade is tiny: peak 0.31 mN, mean
+−0.09 mN. The −2.1 mN mean forward force is real, but it is not air dragged along the blade toward the
+tip. It is the pressure on the faces: the blade pushes hardest on the air when it is tilted away from its
+middle position, and that push has a forward part that does not cancel between the two strokes. Earlier
+sections of this file that say "along the blade" mean this room-frame forward force. Per blade the air
+is pushed forward with about 2.1 mN on average, at a cost of about 11 mW; neither number is yet checked
+on a finer mesh or against a measurement.
 
 ## Still to do
 
