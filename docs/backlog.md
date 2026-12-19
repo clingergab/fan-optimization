@@ -11,7 +11,7 @@ built from an entry here. An idea becomes work only through an accepted ADR (`CL
 of work is the roadmap's. Where an entry and [`direction.md`](direction.md) disagree, `direction.md` wins.
 
 **How to read an entry.** Each says what the idea is, why it may matter, and which decision picks it up.
-"Source" points to the lines of the old files (**P** = `V2_plan.md`, **B** = `V2_backlog.md`, line numbers
+"Source" points to the lines of the old files in `docs/archive/` (**P** = `V2_plan.md`, **B** = `V2_backlog.md`, line numbers
 as at commit `cc8ab00`) where the fuller original text is. Row letters (B2, C1 …) are rows of ADR-0014;
 a row is a decision only where `direction.md` marks it Decided. Where a sentence is Claude's reasoning
 and not in the source, it says so.

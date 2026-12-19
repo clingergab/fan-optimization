@@ -4,10 +4,9 @@ This file is binding instruction for Claude Code working in this repo. Read it
 before any session. It is the source of truth for **how** work is done here:
 how decisions are recorded, and how code is written, tested and shipped.
 **What** the project builds is decided in ADRs (`docs/adr/`), summarised in
-`docs/direction.md`, and will be planned in `docs/roadmap.md`. That file does
-not exist yet (it is to be written under ADR-0013, decision 15, and takes
-effect when the operator accepts it); until then the "Order of work" section
-of `docs/direction.md` stands in. The stage table in
+`docs/direction.md`, and ordered in `docs/roadmap.md` (the roadmap of
+ADR-0013, decision 15, accepted by the operator on 2026-12-19). The stage
+table in
 `docs/research/architecture_review_2026-12-18/README.md` is a review's
 proposal and is not in force.
 
@@ -79,10 +78,9 @@ Whether the pivot pin may be a non-printed part has not been asked (ADR-0014 A9)
   line in five knobs. Read
   `docs/research/architecture_review_2026-12-18/README.md` before relying on
   any V1 ranking, the `J_fan` objective, or `data/campaign_trapezoid/`.
-- **The next stage of work** (operator, 2026-12-19; ADR-0014 F9): before
-  anything new is built, the kept code is brought back to the testing
-  requirements — 80 % or more coverage, and code that passes its tests rather
-  than tests bent to pass the code.
+- **The kept code meets the testing requirements** (ADR-0014 F9; done
+  2026-12-19): more than 80 % of lines and branches on every file, the six
+  named fixes of ADR-0013 made, and the checks run on every pull request.
 - **Open until its ADR is accepted** — do not write code that assumes an answer
   (the full list is ADR-0014's "Open" section):
   - the objective definition (how wind and effort are combined; how far from
@@ -96,11 +94,11 @@ Whether the pivot pin may be a non-printed part has not been asked (ADR-0014 A9)
   - the simulation regime and its validation against printed fans;
   - the design parameterization, the optimizer and the surrogate models;
   - whether and when a swing rig is built (deferred by the operator).
-- `docs/roadmap.md` does not exist yet (ADR-0013, decision 15); the "Order of
-  work" section of `docs/direction.md` stands in until the operator accepts a
-  roadmap. `docs/V2_plan.md` and `docs/V2_backlog.md` predate the review, are
-  superseded, and move to `docs/archive/` when the roadmap is accepted. The V1
-  plan is `docs/archive/report-final.md` and is history.
+- **The order of work is `docs/roadmap.md`** (accepted by the operator on
+  2026-12-19). The project is in its stage 1, facts. Ideas for later
+  decisions are listed in `docs/backlog.md`, which is not a plan. The old V2
+  plan and backlog are in `docs/archive/`; the V1 plan is
+  `docs/archive/report-final.md`. All three are history.
 
 ## 2. Stack
 
@@ -405,11 +403,10 @@ If any of 1, 2, 4 or 5 fails, the work is not done. Fix and re-verify.
   proposed. Claude
   edits it only to record what the operator decided, in the same change as
   the ADR (§7.7); never to change a decision on its own.
-- `docs/roadmap.md` is the roadmap, once it has been written and the operator
-  has accepted it (ADR-0013, decision 15). It does not exist yet; until then
-  the "Order of work" section of `docs/direction.md` stands in, and holds only
-  what is decided or delegated. Claude edits either only to record what the
-  operator decided or asked for; never to change a decision on its own.
+- `docs/roadmap.md` is the roadmap (ADR-0013, decision 15), accepted by the
+  operator on 2026-12-19. Claude edits it only to record what the operator
+  decided or asked for, and to mark a stage's state with its evidence; never
+  to change the order or a stage's conditions on its own.
 - **Nothing under `docs/archive/` is edited.** It holds the V1 plans
   (`report-final.md` among them), the V1 process documents, the retired audit
   catalogue and withdrawn data, as they were when archived.
@@ -562,7 +559,7 @@ file. These rules cover what lies between sessions.
 | A physical measurement or spike result | `docs/phase_logs/` |
 | A research or review report | `docs/research/<topic>_<date>/` |
 | An idea for later, or a candidate for a decision still to come | `docs/backlog.md` (a list, not a plan; nothing is built from it without an ADR) |
-| The stages of work | `docs/roadmap.md` (to be written; the operator accepts it and its changes, §7.3). Until then, the "Order of work" section of `docs/direction.md` |
+| The stages of work | `docs/roadmap.md` (the operator accepts its changes, §7.3) |
 | A change to the direction | An ADR first, then `docs/direction.md` in the same change (§7.7) |
 | A document that no longer describes current work | `docs/archive/`, by `git mv`, keeping its name |
 | A rejected, superseded or retired ADR | `docs/adr/retired/`, by `git mv`, keeping its name |
