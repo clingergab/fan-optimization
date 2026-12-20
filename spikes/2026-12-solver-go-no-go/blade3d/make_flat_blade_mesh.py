@@ -1,10 +1,12 @@
 """3D mesh of one flat trapezoid blade in a spherical domain.
 
-Usage: python3 make_flat_blade_mesh.py <out.su2> <wall_size_m> [n_blades] [pitch_deg]
+Usage: python3 make_flat_blade_mesh.py <out.su2> <wall_size_m> [n_blades] [pitch_deg] [forward_size_m]
 The blade is the V1 flat blade's outline as measured on the printed fan: 220 mm long, 12 mm wide at
 the pin widening to 51 mm at the tip, 2.5 mm thick. The pin is at the origin, the blade lies along
 +x, its faces are normal to z. It is swung about the y axis. With n_blades > 1 the blades are fanned
 about the z axis by pitch_deg per seam (all in one plane; an idealised fan with no overlap).
+With forward_size_m, a box ahead of the tip (x 0.2 to 0.65 m, |y| < 0.12 m, |z| < 0.2 m) is meshed at
+that size, so that the air stream forward of the fan is resolved.
 Markers: "fan_surface", "farfield".
 """
 
@@ -32,6 +34,7 @@ def main(argv):
     out, wall = argv[1], float(argv[2])
     n = int(argv[3]) if len(argv) > 3 else 1
     pitch = math.radians(float(argv[4])) if len(argv) > 4 else 0.0
+    forward = float(argv[5]) if len(argv) > 5 else None
     gmsh.initialize()
     gmsh.option.setNumber("General.Terminal", 0)
     occ = gmsh.model.occ
@@ -64,6 +67,12 @@ def main(argv):
         f.setNumber(th, "DistMin", d_min)
         f.setNumber(th, "DistMax", d_max)
         fields.append(th)
+    if forward:
+        box = f.add("Box")
+        for key, val in (("VIn", forward), ("VOut", FAR_SIZE), ("XMin", 0.2), ("XMax", 0.65), ("YMin", -0.12),
+                         ("YMax", 0.12), ("ZMin", -0.2), ("ZMax", 0.2), ("Thickness", 0.15)):
+            f.setNumber(box, key, val)
+        fields.append(box)
     both = f.add("Min")
     f.setNumbers(both, "FieldsList", fields)
     f.setAsBackgroundMesh(both)

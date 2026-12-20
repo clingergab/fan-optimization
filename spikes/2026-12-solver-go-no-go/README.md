@@ -234,6 +234,62 @@ sections of this file that say "along the blade" mean this room-frame forward fo
 is pushed forward with about 2.1 mN on average, at a cost of about 11 mW; neither number is yet checked
 on a finer mesh or against a measurement.
 
+## Result: mesh, time step, several blades, and air speed ahead of the tip (2026-12-19 evening, written 2026-12-20)
+
+All on the real flat-blade outline, incompressible set-up, last full cycle of each run.
+
+**1. Finer mesh and smaller time step.**
+
+| Run | Peak force across the face | Peak torque | Mean forward force on the blade | Power into the air |
+|---|---|---|---|---|
+| 2 mm cells at the blade, 187,000 cells (cycle 2) | 17.20 mN | 2.729 mN·m | −2.098 mN | 11.38 mW |
+| 1.25 mm cells, 543,000 cells (cycle 2) | 16.41 mN (−4.6 %) | 2.601 (−4.7 %) | −2.101 (+0.1 %) | 10.84 (−4.7 %) |
+| 2 mm cells, half the time step (cycle 2) | 17.21 mN (+0.1 %) | 2.730 (0.0 %) | −2.097 (0.0 %) | 11.31 (−0.6 %) |
+
+The time step is fine enough. Going to the finer mesh moves the peak force and the power by about 5 % and
+leaves the mean forward force unchanged. **One caveat:** the finer-mesh run and the half-step run reached
+the cap of 60 inner iterations on most steps (median 59), so their per-step target was not met. A third
+cycle of the finer-mesh run with the cap raised to 150 is running to see whether the 5 % is the mesh or
+the convergence.
+
+**2. Three blades together** (`fan3_p12_h2.0.su2`: three flat blades fanned 12° apart about the pin, in
+one plane, fused where they overlap; an idealised fan with closed seams, not a design). A first mesh at
+13.3° left a sliver gap between the tips and the run diverged on its first steps; 12° has no sliver.
+
+| | One blade | Three blades | Ratio |
+|---|---|---|---|
+| Peak force across the face | 17.2 mN | 60.9 mN | 3.54 |
+| Mean forward force (air pushed forward) | 2.10 mN | 7.89 mN | 3.76 |
+| Power into the air | 11.4 mW | 37.0 mW | 3.26 |
+
+Three blades side by side push 25 % more air forward per blade than one blade alone, for 9 % more power
+per blade. **So a single-blade run cannot stand in for a fan:** neighbours change the answer, and in the
+fan's favour. The simulation has to hold the blade in its fan (as `docs/roadmap.md` stage 2 already asks
+of the simulation ADR).
+
+**3. Air speed ahead of the tip** (`blade3d/forward_wind.py`: a fourth cycle of the one-blade run with a
+snapshot every 10 steps; velocity at fixed points in the room, averaged over the cycle).
+
+| Distance past the tip, on the centre line | Mean forward air speed | Mesh spacing there |
+|---|---|---|
+| 10 mm | 0.48 m/s | 15 mm |
+| 30 mm | 0.32 m/s | 17 mm |
+| 80 mm | 0.14 m/s | 23 mm |
+| 180 mm | 0.04 m/s | 39 mm |
+| 280 mm | 0.01 m/s | 57 mm |
+
+There is a steady forward stream; it is about 100 mm wide across the blade's width and spreads up and
+down along the swing. **Its fall-off with distance is not a physical result yet,** for two reasons: the
+run is only four swings from still air, so the stream has not had time to travel (0.1 m/s for 2 s is
+0.2 m); and the mesh out there is far coarser than the stream is wide. A run with a 12 mm mesh in a box
+ahead of the tip, for 12 cycles, is in progress (`runs/g_blade/inc_fwd12_12cyc`) to see how many cycles
+the stream needs to settle and what that costs.
+
+**4. Cost.** Three cycles on the 187,000-cell mesh took 3 h 48 min with four runs sharing the machine;
+alone it is roughly a third of that. Forces repeat from the second cycle, so forces and effort cost
+about an hour per shape for one blade. Wind at a distance will cost several times more, by an amount the
+run in point 3 is to measure.
+
 ## Still to do
 
 1. Three full cycles of the corrected case: done; see "Result: three cycles".
@@ -256,7 +312,36 @@ on a finer mesh or against a measurement.
 
 ## Go / no-go
 
-Not declared. The criteria, as written before the three-cycle run:
+**Claude's reading, 2026-12-20: go for forces and effort; not yet shown for wind at a distance.** The
+decision itself is the simulation ADR's, which the operator accepts or rejects.
+
+Against the criteria written before the three-cycle run:
+
+| Criterion | Result |
+|---|---|
+| Cycles repeat | Yes: 0.1 % in peak force from the second cycle |
+| A flat blade's force across the face averages to about zero | Yes: −0.04 mN against a 17 mN peak |
+| Force in step with speed, within 2× of the strip estimate or published data | Yes: effective C_d 2.6 against 3.5 to 5 for 2D plates; plate check drag 6–13 % above experiment |
+| Does not move when the per-step target is tightened | Yes on the first mesh. Half the time step: no change. Finer mesh: 5 %, with the per-step target not met (being rerun) |
+| Converges per step in under a few hours per design | Yes for forces: about an hour for one blade |
+| Depends on shape more than on solver settings | Not tested: only flat shapes have been run |
+
+**Weak points, and what each needs:**
+
+1. **Wind forward is the objective, and it is the part not shown.** Forces and power come out of two
+   cycles. The stream ahead of the fan needs many cycles and a fine mesh where it travels. Being measured.
+2. **The plate check's added-mass coefficient is 20–40 % low** and unexplained. It is a small part of the
+   force at this blade's stroke, but an unexplained gap in a known-answer check is not acceptable in a
+   test the package will carry (`CLAUDE.md` §5.5). Being rerun on a finer mesh and a smaller time step.
+3. **The compressible set-up that V1 and the first half of this spike used is wrong for this flow** by a
+   factor of several. Settled: the incompressible set-up replaces it.
+4. **One blade is not a fan** (point 2 above): the simulation has to hold several blades.
+5. **Nothing here has been compared with a printed fan.** That is stage 4 of the roadmap and no run can
+   replace it.
+6. **Blade 00 in both orientations** (item 7 of the list above) has not been run: it needs the V1 curved
+   blade rebuilt from the tag `v1-final` as a mesh.
+
+The criteria, as written before the three-cycle run:
 
 **Go** if cycles repeat, the flat blade's signed mean is near zero, the force is drag-phased with a
 magnitude within about 2× of the strip estimate or of published data, and the result does not move when
