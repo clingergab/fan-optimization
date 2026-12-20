@@ -1,0 +1,52 @@
+name: test-change guard
+
+# CLAUDE.md 5.4: an existing test is not bent to fit new code. This run lists every existing test,
+# fixture, helper or test data file that a pull request removes or alters, and fails unless the
+# operator has put the label "test-change-approved" on the pull request. A push made after the
+# label was applied takes the label off again, so an approval covers only what was seen.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: test-change-guard-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: A new push withdraws an earlier approval
+        if: >-
+          github.event.action == 'synchronize' &&
+          contains(github.event.pull_request.labels.*.name, 'test-change-approved')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh pr edit ${{ github.event.pull_request.number }} --repo ${{ github.repository }}
+          --remove-label test-change-approved
+
+      - name: Existing tests removed or altered
+        env:
+          APPROVED: >-
+            ${{ github.event.action != 'synchronize' &&
+            contains(github.event.pull_request.labels.*.name, 'test-change-approved') }}
+        run: |
+          flag=""
+          if [ "$APPROVED" = "true" ]; then flag="--approved"; fi
+          python scripts/check_test_changes.py --base "origin/${{ github.base_ref }}" $flag \
+            | tee -a "$GITHUB_STEP_SUMMARY"
