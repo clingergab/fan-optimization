@@ -106,7 +106,7 @@ Whether the pivot pin may be a non-printed part has not been asked (ADR-0014 A9)
 |---|---|
 | Language | Python 3.11+ |
 | Package layout | `src/fanopt/{bo,cfd,geometry,physical,topopt,utils}/`, importable as `fanopt.*` |
-| Scripts | `scripts/*.py` — flat directory of CLI entry points; **not** a Python package. Two at present: `make_bambu_template.py`, `make_print_plate.py` |
+| Scripts | `scripts/*.py` — flat directory of CLI entry points; **not** a Python package. Three at present: `make_bambu_template.py`, `make_print_plate.py`, `check_test_changes.py` (the check of §5.4) |
 | Tests | `tests/test_<area>/*.py` mirroring `src/fanopt/` + `scripts/` paths |
 | Spikes | `spikes/<yyyy-mm>-<slug>/` — throwaway experiments (§7.5) |
 | Geometry | No blade geometry on `main` (the V1 CadQuery blade is at `v1-final`; the new one waits for the architecture ADR). Gmsh for meshes (`cfd/mesh.py`, `cfd/airfoil_mesh.py`). CadQuery is used by spikes only |
@@ -312,6 +312,37 @@ reference are the right level.
    in test files is import paths (and the test file's own path) only; the
    collected test count is identical before and after; the commit message
    says "move only". Anything beyond that falls under points 1–6.
+8. **A new decision must not break another decision that still stands.**
+   Decisions overlap. When a change made for decision B makes a test fail
+   that protects a different decision A, and A has not been changed by the
+   operator, the work stops there. A's test is not edited, and A's code is
+   not edited to get round it: either one would undo A without anyone having
+   decided to. The report to the operator names the failing test, the
+   decision it protects, and the choices: rework the change so that A still
+   holds, or change A by its own ADR (§7.2). Only the operator chooses.
+9. **A test says what it protects.** A test written to hold a decision names
+   that decision (the ADR, and its row where it has rows) in its docstring or
+   its module's docstring. When an ADR is superseded, the tests that name it
+   are the candidates for change and are listed under point 2; a failing test
+   that names another ADR is a case of point 8. Tests written before this
+   rule (2026-12-20) carry no such name: for them the decision is found from
+   the vetting ledger (§7.6) and the ADR index, and where it cannot be found
+   the test is treated as protecting a decision in force.
+10. **A bug fix starts with a failing test.** The test that reproduces the
+    bug is added in the same change as the fix, and stays.
+11. **The check is automated, and the approval is the operator's.** Every
+    pull request runs `scripts/check_test_changes.py`
+    (`.github/workflows/test-change-guard.yml`). It lists every existing
+    test, fixture, helper and test data file that the branch removes or
+    alters, and every `pragma: no cover` added under `src/` or `scripts/`,
+    and it fails. It passes only when the operator puts the label
+    `test-change-approved` on the pull request; a push made after that takes
+    the label off again. **Claude never applies that label, by any means,**
+    and never edits the check or its workflow in the same pull request as a
+    test change. New tests, imports, comments, docstrings and layout are not
+    findings. The check cannot see everything: a tolerance or reference value
+    that lives in `src/`, a new test that is weak, and changes to the
+    coverage settings are still caught only by points 1–10 and by review.
 
 ### 5.5 Physics checks are tests
 
@@ -579,7 +610,10 @@ file. These rules cover what lies between sessions.
   status line. A merged pull request is not acceptance (§7.2).
 - Don't edit an accepted ADR beyond its status line.
 - Don't change, weaken, skip, rename or delete an existing test to make new
-  code pass (§5.4).
+  code pass (§5.4). When a new decision's change fails a test that protects
+  another decision still in force, stop and report; don't edit that test or
+  the code it protects (§5.4, point 8). Don't apply the
+  `test-change-approved` label (§5.4, point 11).
 - Don't rank designs with, or build on, the V1 simulation results as wind
   data (§1.2).
 - Don't build on a module carried over from V1 that the vetting ledger does
