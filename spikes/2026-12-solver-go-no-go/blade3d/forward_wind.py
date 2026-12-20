@@ -42,8 +42,10 @@ def main(argv):
         spacing[i] = dist[:, 1:].mean(axis=1)
     mean, speed = vel.mean(axis=0), np.linalg.norm(vel, axis=2)
     print(f"{len(files)} snapshots from {argv[1]}")
-    print("    x      y      z   | mean u_x  mean u_y  mean u_z | mean speed  peak speed | node spacing")
-    for p, m, s, h in zip(pts, mean, speed.T, spacing.mean(axis=0)):
+    print(
+        "    x      y      z   | mean u_x  mean u_y  mean u_z | mean speed  peak speed | node spacing"
+    )
+    for p, m, s, h in zip(pts, mean, speed.T, spacing.mean(axis=0), strict=True):
         print(
             f"{p[0]:6.2f} {p[1]:6.2f} {p[2]:6.2f} | {m[0]:8.3f} {m[1]:9.3f} {m[2]:9.3f} |"
             f" {s.mean():9.3f} {s.max():11.3f} | {h * 1e3:6.1f} mm"

@@ -62,7 +62,9 @@ def main(argv):
     gmsh.model.mesh.generate(3)
     gmsh.write(out)
     types, tags, _ = gmsh.model.mesh.getElements(3)
-    print(f"{out}: {sum(len(t) for t in tags)} volume cells (types {list(types)}), span {span} m, {layers} layers")
+    print(
+        f"{out}: {sum(len(t) for t in tags)} volume cells (types {list(types)}), span {span} m, {layers} layers"
+    )
     gmsh.finalize()
     return 0
 

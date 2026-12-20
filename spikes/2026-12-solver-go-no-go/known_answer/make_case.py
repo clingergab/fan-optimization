@@ -92,11 +92,24 @@ CONV_FIELD= REL_RMS_DENSITY
 
 
 def main(argv):
-    kind, kc, mesh, cycles, spc, out = argv[1], float(argv[2]), argv[3], int(argv[4]), int(argv[5]), argv[6]
+    kind, kc, mesh, cycles, spc, out = (
+        argv[1],
+        float(argv[2]),
+        argv[3],
+        int(argv[4]),
+        int(argv[5]),
+        argv[6],
+    )
     ampl = kc * WIDTH / (2 * math.pi)
     omega = 2 * math.pi / PERIOD
     common = COMMON.format(
-        dt=PERIOD / spc, tmax=cycles * PERIOD, nsteps=cycles * spc, inner=80, omega=omega, ampl=ampl, mesh=mesh
+        dt=PERIOD / spc,
+        tmax=cycles * PERIOD,
+        nsteps=cycles * spc,
+        inner=80,
+        omega=omega,
+        ampl=ampl,
+        mesh=mesh,
     )
     if kind == "inc":
         body = INC.format(rho=RHO, mu=MU)
