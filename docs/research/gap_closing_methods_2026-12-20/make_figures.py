@@ -12,10 +12,10 @@ import matplotlib
 
 matplotlib.use("Agg")
 
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-from matplotlib.patches import Circle, FancyArrowPatch, Polygon, Rectangle  # noqa: E402
-from matplotlib.transforms import Affine2D  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import Circle, FancyArrowPatch, Polygon, Rectangle
+from matplotlib.transforms import Affine2D
 
 OUT = Path(__file__).resolve().parent
 
