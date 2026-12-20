@@ -45,10 +45,10 @@ run, and its result recorded in `docs/phase_logs/`.
 
 | Work | Who | Feeds |
 |---|---|---|
-| Evening tests T1–T9 (`spikes/2026-12-evening-facts/`): the real stroke, up against down, what the meter measures, inertia by pendulum, what weight costs, whether fan 00's shape does anything, sealing against locking, the blades themselves, where the air goes | Operator | Objective and measurement ADRs (rows B3, B6, B7) |
+| Evening tests T1–T9 (`spikes/2026-12-evening-facts/`): the real stroke, up against down, what the meter measures, inertia by pendulum, what weight costs, sealing against locking, the blades themselves, where the air goes | Operator | Objective and measurement ADRs (rows B3, B6, B7) |
 | Tail test: the flat fan with the 22 mm tapered tail (`spikes/2026-12-tail-test/`) | Operator | Architecture ADR (row A3) |
 | Print coupon C1: does a flexible lip print and stay attached (`spikes/2026-12-print-coupons/`). Then C2–C5 as C1 allows | Operator prints; Claude builds the files | Architecture ADR (rows D1, D5) |
-| Solver spike to a go or no-go (`spikes/2026-12-solver-go-no-go/`): per-step convergence, an incompressible solver, a known-answer check, the air speed forward of the tip, fan 00 in both orientations | Claude | Simulation ADR (row E6) |
+| Solver spike to a go or no-go (`spikes/2026-12-solver-go-no-go/`): per-step convergence, an incompressible solver, a known-answer check, the air speed forward of the tip | Claude | Simulation ADR (row E6) |
 | Tip-deflection test: clamp one end, hang a known weight on the other, measure the drop. Run on a **spare flat blade from the flat build now printing** and on a few plain printed strips at two infills and two or three thicknesses. It measures how stiff the printed plastic is, so that the structural model can be checked against it; it does not judge a design, which is why a simple flat piece is the right subject and the curved V1 blade is not. From the backlog, section 3 | Operator; Claude writes the protocol and the strip files | TO formulation ADR (row C4) |
 
 **Ends when** each item has a recorded result, or a recorded reason it was dropped.
@@ -64,7 +64,7 @@ evidence and accepted by the operator before anything depends on it.
 | ADR | Decides | Needs from stage 1 |
 |---|---|---|
 | Objective | How wind forward and effort are scored and combined (rows B3, B5, B6, B7) | T1, T2, T9 |
-| Measurement | How printed fans are measured and compared, including against store fans (rows A8, E4); the standing control set | T3, T5, T6 |
+| Measurement | How printed fans are measured and compared, including against store fans (rows A8, E4); the standing control set | T3, T5 |
 | Architecture | Blade count, length, overlap and tip outline; the printed seal, open stop and hold; the grip (rows A3, D1, D2, D4) | Tail test; coupons C1 and those after it; T7, T8 |
 | Simulation | Which solver and settings, the blade in its fan, the real pivot, what every run saves (row E6) | The solver spike. If the spike says no-go, this ADR records that and the plan of stage 5 changes |
 
@@ -86,8 +86,8 @@ and hold), with a plain shape that no optimizer has touched. It does not exist y
 
 - New geometry code under the architecture ADR, with tests (`CLAUDE.md` §5), and the print path extended
   for it (the two frozen print modules are unfrozen under that ADR).
-- The fan printed, weighed and measured by the measurement ADR, against fan 00, the flat control and the
-  store fans.
+- The fan printed, weighed and measured by the measurement ADR, against the flat control and the store
+  fans.
 - The whole-fan print coupon (C6) is this fan.
 
 **Ends when** the fan folds, opens to its stop with no gaps, holds, is comfortable, is under the weight
@@ -106,8 +106,8 @@ is trusted to rank designs.
 
 - The simulation set-up written into the package under the simulation ADR, with known-answer tests
   (`CLAUDE.md` §5.5).
-- A small set of printed fans that differ on purpose (at least the stage 3 fan, the flat control, fan 00
-  and one or two contrasts chosen for the purpose), measured by the measurement ADR and simulated. Under
+- A small set of printed fans that differ on purpose (at least the stage 3 fan, the flat control,
+  and one or two contrasts of the new design chosen for the purpose), measured by the measurement ADR and simulated. Under
   the working assumption E3 these fans are also the first step of optimization on printed fans.
 - The bend check (backlog, section 2): does bending under the air load change the ranking?
 - **TO formulation ADR** (the structure side's counterpart of the objective and simulation ADRs, which
@@ -167,6 +167,20 @@ simulation set-up; in stage 5, the flow side against the structure side.
 
 Only to record what the operator decided or asked for (`CLAUDE.md` §7.3). When a stage ends, its state in
 the table is updated with the date and where the evidence is.
+
+## Changes the operator has made since acceptance
+
+**2026-12-20: fan 00 (the printed V1 fan) is dropped from the plan.** It is no longer a fan that new fans
+are measured against (stage 3), a fan the simulator is checked against (stage 4), the subject of evening
+test T6 (the flip test), or a case in the solver spike (stage 1). The operator: "yes drop fan 00 if you
+dont belive it adds enough value, and update the roadmap and spike". Claude's reasons, as put to the
+operator: fan 00 has no tail and the flat fan has, so a fair comparison would need the curved fan printed
+again with a tail and re-measured; its curve came out of the simulation that is no longer trusted, so it
+is an arbitrary shape; it gaps and bends, so a difference from the flat fan could not be put down to its
+curve; and stage 4 needs only printed fans that differ on purpose, which the flat fan with taped and
+untaped seams, the stage 3 fan and a contrast of the new design supply. Readings already taken on fan 00
+stay in the phase logs as a record. Evening tests that use fan 00 only as the fan in hand (the stroke,
+the meter, the pendulum) are unchanged.
 
 ## The operator's comments on the first draft (2026-12-19), verbatim
 
