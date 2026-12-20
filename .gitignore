@@ -48,6 +48,10 @@ data/*
 gdrive/
 *.bak
 
+# Local leftovers of a V1 Fusion 360 spike (operator's machine only; never tracked).
+# Not `configs/`: solver templates belong there (CLAUDE.md 4.2).
+configs/fusion/
+
 # SU2 outputs that may land in repo root from quick experiments
 history*.csv
 flow.vtu

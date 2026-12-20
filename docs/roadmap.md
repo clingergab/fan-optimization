@@ -1,10 +1,8 @@
-# Roadmap — the stages of work (PROPOSED)
+# Roadmap — the stages of work
 
-**Status: proposed by Claude on 2026-12-19. Not in force.** ADR-0013 (decision 15) calls for a roadmap
-that takes effect when the operator accepts it in words. Until then the "Order of work" section of
-[`direction.md`](direction.md) stands. On acceptance this file becomes `docs/roadmap.md`, the documents
-that say the roadmap does not exist are updated, and `V2_plan.md` and `V2_backlog.md` move to
-`docs/archive/`.
+**Status: accepted by the operator on 2026-12-19** ("i accept the roadmap."), after the comments recorded
+at the end of this file were taken up. It is the roadmap that ADR-0013 (decision 15) calls for. With its
+acceptance `V2_plan.md` and `V2_backlog.md` moved to `docs/archive/`.
 
 **What a roadmap is here.** It gives the order of the work and what has to be true before each stage
 starts and ends. It makes no technical decision: those are ADRs (`CLAUDE.md` §7.2), and each stage names

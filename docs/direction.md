@@ -13,7 +13,7 @@ the ADR wins and this page is wrong. If an ADR and a quote disagree, the quote w
 **Reviews, agent briefs and plans compare against this page and the ADRs it cites, not against a summary
 written for the occasion** (`CLAUDE.md` §7.7).
 
-Last updated: 2026-12-19 (ADR-0014 accepted; ADR-0013 accepted in its amended text; the operator's statement on lights recorded against row A5).
+Last updated: 2026-12-19 (the roadmap accepted; ADR-0014 accepted; ADR-0013 accepted in its amended text; the operator's statement on lights recorded against row A5).
 
 ## How to read the states
 
@@ -163,6 +163,9 @@ The binding rules are in `CLAUDE.md`.
 | 2026-12-19 | A secondary review found that ADR-0014 overstated the operator; the operator answered seven questions | [`research/adr_0013_execution_2026-12-18/`](research/adr_0013_execution_2026-12-18/README.md), files 4–7 |
 | 2026-12-19 | ADR-0013 accepted in its amended text ("accept the revision") | ADR-0013 status line |
 | 2026-12-19 | ADR-0014 revised against the operator's answers, then accepted by the operator with one change (the pivot pin may be a non-printed part) | ADR-0014 |
+| 2026-12-19 | The kept code brought to the testing requirements (row F9): the six named fixes of ADR-0013, coverage of lines and branches on every file, checkers on every pull request | [`research/kept_code_2026-12-19/`](research/kept_code_2026-12-19/plan.md); the vetting ledger |
+| 2026-12-19 | The old V2 plan and backlog reviewed against the direction; their ideas carried into `backlog.md`; the originals archived | [`research/v2_plan_review_2026-12-19/`](research/v2_plan_review_2026-12-19/README.md) |
+| 2026-12-19 | The roadmap accepted by the operator ("i accept the roadmap.") | [`roadmap.md`](roadmap.md) |
 
 Decisions still to come, each as its own ADR after its evidence: objective, simulation, architecture, TO
 formulation, optimization, measurement. What each waits on is in [`adr/README.md`](adr/README.md).
@@ -184,26 +187,10 @@ formulation, optimization, measurement. What each waits on is in [`adr/README.md
 | V1 code | The git tag `v1-final` |
 | Experiments in progress | [`../spikes/README.md`](../spikes/README.md) |
 | Measurements of the printed fans | [`phase_logs/v2_w0_ground_truth.md`](phase_logs/v2_w0_ground_truth.md) |
-| The stages of work | Section 9 below. `roadmap.md` does not exist yet |
+| The stages of work | [`roadmap.md`](roadmap.md) |
+| Ideas kept for later decisions | [`backlog.md`](backlog.md) |
 
 ## 9. Order of work
 
-**`docs/roadmap.md` does not exist yet.** ADR-0013 (decision 15) calls for it, and it takes effect only
-when the operator accepts it. Until then this section stands in for it. It contains only what is decided
-or delegated; it is not a plan the operator has accepted as a roadmap. The stage table in the
-architecture review (its stages R0–R5) is a review's proposal and is not in force.
-
-1. **Bring the kept code up to the testing requirements** [F9, Decided]: 80 % or more coverage on the
-   code that stays, and code that passes its tests rather than tests bent to pass the code. This includes
-   the six named fixes of ADR-0013 (decision 4), each with its known-answer test, and the code-side
-   findings of the secondary review. Nothing new is built before this.
-2. **The physical tests that cost nothing, and the first print coupon:** the evening tests
-   ([`../spikes/2026-12-evening-facts/`](../spikes/2026-12-evening-facts/README.md): the real stroke, up
-   against down, what the meter measures, where the air goes) and coupon C1
-   ([`../spikes/2026-12-print-coupons/`](../spikes/2026-12-print-coupons/README.md): does a flexible lip
-   print and stay attached). These are the tests the working assumptions B3 and D5 and the open rows B6
-   and B7 wait on. The solver go/no-go spike continues alongside as a spike.
-3. **The decisions that follow from them,** each as an ADR after its evidence: objective, simulation,
-   architecture, TO formulation, optimization, measurement.
-
-**Deferred:** the swing rig [E4]. **Tail test:** the flat V1.1 fan, printed once, without the glued strip [H1, working assumption].
+The order of work is [`roadmap.md`](roadmap.md), accepted by the operator on 2026-12-19. This section
+stood in for it until then; its three steps are the roadmap's stages 0 to 2.

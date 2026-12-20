@@ -41,10 +41,12 @@ Also deleted rather than archived (ADR-0013 decision 20): `docs/models/` (three 
 files that were too thin to print) and `docs/images/print_checks/` (two debug plots of the same step).
 All of these are still in the tag `v1-final`.
 
-## Not here yet
+## The old V2 plan and backlog
 
-`docs/V2_plan.md` and `docs/V2_backlog.md` move here when the new roadmap, `docs/roadmap.md`, is accepted
-(ADR-0013 decisions 13 and 15). Until then each carries a dated note at its top.
+`V2_plan.md` and `V2_backlog.md` were moved here unchanged on 2026-12-19, when the operator accepted
+`docs/roadmap.md` (ADR-0013 decisions 13 and 15). The dated note at the top of each was written while they
+were still in `docs/`. Their ideas that still hold are in `docs/backlog.md`; the review that sorted them is
+`docs/research/v2_plan_review_2026-12-19/README.md`.
 
 ## Retired decision records
 

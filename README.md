@@ -48,9 +48,8 @@ What followed:
   and has not been printed. Whether it is printed at all is open. The
   [print guide](docs/print_guide.md) is kept for that fan only.
 
-Decisions are recorded as [ADRs](docs/adr/README.md). The stages of work will be in `docs/roadmap.md`,
-which does not exist yet; until the operator accepts one, the order of work is the last section of
-[`docs/direction.md`](docs/direction.md).
+Decisions are recorded as [ADRs](docs/adr/README.md). The stages of work are in
+[`docs/roadmap.md`](docs/roadmap.md), and ideas kept for later decisions in [`docs/backlog.md`](docs/backlog.md).
 
 ## What V1 built (history; code at tag `v1-final`)
 
