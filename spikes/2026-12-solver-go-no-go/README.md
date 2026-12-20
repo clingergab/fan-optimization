@@ -106,6 +106,190 @@ small steady force along the blade, in the direction that pushes air toward the 
 
 No go or no-go is declared on this result.
 
+## Result: the two solver set-ups disagree, and the incompressible one is right (2026-12-19, later)
+
+Everything in "Result: three cycles" above came from the compressible set-up. This section shows that
+set-up over-states the forces several times over, and why. **Read the numbers above as superseded in
+size.** What they showed in kind (cycles repeat, force follows speed, a flat blade's push across its face
+nearly cancels) holds in the incompressible runs too.
+
+**1. A correction to the geometry.** The saved V1 probe mesh used so far is not the printed blade. Its
+blade surface runs from x = −6 mm to 185 mm and is a wedge that widens from nearly nothing at the pin to
+43 mm at the tip (measured from the mesh's `fan_surface` nodes). The printed blade is 220 mm long and
+12 mm → 51 mm wide. The strip estimate above was made for the printed blade, so it was compared with the
+wrong shape. For the wedge it is F = 3.07e-3 × C_d newtons (∫ r² c dr = 6.78e-5 m⁴): about **12 mN** at
+the published drag coefficient for this motion (about 3.9; see point 4), before any loss at the tip.
+
+**2. The compressible set-up was never converged, and its monitor hid that.** It watched the density
+residual. In air at these speeds density hardly changes, so that residual falls while the momentum
+equations are still far from solved. On the 2D plate (point 4), with the density residual down 3 orders
+the momentum residuals were down only about 1. Converging on momentum instead (400 inner iterations,
+still only about 2 orders) cut the force roughly in half, toward the incompressible value:
+
+| Steps of the first stroke | Compressible, as before | Compressible, converged harder | Incompressible |
+|---|---|---|---|
+| 5–15 | 26.0 mN/m | 14.3 mN/m | 10.6 mN/m |
+| 15–30 | 7.6 | 3.8 | 3.3 |
+| 30–41 | 25.8 | 9.9 | 5.6 |
+
+(Mean absolute force per metre of span; 2D plate, KC 5.) The 3D run with 200 inner iterations in place of
+60 stalled at the same 2.2 orders of density residual.
+
+**3. The incompressible set-up** (`cases/flat_air_incompressible.cfg`; settings taken from the SU2 v8.0.1
+source, see the comments in the file). On the same mesh and motion as the three-cycle run:
+
+| | Compressible | Incompressible |
+|---|---|---|
+| Peak force across the face | 47.4 mN | **8.1 mN** |
+| Mean absolute force across the face | 28.5 mN | 5.0 mN |
+| Mean force across the face over the cycle | 1.0 mN | 0.2 mN |
+| Mean force on the blade in the forward direction, room frame (negative = air pushed forward; see the correction in the next section) | −3.4 mN | **−1.1 mN** |
+| Inner iterations per step | 53–59 of 60, target not met | median 28, target met on every step |
+| Time for one cycle | about 75 minutes | about 15 minutes |
+
+(First cycle of each.) Tightening the incompressible run's per-step target from 3 orders to 6 changed no
+force in the first six steps in the three digits printed. Its peak, 8.1 mN, is about two thirds of the
+12 mN strip estimate, which is the direction and size expected for a real blade with a free tip. The
+compressible peak is four times the estimate.
+
+**4. A known-answer check on a published experiment.** A thin flat plate oscillating across its own
+plane in still fluid is a classic measurement: Keulegan and Carpenter (1958, J. Res. NBS 60, table 4)
+give the drag coefficient C_d and the added-mass coefficient for plates. **This is a check of the solver
+on a 2D experiment, in 2D. It is not design data, and no blade or fan result comes from it** (the
+operator, 2026-12-19: "we dont want to rely on data built in 2D"). The case is in `known_answer/`: plate
+40 mm wide and 2 mm thick, period 0.5 s, KC = 5 (the stroke is 0.8 plate widths each way), Reynolds
+number about 1000.
+
+| | C_d | Added-mass coefficient |
+|---|---|---|
+| Published, KC 5.2 and 5.3 (experiment, water) | 7.06, 7.25 | 2.12, 2.17 |
+| A published fit to the same data, 15.5 / √KC | 6.93 | — |
+| Incompressible set-up, mean of cycles 2–6 | **6.92** (sd 1.03) | **2.12** (sd 1.04) |
+| Compressible set-up, mean of cycles 2–6 | 9.17 (sd 0.13) | 6.36 (sd 0.04) |
+
+The incompressible mean lands on the published values. Its cycle-to-cycle spread is large, which the
+literature reports for this flow (the vortex pattern switches between cycles), so five cycles is a thin
+sample; a 20-cycle run is in progress. The compressible set-up is wrong on both coefficients, and on
+added mass by a factor of three.
+
+**What this does not show yet.** The plate check is 2D; a 3D version of it (the same flow run through the
+solver's 3D code as a thin slab) is running. No 3D run has been repeated on a finer mesh. No blade here
+is the printed blade: a mesh of the real flat-blade outline in a larger domain is built
+(`blade3d/make_flat_blade_mesh.py`) and running. Nothing has been compared with a measurement of a fan.
+
+## Result: the real flat-blade outline, and the longer plate checks (2026-12-19, afternoon)
+
+**1. The plate check over 20 cycles is less flattering than over five.** Same 2D solver check as point 4
+above (not design data), run for 20 cycles at two stroke sizes; cycles 2–19 used, coefficients by the
+same Fourier averaging as the published table:
+
+| | C_d, run | C_d, published | Added mass, run | Added mass, published |
+|---|---|---|---|---|
+| KC 5 | **7.66** (least-squares fit 7.50, sd 1.11 between cycles, standard error 0.26) | 7.06, 7.25 | **1.74** (sd 0.80, s.e. 0.19) | 2.12, 2.17 |
+| KC 10 | **5.02** (fit 4.89, sd 0.73, s.e. 0.17) | 4.61, 4.43 (KC 10.3, 10.5) | **1.31** (sd 0.60, s.e. 0.14) | 2.08, 2.25 |
+
+Drag is 6–13 % above the experiment at both stroke sizes and follows its fall with stroke size. The
+added-mass coefficient is low: by about 20 % at KC 5 and about 40 % at KC 10. **The five-cycle value of
+2.12 reported above matched by luck of a short sample; it is withdrawn.** At KC 10 the added-mass part is
+about a quarter of the drag part of the force, so it is poorly determined by a fit and matters little to
+the peak force, but the gap is not explained. Candidates, none tested: a 2D laminar run against a water
+experiment whose wake is three-dimensional; the coarse mesh; the experiment's different viscosity
+parameter. The compressible set-up's errors were of a different order (drag +30 %, added mass ×3).
+
+**2. The same plate through the solver's 3D code.** The 2D plate mesh extruded into a thin slab of prisms
+with symmetry faces (`known_answer/make_plate_slab_mesh.py`), six cycles. Until the wake turns irregular
+the 3D and 2D force histories agree to about 1 % (step 300: 22.17 against 22.45 mN per metre of span;
+first-cycle peak 49.1 against 49.3). After that the two diverge cycle by cycle, as two runs of an
+irregular flow do; over the same cycles 2–5 the mean C_d is 6.68 in 3D and 6.70 in 2D. The solver's 3D
+path reproduces its 2D path.
+
+**3. The real flat-blade outline** (220 mm, 12 → 51 mm wide, 2.5 mm thick, one blade alone, sphere of
+1.2 m radius, 186,688 cells, 2 mm cells at the blade; `blade3d/make_flat_blade_mesh.py`,
+`runs/g_blade/inc_h2.0`). Incompressible set-up, three cycles of the same ±40°, 0.5 s swing.
+
+| | Cycle 1 | Cycle 2 | Cycle 3 |
+|---|---|---|---|
+| Peak force across the face | (start-up) | 17.06 mN | 17.04 mN |
+| Peak torque about the pin | (start-up) | 2.73 mN·m | 2.72 mN·m |
+| Mean force on the blade in the forward direction, room frame | −2.55 mN | −2.10 mN | −2.08 mN |
+| Mean power the blade puts into the air | | 11.4 mW | 11.3 mW |
+
+- **The cycles repeat** to 0.1 % in peak force and 1 % in the mean forward force.
+- **Per-step convergence:** median 54 inner iterations of 60 allowed; no step hit the cap.
+- **Against the hand estimate.** For this outline the strip estimate is F = 6.62e-3 × C_d newtons
+  (∫ r² c dr = 1.464e-4 m⁴, peak angular speed 8.77 rad/s), so 17 mN means an effective C_d of 2.6.
+  Published 2D plate values at the stroke-to-width ratios along this blade are about 3.5 to 5; a blade
+  with a free tip and free edges should come out lower. Within the 2× of the go criterion.
+- **The force is drag-like:** the part in step with speed has amplitude 18.5 mN, the part in step with
+  acceleration 6.1 mN.
+- **The force across the face averages to nearly nothing over a cycle** (−0.04 mN), as it must for a flat
+  blade swung evenly both ways.
+
+**4. A correction to "force along the blade".** SU2 reports forces in the room's fixed axes, not the
+blade's. Turned into the blade's own axes, the force *along* the blade is tiny: peak 0.31 mN, mean
+−0.09 mN. The −2.1 mN mean forward force is real, but it is not air dragged along the blade toward the
+tip. It is the pressure on the faces: the blade pushes hardest on the air when it is tilted away from its
+middle position, and that push has a forward part that does not cancel between the two strokes. Earlier
+sections of this file that say "along the blade" mean this room-frame forward force. Per blade the air
+is pushed forward with about 2.1 mN on average, at a cost of about 11 mW; neither number is yet checked
+on a finer mesh or against a measurement.
+
+## Result: mesh, time step, several blades, and air speed ahead of the tip (2026-12-19 evening, written 2026-12-20)
+
+All on the real flat-blade outline, incompressible set-up, last full cycle of each run.
+
+**1. Finer mesh and smaller time step.**
+
+| Run | Peak force across the face | Peak torque | Mean forward force on the blade | Power into the air |
+|---|---|---|---|---|
+| 2 mm cells at the blade, 187,000 cells (cycle 2) | 17.20 mN | 2.729 mN·m | −2.098 mN | 11.38 mW |
+| 1.25 mm cells, 543,000 cells (cycle 2) | 16.41 mN (−4.6 %) | 2.601 (−4.7 %) | −2.101 (+0.1 %) | 10.84 (−4.7 %) |
+| 2 mm cells, half the time step (cycle 2) | 17.21 mN (+0.1 %) | 2.730 (0.0 %) | −2.097 (0.0 %) | 11.31 (−0.6 %) |
+
+The time step is fine enough. Going to the finer mesh moves the peak force and the power by about 5 % and
+leaves the mean forward force unchanged. **One caveat:** the finer-mesh run and the half-step run reached
+the cap of 60 inner iterations on most steps (median 59), so their per-step target was not met. A third
+cycle of the finer-mesh run with the cap raised to 150 is running to see whether the 5 % is the mesh or
+the convergence.
+
+**2. Three blades together** (`fan3_p12_h2.0.su2`: three flat blades fanned 12° apart about the pin, in
+one plane, fused where they overlap; an idealised fan with closed seams, not a design). A first mesh at
+13.3° left a sliver gap between the tips and the run diverged on its first steps; 12° has no sliver.
+
+| | One blade | Three blades | Ratio |
+|---|---|---|---|
+| Peak force across the face | 17.2 mN | 60.9 mN | 3.54 |
+| Mean forward force (air pushed forward) | 2.10 mN | 7.89 mN | 3.76 |
+| Power into the air | 11.4 mW | 37.0 mW | 3.26 |
+
+Three blades side by side push 25 % more air forward per blade than one blade alone, for 9 % more power
+per blade. **So a single-blade run cannot stand in for a fan:** neighbours change the answer, and in the
+fan's favour. The simulation has to hold the blade in its fan (as `docs/roadmap.md` stage 2 already asks
+of the simulation ADR).
+
+**3. Air speed ahead of the tip** (`blade3d/forward_wind.py`: a fourth cycle of the one-blade run with a
+snapshot every 10 steps; velocity at fixed points in the room, averaged over the cycle).
+
+| Distance past the tip, on the centre line | Mean forward air speed | Mesh spacing there |
+|---|---|---|
+| 10 mm | 0.48 m/s | 15 mm |
+| 30 mm | 0.32 m/s | 17 mm |
+| 80 mm | 0.14 m/s | 23 mm |
+| 180 mm | 0.04 m/s | 39 mm |
+| 280 mm | 0.01 m/s | 57 mm |
+
+There is a steady forward stream; it is about 100 mm wide across the blade's width and spreads up and
+down along the swing. **Its fall-off with distance is not a physical result yet,** for two reasons: the
+run is only four swings from still air, so the stream has not had time to travel (0.1 m/s for 2 s is
+0.2 m); and the mesh out there is far coarser than the stream is wide. A run with a 12 mm mesh in a box
+ahead of the tip, for 12 cycles, is in progress (`runs/g_blade/inc_fwd12_12cyc`) to see how many cycles
+the stream needs to settle and what that costs.
+
+**4. Cost.** Three cycles on the 187,000-cell mesh took 3 h 48 min with four runs sharing the machine;
+alone it is roughly a third of that. Forces repeat from the second cycle, so forces and effort cost
+about an hour per shape for one blade. Wind at a distance will cost several times more, by an amount the
+run in point 3 is to measure.
+
 ## Still to do
 
 1. Three full cycles of the corrected case: done; see "Result: three cycles".
@@ -128,7 +312,36 @@ No go or no-go is declared on this result.
 
 ## Go / no-go
 
-Not declared. The criteria, as written before the three-cycle run:
+**Claude's reading, 2026-12-20: go for forces and effort; not yet shown for wind at a distance.** The
+decision itself is the simulation ADR's, which the operator accepts or rejects.
+
+Against the criteria written before the three-cycle run:
+
+| Criterion | Result |
+|---|---|
+| Cycles repeat | Yes: 0.1 % in peak force from the second cycle |
+| A flat blade's force across the face averages to about zero | Yes: −0.04 mN against a 17 mN peak |
+| Force in step with speed, within 2× of the strip estimate or published data | Yes: effective C_d 2.6 against 3.5 to 5 for 2D plates; plate check drag 6–13 % above experiment |
+| Does not move when the per-step target is tightened | Yes on the first mesh. Half the time step: no change. Finer mesh: 5 %, with the per-step target not met (being rerun) |
+| Converges per step in under a few hours per design | Yes for forces: about an hour for one blade |
+| Depends on shape more than on solver settings | Not tested: only flat shapes have been run |
+
+**Weak points, and what each needs:**
+
+1. **Wind forward is the objective, and it is the part not shown.** Forces and power come out of two
+   cycles. The stream ahead of the fan needs many cycles and a fine mesh where it travels. Being measured.
+2. **The plate check's added-mass coefficient is 20–40 % low** and unexplained. It is a small part of the
+   force at this blade's stroke, but an unexplained gap in a known-answer check is not acceptable in a
+   test the package will carry (`CLAUDE.md` §5.5). Being rerun on a finer mesh and a smaller time step.
+3. **The compressible set-up that V1 and the first half of this spike used is wrong for this flow** by a
+   factor of several. Settled: the incompressible set-up replaces it.
+4. **One blade is not a fan** (point 2 above): the simulation has to hold several blades.
+5. **Nothing here has been compared with a printed fan.** That is stage 4 of the roadmap and no run can
+   replace it.
+6. **Blade 00 in both orientations** (item 7 of the list above) has not been run: it needs the V1 curved
+   blade rebuilt from the tag `v1-final` as a mesh.
+
+The criteria, as written before the three-cycle run:
 
 **Go** if cycles repeat, the flat blade's signed mean is near zero, the force is drag-phased with a
 magnitude within about 2× of the strip estimate or of published data, and the result does not move when
