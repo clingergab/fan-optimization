@@ -571,6 +571,54 @@ Limits, stated plainly:
 
 ---
 
+## 5.5 The operator's comments on this report (2026-12-20), verbatim
+
+Added by Claude after the operator read the summary. Nothing here is a decision.
+
+**On overlap:**
+
+> i get your point abotu the overlap causing minimal leak, but more overlap also means wider blades to
+> achieve this.. im not saying this is a bad idea, but worth doing proper research on...
+
+**An idea** (the operator attached a picture of L-shaped angle strips, the kind sold as corner trim):
+
+> what if we consider insted of indents, having some hook mechanism op and bottom that lock in the blades
+> for opening limit and would clap the edges maybe something like having one of these on the top and one
+> at the bottom, or smaller less rigid versions? i can see how this would be great to hold the blades are
+> open and prevent gaps, but i can see how this could also make it hard to fold the blades once they are
+> clamped at the opne positions... so maybe it can help find something more optimal...? unless we find
+> better solutions...
+
+Claude's note on where this sits among the methods above. An L-shaped lip along a blade's edge that
+catches the neighbour's lip at full open is **method 7** (hook lips; **method 8** on a thin skin), and a
+short hook at one or two places along the edge in place of a full-length lip is close to **method 10**
+(tip claw) and **method 5** (a printed stop). What the documents say about them bears on both of the
+operator's points:
+
+- *Folding.* A plain hook does not clamp: the lips meet only at full open and slide apart as the fan
+  shuts, so it does not make folding hard. It also does not hold the fan open; the review's objection is
+  the reverse of the operator's worry, that it "unhooks when knocked" and needs a separate hold. A hook
+  that snaps shut would hold, and would then have to be un-snapped at every seam to fold. No document has
+  a design for that.
+- *Bulk.* A full-length lip on a blade of today's thickness adds its own height to every layer of the
+  folded stack (30 mm becomes 36 to 42 mm, calculated), unless the blade body is thinned to make room,
+  which costs stiffness. Short hooks at the tip and near the pin avoid most of that, because they can sit
+  where neighbours do not cover each other when folded; whether such places exist depends on the outline.
+- *Overlap.* A hook needs the neighbours to still overlap where it sits, so it does not remove the need
+  for more overlap at the tip than V1's 0.7 mm; it may reduce how much is needed.
+
+None of this is tested. A coupon of two or three blade edges with short L-hooks at two stations would
+show whether they catch, release and survive, in the same way coupon C2 does for the stud and rail.
+
+**On a bought spring or washer on the pin** (section 7's second question):
+
+> i thnk a bought spring or washer on the pin can count as part of the pin, or keep it for later sicne
+> the pins ength and eight depend on the blades design...
+
+Recorded as said: leaning yes, and left for later. It is not entered as a decision.
+
+**On the rest:** "for the rest ill deffer to your considerations/reasearch".
+
 ## 6. Where the project's documents disagree on this topic
 
 1. **The twist: first choice or fallback.** The review treats the designed twist as the Tier-1 seal to try
