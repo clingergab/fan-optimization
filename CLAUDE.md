@@ -321,10 +321,13 @@ reference are the right level.
    decision it protects, and the choices: rework the change so that A still
    holds, or record the conflict in a **new ADR that links to both A and B**
    (the operator, 2026-12-20: "a new ADR be created linking to both ADR A
-   and ADR B, rather than just updating ADR A"). That ADR says what of A no
-   longer holds, what replaces it and why B needed it; A's file changes only
-   in its status line, which points forward to the new ADR (§7.2). A's tests
-   change only after that ADR is accepted, and are listed under point 2.
+   and ADR B, rather than just updating ADR A"). The new ADR is where the
+   conflict is weighed. The ADR that was being changed on purpose (B) has its
+   status line pointed forward to it. **A's status line stays as it is**
+   until the new ADR, once accepted, rules that A changes too (the operator,
+   2026-12-20: "keep ADR 1 status like as is, at least until th new ADR makes
+   a verdict that ADR 1 also needs to change"). Only then is A's status line
+   pointed forward (§7.2) and are A's tests changed, listed under point 2.
    Only the operator chooses.
 9. **A test says what it protects.** A test written to hold a decision names
    that decision (the ADR, and its row where it has rows) in its docstring or
