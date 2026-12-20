@@ -42,7 +42,6 @@ Run them in this order, then again in reverse order, then once more forward: thr
 | F | All the flat blades, tape removed, opened to the same angle |
 | G | All the flat blades, opened a little further so that slots of about 2 mm show at the tips |
 | H | Each store-bought fan, opened as it is normally used |
-| I (if to hand) | Fan 00 (the printed V1 fan) |
 
 A to D use few blades because that is what the simulation ran, so they are the like-for-like comparison.
 E to G repeat the question on the whole fan, where eleven seams act at once. H is the number every later
