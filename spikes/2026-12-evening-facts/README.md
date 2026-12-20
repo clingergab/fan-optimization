@@ -132,6 +132,9 @@ parallel-axis rule and the wrist distance from T1.
 
 ## T6 — Does fan 00's shape do anything (flip test)
 
+**Dropped on 2026-12-20** by the operator, with fan 00 as a whole (`docs/roadmap.md`, "Changes the
+operator has made since acceptance"). The steps are kept below as written; they are not to be run.
+
 **Why:** the simulation scored fan 00 on pushing air more to one side than the other. Same fan, same
 weight, same seams; only the direction the shape faces changes.
 
