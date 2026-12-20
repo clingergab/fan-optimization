@@ -23,9 +23,10 @@ anemometer in place (a stand, or taped to a shelf edge), a ruler.
 
 1. Fix the anemometer so it does not move, facing the fan. Mark where the pin is held: with the fan
    pointing at the anemometer, the blade tips are **150 mm** from it. Use the same spot every time.
-2. Swing to the metronome, the way you normally fan, the same for every case. Note the beats per minute
-   and roughly how far the tips travel.
-3. Each reading is 20 seconds of swinging; write down the meter's average (or its steady reading).
+2. One reading is **10 seconds of continuous up-and-down swinging towards the anemometer, at about 80–90 %
+   effort** (the operator's choice, 2026-12-20). Keep the pace the same for every case: a metronome helps,
+   and the beats per minute are noted. Note roughly how far the tips travel.
+3. Write down the meter's average over the 10 seconds (or its steady reading).
 
 ## The cases
 
@@ -37,7 +38,16 @@ Run them in this order, then again in reverse order, then once more forward: thr
 | B | Three blades, opened as far as they go without a gap at the tip, **seams taped** on one face along their whole length |
 | C | The same three blades, tape removed, opened to the same angle |
 | D | The same three blades, opened a little further so that a slot of about 2 mm shows at the tips |
-| E (optional) | The whole fan, seams taped; then untaped |
+| E | All the flat blades, seams taped |
+| F | All the flat blades, tape removed, opened to the same angle |
+| G | All the flat blades, opened a little further so that slots of about 2 mm show at the tips |
+| H | Each store-bought fan, opened as it is normally used |
+| I (if to hand) | Fan 00 (the printed V1 fan) |
+
+A to D use few blades because that is what the simulation ran, so they are the like-for-like comparison.
+E to G repeat the question on the whole fan, where eleven seams act at once. H is the number every later
+fan is compared with (`docs/direction.md` row A7). For every fan the tips are 150 mm from the meter, even
+though the fans differ in length; note each fan's length and weight.
 
 Before case B, measure and note the angle between the two outer blades' centre lines (or the distance
 between the outer tips).
@@ -50,6 +60,9 @@ between the outer tips).
 - **C reads lower than B,** by less than the difference between B and A. By the review's calculation a
   seam whose gap is held small leaks little; untaped flat blades are expected to gap, so some loss.
 - **D reads lower than C.**
+- **On the whole fan, F reads lower than E and G lower than F,** and the loss from E to F is larger in
+  proportion than from B to C, because every blade then has an open seam on both sides.
+- No prediction is made for the store-bought fans against the flat fan.
 - If B and C read the same within the scatter of the three readings, the seams of the flat blades are
   already close to sealed at that angle, and the tape is not what matters.
 
