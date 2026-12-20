@@ -303,8 +303,9 @@ run in point 3 is to measure.
 6. Velocity output ahead of the tip, in the forward direction (ADR-0014 row B2). How far ahead and over
    how large a zone is open (row B6). The current domain ends 0.15 m past the tip, so it cannot hold a
    target zone; note what a larger domain needs.
-7. The same corrected case on blade 00 in both orientations, to compare with the physical flip test
-   (evening test T6).
+7. ~~The same corrected case on blade 00 in both orientations, to compare with the physical flip test
+   (evening test T6).~~ Dropped on 2026-12-20 by the operator, with fan 00 as a whole: "yes drop fan 00
+   if you dont belive it adds enough value, and update the roadmap and spike".
 8. More than one blade, since the along-blade force of an isolated blade cannot simply be multiplied.
 9. Revisit the go/no-go criteria below against wind forward, once rows B5 and B6 are decided.
 10. When the spike is concluded, record the result in a phase log under `docs/phase_logs/` (`CLAUDE.md`
@@ -338,8 +339,12 @@ Against the criteria written before the three-cycle run:
 4. **One blade is not a fan** (point 2 above): the simulation has to hold several blades.
 5. **Nothing here has been compared with a printed fan.** That is stage 4 of the roadmap and no run can
    replace it.
-6. **Blade 00 in both orientations** (item 7 of the list above) has not been run: it needs the V1 curved
-   blade rebuilt from the tag `v1-final` as a mesh.
+6. **The finer mesh moves the peak force and the power by 5 %.** A third cycle of the finer-mesh run with
+   the per-step target met (median 58 inner iterations, cap of 150 not reached) gives 16.47 mN and
+   10.84 mW against 16.41 and 10.84 before, so the 5 % is the mesh and not the convergence. Acceptable for
+   comparing shapes if every shape is meshed the same way; to be stated in the simulation ADR.
+
+(Blade 00 in both orientations was on this list; fan 00 was dropped from the plan on 2026-12-20.)
 
 The criteria, as written before the three-cycle run:
 
