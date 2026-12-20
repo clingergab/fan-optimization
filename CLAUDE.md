@@ -319,7 +319,13 @@ reference are the right level.
    not edited to get round it: either one would undo A without anyone having
    decided to. The report to the operator names the failing test, the
    decision it protects, and the choices: rework the change so that A still
-   holds, or change A by its own ADR (§7.2). Only the operator chooses.
+   holds, or record the conflict in a **new ADR that links to both A and B**
+   (the operator, 2026-12-20: "a new ADR be created linking to both ADR A
+   and ADR B, rather than just updating ADR A"). That ADR says what of A no
+   longer holds, what replaces it and why B needed it; A's file changes only
+   in its status line, which points forward to the new ADR (§7.2). A's tests
+   change only after that ADR is accepted, and are listed under point 2.
+   Only the operator chooses.
 9. **A test says what it protects.** A test written to hold a decision names
    that decision (the ADR, and its row where it has rows) in its docstring or
    its module's docstring. When an ADR is superseded, the tests that name it
@@ -612,7 +618,8 @@ file. These rules cover what lies between sessions.
 - Don't change, weaken, skip, rename or delete an existing test to make new
   code pass (§5.4). When a new decision's change fails a test that protects
   another decision still in force, stop and report; don't edit that test or
-  the code it protects (§5.4, point 8). Don't apply the
+  the code it protects, and don't edit the older ADR: the conflict goes in a
+  new ADR linking both (§5.4, point 8). Don't apply the
   `test-change-approved` label (§5.4, point 11).
 - Don't rank designs with, or build on, the V1 simulation results as wind
   data (§1.2).
