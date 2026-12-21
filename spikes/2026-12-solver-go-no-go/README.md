@@ -357,20 +357,19 @@ cycle-to-cycle scatter.
 **4. Air speed ahead of one blade, as the cycles go by** (`runs/g_blade/inc_fwd12_12cyc`, 12 mm cells in a
 box ahead of the tip; mean forward speed on the centre line; the run is still going):
 
-| Distance past the tip | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 | Cycle 6 | Cycle 8 | Cycle 10 |
-|---|---|---|---|---|---|---|---|
-| 10 mm | 0.17 m/s | 0.46 | 0.49 | 0.50 | 0.50 | 0.50 | 0.50 |
-| 30 mm | 0.04 | 0.23 | 0.30 | 0.31 | 0.32 | 0.33 | 0.33 |
-| 80 mm | 0.00 | 0.04 | 0.09 | 0.12 | 0.15 | 0.16 | 0.17 |
-| 130 mm | 0.00 | 0.01 | 0.03 | 0.06 | 0.09 | 0.11 | 0.12 |
-| 180 mm | 0.00 | 0.00 | 0.00 | 0.02 | 0.04 | 0.06 | 0.07 |
-| 280 mm | 0.00 | 0.00 | −0.01 | −0.01 | 0.01 | 0.02 | 0.03 |
+| Distance past the tip | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 | Cycle 6 | Cycle 8 | Cycle 10 | Cycle 12 |
+|---|---|---|---|---|---|---|---|---|
+| 10 mm | 0.17 m/s | 0.46 | 0.49 | 0.50 | 0.50 | 0.50 | 0.50 | 0.53 |
+| 30 mm | 0.04 | 0.23 | 0.30 | 0.31 | 0.32 | 0.33 | 0.33 | 0.34 |
+| 80 mm | 0.00 | 0.04 | 0.09 | 0.12 | 0.15 | 0.16 | 0.17 | 0.18 |
+| 130 mm | 0.00 | 0.01 | 0.03 | 0.06 | 0.09 | 0.11 | 0.12 | 0.12 |
+| 180 mm | 0.00 | 0.00 | 0.00 | 0.02 | 0.04 | 0.06 | 0.07 | 0.08 |
+| 280 mm | 0.00 | 0.00 | −0.01 | −0.01 | 0.01 | 0.02 | 0.03 | 0.03 |
 
 - Within 30 mm of the tip the stream has settled by the fourth cycle; at 80 mm by about the tenth; at
-  130 mm and beyond it is still rising at the tenth. (The run's last two cycles were not finished when
-  this was written.)
+  130 mm and beyond it is still creeping up at the twelfth, when the run ended.
 - The forward push on the blade settles much sooner and then drifts down slowly as the stream builds:
-  2.12 mN in cycle 2, 2.06 mN in cycle 10 (3 % lower).
+  2.12 mN in cycle 2, 2.04 mN in cycle 12 (4 % lower).
 - **Cost.** Ten cycles of one blade on this 275,000-cell mesh took about 20 hours with four runs sharing
   the machine, perhaps a third of that alone. So forces and power cost two cycles; air speed 80 mm ahead
   costs about ten; air speed at the distance of a face is not settled even then for a single blade, and
