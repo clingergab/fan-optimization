@@ -437,6 +437,14 @@ Six flat blades stacked at 12°, seams closed, same mesh recipe and motion (`g_b
 **Still running when this was written:** three blades at 12° stacked with a 1.5 mm gap between their faces
 (`inc_gap3_p12_g1.5`, the price of a face gap).
 
+## Twelve blades stacked: the prediction (written 2026-12-21 before the run was started)
+
+Twelve flat blades stacked at 12° (a 132° spread, close to the whole flat fan), same recipe and motion,
+run `g_blade/inc_stack12_p12_h2.0`. **Prediction:** the push per blade keeps rising but by less than from
+three to six: between 3.6 and 4.2 mN per blade (43 to 50 mN in all), and 0.29 to 0.33 mN of push per mW.
+If it lands above that range the edge effect is stronger than thought and only a whole fan can be the
+design run; if the rise has stopped (under 3.5 mN per blade), about six blades would do.
+
 ## Still to do
 
 1. Three full cycles of the corrected case: done; see "Result: three cycles".
