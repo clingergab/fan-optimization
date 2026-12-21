@@ -233,6 +233,33 @@ hands so lets say measurements were similar ballpark".
   so play at the pin is unlikely to explain the gain from tape. Wind speed at
   one spot is not the push on the air, so ratios of readings are not ratios of thrust.
 
+### Why would tape matter on three blades? Hand estimates (Claude, 2026-12-21; argument, not measurement)
+
+The simulation's blades are rigid and fixed at their spread. Three things it leaves out could each explain
+the quarter that tape was worth. Rough sizes, at the simulated stroke (2 swings a second, 40° each way;
+the hand's real stroke is not measured yet, and loads grow with the square of the speed):
+
+| What could happen | Rough size | Would it open a seam? |
+|---|---|---|
+| **Blades bend under the air load** | About 20 mN per blade at the peak. A solid PLA strip of this section (stiffness taken from a handbook value, 3.3 GPa; the printed blade is not measured) bends 0.15–0.4 mm at the tip | Hardly: neighbours carry the same load and bend the same way together. Only the difference between them opens a seam |
+| **Blades bend under their own swinging weight** | About ten times the air load (a 14 g blade, estimated, reversing direction): around 2 mm at the tip | The same: equal blades bend together |
+| **Blades twist,** because air pushes on the exposed strip of each blade, which is off its centre line | The edge lifts by about 0.02–0.1 mm | No: far below the 0.3 mm that the review calculated a seam can stand |
+| **Blades turn about the pin,** so the set closes up or opens unevenly | Not calculable: it depends on friction at the pin and on the hand. The operator saw exactly this on the whole fan without tape ("really hard keeping the blades in place") | Yes. Closing up loses area; opening unevenly makes slots |
+| **Blades tilt on the pin,** because each sits on a boss only 12 mm wide | Half a degree of tilt moves a tip by 2 mm | Possibly, where one blade tilts more than its neighbour |
+
+**Reading.** Elastic bending and twisting look too small, and too alike between neighbours, to cost a
+quarter of the wind. The leading suspect is that untaped blades **do not stay where they were put**: they
+turn or tilt about the pin. If so, the disagreement with the simulation is not about air leaking through
+closed seams; it is that the real blades left the positions the simulation holds them in. That would make
+a printed stop and hold worth most of what tape was worth. This rests on argument and on a stiffness that
+has not been measured (the tip-deflection test will measure it).
+
+**The test that would settle it** (a suggestion, free): before an untaped run of three blades, draw one
+pencil line straight across all three near the tips, and another near the middle. After ten seconds of
+swinging, look at the lines. Broken lines mean the blades turned about the pin. A phone video from the
+side at the same time shows tilting. If the lines are unbroken and the reading is still a quarter down,
+the loss is at the seams themselves and bending has to go into the simulation.
+
 ## 5. Still to measure
 
 - Comfort, comparable across fans: swing time at 2 Hz until it hurts, and where the base presses on
