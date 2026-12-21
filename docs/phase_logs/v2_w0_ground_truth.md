@@ -211,7 +211,11 @@ hands so lets say measurements were similar ballpark".
   lower. The difference between the two is what the simulation leaves out: blades that bend apart or
   shift under load. This is the first place the simulation and a printed part disagree, and it points at
   bending and at how the blades are held, not at the flow solver.
-- **Opening wider helps even with slots,** in both the simulation and the measurement.
+- **Opening three blades wider read higher even with slots,** in both the simulation and the
+  measurement. **This is treated as an outlier and is not a finding that gaps are acceptable** (the
+  operator, 2026-12-21: "everything else has been consistently telling us that gaps are bad"). Wider
+  spread means more area; at the same spread the simulation gives more push sealed than slotted. The
+  direction is unchanged: the fan opens with no gaps.
 - **Without tape the fan could not be swung with one hand:** the blades did not stay in place and the
   printed bumps did nothing. So on this fan the first thing missing is a hold and a stop; the seal is
   worth something on top of that.
