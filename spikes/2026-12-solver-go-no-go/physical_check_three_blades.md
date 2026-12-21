@@ -85,4 +85,7 @@ between the outer tips).
 
 ## Results
 
-*(not run yet)* Record the readings in `docs/phase_logs/v2_w0_ground_truth.md`.
+Run by the operator on 2026-12-21. Readings, the comparison with the predictions above, and what they do
+and do not show are in `docs/phase_logs/v2_w0_ground_truth.md`, section 6. In short: B well above A and C
+below B, as predicted; D above C, against the prediction and in line with the later simulation; the
+whole-fan comparison is not conclusive because the untaped fan needed two hands.

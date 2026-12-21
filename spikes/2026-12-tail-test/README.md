@@ -90,3 +90,6 @@ Same set-up, one block of five runs each: flat V1.1, small store fan, large stor
 ## Results
 
 Record the numbers, the predictions and any video file names in `docs/phase_logs/v2_w0_ground_truth.md`.
+
+**2026-12-21:** the operator reported on feel (not timed): the tail is a clear improvement and is needed;
+the flat fan still presses on the palm more than the store fans. Recorded in that log, section 6.

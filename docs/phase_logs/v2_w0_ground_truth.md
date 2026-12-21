@@ -115,6 +115,98 @@ runs per fan, the distance and whether fan 00 was taped were not recorded.
 - **Cause:** not confirmed. The operator suspects the pins (about 75 % sure). The open recess also has
   about ±0.1° of free play per seam. The fix goes into V1.1 (ADR-0010).
 
+## 6. The flat fan with the tail: comfort and wind (2026-12-21)
+
+The flat V1.1 fan (twelve flat blades, 22 mm tapered tail, PLA at 15 %;
+`spikes/2026-12-tail-test/README.md`). Measured and reported by the operator. Protocols:
+`spikes/2026-12-tail-test/README.md` (comfort) and
+`spikes/2026-12-solver-go-no-go/physical_check_three_blades.md` (wind).
+
+**Test conditions.** The printed pin was replaced by an M4 bolt and nut found at home; the pin holes were
+widened by hand to fit it. One reading is 10 seconds of continuous swinging towards the meter at about
+80–90 % effort; the meter's average and maximum are both recorded, the average read by hand just after
+stopping. Not reported: the distance from the tips to the meter, the number of readings per case, the
+pace, and the nut's tightness. No readings at 300 mm were reported.
+
+### Comfort (the tail test)
+
+The operator's words:
+
+> without even swinging, the tail adds a better feel and support and comfort...
+
+> the tail is absolutely needed and improves the hold. and yet there is still something, some differerence
+> and its hard for me to place it...
+
+> i dont know what it is, if its at all related to the fingers functionality (in both types now i think my
+> fingers more or less share similar placement...), maybe its that the ribs of the regular fan are a
+> little less rigid, or maybe its that the store fans tails are a little thicker... maybe its that our fan
+> is heavier creating more presure against the palm...
+
+> after a bunch of cycles and runs i will say that using the large fan the tail can also cause a little
+> pain in my palm. less than our flat print but still...
+
+The timed comparison of the protocol (seconds until it hurts, both orders) was not reported. Result as
+far as it goes: **the tail is a clear improvement in feel and hold; the flat fan still presses on the
+palm more than the store fans; the large store fan also hurts a little after many runs.**
+
+Six photographs were sent (PXL_20261221_0946*.jpg and 0947*.jpg: each fan's tail in the open palm, thumb
+side and little-finger side). What Claude sees in them, as observations and not causes:
+
+- The bolt's nut and thread end stand proud of the flat fan's outer blade, at the base of the thumb. The
+  store fan's pin is a flush rivet.
+- The flat fan's tail ends as a narrow stack of thin, square-edged blade ends resting in the middle of
+  the palm. The store fan's tail is a thicker, rounded block.
+- The store fan's outer stick is wide and lies along the base of the thumb; the flat fan presents the
+  edge of a 2.5 mm blade there.
+- The fingers sit in much the same places on both fans, as the operator says.
+
+### Wind
+
+| Case | What | Average | Maximum |
+|---|---|---|---|
+| A | One blade | 0.4 m/s | 1.6 m/s |
+| B | Three blades, seams taped | 2.6 | 3.2 |
+| C | Three blades, no tape | 2.0 | 2.7 |
+| D | Three blades, opened further ("extra space") | 2.4 | 3.0 |
+| E | Whole fan, taped | 3.3–3.4 | 3.6–3.7 |
+| F | Whole fan, no tape, **held with two hands** | 3.1 | 3.7 |
+| G | Whole fan opened to slots | not run | not run |
+| H | Large store fan | 3.7 | 4.5 |
+| H | Small store fan | 3.7 | 3.7 |
+
+On F and G, the operator: "with no tape it was really hard keeping the blades in place (indents did
+nothing) so i did this test using two hands..."; G: "i didnt really run this given the need to use two
+hands so lets say measurements were similar ballpark".
+
+### Against the predictions (written 2026-12-20 in the protocol; the operator's own were not filled in)
+
+| Prediction | Result |
+|---|---|
+| B reads clearly higher than A | **Yes:** 2.6 against 0.4 average, 3.2 against 1.6 maximum |
+| C reads lower than B, by less than B is above A | **Yes:** 2.0 against 2.6 average (tape is worth about 30 % of the average, 19 % of the maximum) |
+| D reads lower than C | **No:** D is higher, 2.4 against 2.0. The simulation run after the prediction was written had said the same: opening wider gains more from the added area than the slots lose |
+| Whole fan: F lower than E, by more in proportion than C is below B | **Not shown:** 3.1 against 3.3–3.4 average, the same maximum; and F was swung with two hands, so it is not the same swing |
+| No prediction for the store fans | The taped flat fan reads about 10 % below both store fans on average; the large store fan has the highest maximum |
+
+### What this does and does not show
+
+- **Neighbours matter a great deal,** as the simulation said: three blades read several times one blade.
+- **Tape matters on three real blades, and the simulation said it would not.** In the simulation three
+  rigid blades stacked face to face behave as one sealed piece. Real untaped blades read about a quarter
+  lower. The difference between the two is what the simulation leaves out: blades that bend apart or
+  shift under load. This is the first place the simulation and a printed part disagree, and it points at
+  bending and at how the blades are held, not at the flow solver.
+- **Opening wider helps even with slots,** in both the simulation and the measurement.
+- **Without tape the fan could not be swung with one hand:** the blades did not stay in place and the
+  printed bumps did nothing. So on this fan the first thing missing is a hold and a stop; the seal is
+  worth something on top of that.
+- **A plain flat printed fan with taped seams is within about 10 % of the store fans in wind speed** at
+  the meter. Effort was not measured, and the flat fan is heavier.
+- **Limits.** Hand-swung; the meter reads to 0.1 m/s; whether each number is one reading or several was
+  not reported, so differences of 0.2–0.3 m/s (E against F, the two store fans' averages) are not to be
+  relied on. The bolt in widened holes adds play at the pin, which opens seams by itself. Wind speed at
+  one spot is not the push on the air, so ratios of readings are not ratios of thrust.
+
 ## 5. Still to measure
 
 - Comfort, comparable across fans: swing time at 2 Hz until it hurts, and where the base presses on
