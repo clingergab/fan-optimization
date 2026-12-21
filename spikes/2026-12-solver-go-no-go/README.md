@@ -290,6 +290,72 @@ alone it is roughly a third of that. Forces repeat from the second cycle, so for
 about an hour per shape for one blade. Wind at a distance will cost several times more, by an amount the
 run in point 3 is to measure.
 
+## Result: blades stacked as on a pin, with open and sealed seams; plate reruns (2026-12-20 and 21)
+
+**1. Three flat blades stacked in layers** (each one blade-thickness higher than the last, touching face
+to face where they overlap; `make_flat_blade_mesh.py` with a stack step of 2.5 mm). Two cycles each, last
+cycle reported. "Area" is the outline of the three blades seen face-on.
+
+| Case | Area | Peak force | Forward push | Power | Push per area | Push per power |
+|---|---|---|---|---|---|---|
+| One blade alone | 69 cm² | 17.2 mN | 2.08 mN | 11.3 mW | 0.030 mN/cm² | 0.184 mN/mW |
+| Three merged in one plane, 12° (earlier run) | 171 | 60.9 | 7.89 | 37.0 | 0.046 | 0.213 |
+| Three stacked, 12°, seams closed | 171 | 60.5 | 7.81 | 36.8 | 0.046 | 0.212 |
+| Three stacked, 14°: slots from 179 mm out, 2.8 mm at the tip | 187 | 68.7 | 8.88 | 41.0 | 0.047 | 0.217 |
+| Three stacked, 16°: slots from 118 mm out, 10 mm at the tip | 194 | 72.1 | 9.03 | 41.8 | 0.047 | 0.216 |
+| Three stacked, 16°, slots sealed with a flat patch | — | 79.0 | 10.16 | 46.3 | — | 0.219 |
+
+- **Stacking in layers changes nothing** against the merged flat piece (1 %).
+- **Opening the fan wider gives more push even with slots,** because the blades cover more area; push per
+  area and push per unit of power stay the same within 2 %.
+- **Sealing the 10 mm slots adds 12.5 % push for 11 % more power.** So in this simulation an open slot
+  loses push about in proportion to the area it leaves open, and no more: there is no extra penalty for a
+  leak, and no gain in push per unit of power from sealing.
+- **A blade among neighbours pushes about 50 % more air per unit of area than a blade alone,** sealed or
+  not.
+- **This contradicts the prediction** written in `physical_check_three_blades.md` that the opened fan
+  (case D) reads lower than the closed one (case C). The prediction is left as written; the measurement
+  decides.
+
+Limits: the 2.8 mm slot is about one cell wide (2 mm cells), so the 14° case does not resolve the flow
+through it; the 10 mm slot is resolved by about five cells and is the case to rely on. The sealed 14° mesh
+had bad cells where the patch meets the blades and the run diverged; it was stopped. The blades are rigid
+here; printed blades bend apart under load. These are forces on the blades, not air speed at a distance.
+
+**2. The finer-mesh run with every step converged** (third cycle, cap of 150 inner iterations, median 58
+used): peak 16.47 mN, power 10.84 mW, against 16.41 and 10.84 with the cap of 60. The 5 % between the two
+meshes is the mesh.
+
+**3. The plate check at the larger stroke, rerun** (2D solver check, not design data; cycles 2 onward,
+Fourier averages):
+
+| Run (KC 10) | Cycles | C_d | Added-mass coefficient |
+|---|---|---|---|
+| Published (KC 10.3, 10.5) | | 4.61, 4.43 | 2.08, 2.25 |
+| Coarse mesh, 200 steps per cycle | 18 | 5.02 (s.e. 0.17) | 1.31 (s.e. 0.14) |
+| Coarse mesh, 400 steps per cycle | 10 | 5.05 (s.e. 0.26) | 1.64 (s.e. 0.20) |
+| Fine mesh (2.4 times the cells), 200 steps per cycle | 10 | 4.66 (s.e. 0.41) | 1.85 (s.e. 0.27) |
+
+Both refinements move the added-mass coefficient toward the experiment, and the finer mesh brings drag
+onto it. The gap reported earlier is mostly resolution; on the fine mesh both coefficients are within
+about one standard error of the published values. Ten cycles is a thin sample for this flow, so the
+package's known-answer test (`CLAUDE.md` §5.5) should use the fine mesh and a tolerance that reflects the
+cycle-to-cycle scatter.
+
+**4. Air speed ahead of one blade, as the cycles go by** (`runs/g_blade/inc_fwd12_12cyc`, 12 mm cells in a
+box ahead of the tip; mean forward speed on the centre line; the run is still going):
+
+| Distance past the tip | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 | Cycle 6 |
+|---|---|---|---|---|---|
+| 10 mm | 0.17 m/s | 0.46 | 0.49 | 0.50 | 0.50 |
+| 30 mm | 0.04 | 0.23 | 0.30 | 0.31 | 0.32 |
+| 80 mm | 0.00 | 0.04 | 0.09 | 0.12 | 0.15 |
+| 130 mm | 0.00 | 0.01 | 0.03 | 0.06 | 0.09 |
+| 180 mm | 0.00 | 0.00 | 0.00 | 0.02 | 0.04 |
+
+Within 30 mm of the tip the stream has settled by the fourth cycle. Further out it is still arriving at
+the sixth, moving outward by about 25 to 50 mm per cycle.
+
 ## Still to do
 
 1. Three full cycles of the corrected case: done; see "Result: three cycles".
