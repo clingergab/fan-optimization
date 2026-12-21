@@ -19,7 +19,6 @@ import math
 import sys
 
 import gmsh
-
 from make_flat_blade_mesh import FAR_SIZE, LENGTH, R_FAR, ROOT_W, THICK, TIP_W
 
 
