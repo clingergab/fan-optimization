@@ -21,6 +21,7 @@ face averages to zero; the force follows speed and is within about 2× of a hand
 | A blade among neighbours pushes about 50 % more air per unit of area than a blade alone, so a single blade cannot stand in for a fan | Three blades: 3.76 times the forward push of one |
 | At the same spread, sealing slots gives more push than leaving them open | 10.16 against 9.03 mN with slots up to 10 mm |
 | Forces and power cost about two cycles (about an hour for one blade). Air speed 80 mm ahead costs about ten cycles; further out is not settled by then | Twelve-cycle run with a fine mesh ahead of the tip |
+| The simulation tells a different shape apart by far more than its mesh error | A blade with a bent tip: the two strokes give 1.25 and 2.59 mN of forward push against 2.10 and 2.09 for the flat blade |
 | First comparison with printed blades: agrees on one blade against three; disagrees on tape, which is worth a quarter on real blades and nothing on rigid simulated ones | `v2_w0_ground_truth.md`, section 6 |
 
 **Caution (the operator, 2026-12-21).** Spreading three blades wider gave more push even with open slots,
@@ -30,7 +31,7 @@ fan opens with no gaps.
 
 ## Claude's reading of go or no-go
 
-**Go for forces and effort; air speed at a distance is possible but costs several times more; seams
+Drafted as a proposal in `docs/adr/0015-simulation.md` (not accepted). **Go for forces and effort; air speed at a distance is possible but costs several times more; seams
 cannot be judged with rigid blades.** The decision is the simulation ADR's, which the operator accepts or
 rejects. What that ADR has to settle, from this spike: the incompressible set-up and its convergence
 monitor; one mesh recipe for every shape; several blades, not one; the fine-mesh plate case as a
@@ -38,8 +39,7 @@ known-answer test (`CLAUDE.md` §5.5); and whether bending has to be in the simu
 
 ## Not done
 
-- No curved or cupped shape was run, so "the result depends on shape more than on solver settings" is
-  untested.
+- One non-flat shape was run (a bent tip). No cup or curve was.
 - A whole fan was not run.
 - Fan 00 in both orientations was dropped with fan 00 (`docs/roadmap.md`, 2026-12-20).
 - Nothing was compared with a measurement of effort.

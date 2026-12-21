@@ -377,6 +377,41 @@ box ahead of the tip; mean forward speed on the centre line; the run is still go
   a zone ahead (`docs/direction.md` rows B5 and B6, open) therefore changes the cost of every design by
   several times. That choice needs this number.
 
+## Result: a blade with a bent tip (2026-12-21)
+
+**Question.** Does the simulation tell a different shape apart by more than its own error (about 5 % from
+the mesh)? Every run so far used flat blades.
+
+**The shape.** The flat blade with its last 70 mm tilted 20° out of its plane, a sharp kink at 150 mm
+(`blade3d/make_variant_mesh.py --bend-at 0.15 --bend-deg 20`). It is not a design. It was chosen because
+it is no longer the same on both strokes: on one stroke the tip is cupped towards the air, on the other
+away from it. Same mesh recipe, same motion, two cycles; run `g_blade/inc_bend20_h2.0`.
+
+**Prediction.** None was written down before the run beyond the script's own note that the shape "is not
+symmetric between strokes"; that is a lapse against `CLAUDE.md` §7.4 item 2. What was expected: the two
+strokes stop being equal, by more than the 5 % mesh error.
+
+| Second cycle | Flat | Bent tip |
+|---|---|---|
+| Peak force across the face, each stroke | 17.1 and 17.2 mN | 16.3 and 15.3 mN |
+| Forward push, first half-cycle and second | 2.10 and 2.09 mN | **1.25 and 2.59 mN** |
+| Forward push over the cycle | 2.10 mN | 1.92 mN (−8 %) |
+| Power into the air | 11.4 mW | 10.4 mW (−9 %) |
+| Forward push per unit of power | 0.184 mN/mW | 0.185 mN/mW |
+| Average sideways force over the cycle | 0.00 mN | −0.43 mN |
+
+- **The simulation tells shapes apart.** One stroke pushes twice as much air forward as the other, a
+  difference twenty times the mesh error.
+- **This particular bend buys nothing:** a little less push for a little less effort, in the same
+  proportion. It also shortens the blade as seen from the front by 4 mm, which is part of the loss.
+- It says nothing about cups or curves in general. One shape was run.
+- Convergence: 49 % of steps stopped at the 60-iteration cap (40 % for the flat blade), as in the other
+  runs of this spike; the converged rerun of the flat blade showed that costs under 1 %.
+
+**Still running when this was written:** six flat blades stacked at 12° (`inc_stack6_p12_h2.0`, to see how
+the result per blade changes from three blades to six, and what a larger fan costs), and three blades at
+12° stacked with a 1.5 mm gap between their faces (`inc_gap3_p12_g1.5`, the price of a face gap).
+
 ## Still to do
 
 1. Three full cycles of the corrected case: done; see "Result: three cycles".
