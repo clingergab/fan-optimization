@@ -1,7 +1,8 @@
 """Cycle-averaged air velocity at fixed points in the room, from SU2 snapshots of a swinging blade.
 
-Usage: python3 forward_wind.py <run_dir>
-Reads every restart_*.csv in the run directory (one cycle of evenly spaced snapshots). The mesh turns
+Usage: python3 forward_wind.py <run_dir> [first_step last_step]
+Reads every restart_*.csv in the run directory, or those whose step number lies in first_step..last_step
+(give one whole cycle of evenly spaced snapshots). The mesh turns
 with the blade, so each snapshot's node coordinates are different; the velocity at each fixed point is
 taken from the four nearest nodes (inverse-distance weights) and then averaged over the snapshots.
 The blade's mean position is along +x with the pin at the origin, so +x is "forward".
@@ -30,6 +31,9 @@ def probes():
 
 def main(argv):
     files = sorted(glob.glob(f"{argv[1]}/restart_*.csv"))
+    if len(argv) > 3:
+        lo, hi = int(argv[2]), int(argv[3])
+        files = [f for f in files if lo <= int(f[-9:-4]) <= hi]
     pts = probes()
     vel = np.zeros((len(files), len(pts), 3))
     spacing = np.zeros((len(files), len(pts)))

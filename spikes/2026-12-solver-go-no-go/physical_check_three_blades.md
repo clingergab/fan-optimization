@@ -26,7 +26,12 @@ anemometer in place (a stand, or taped to a shelf edge), a ruler.
 2. One reading is **10 seconds of continuous up-and-down swinging towards the anemometer, at about 80–90 %
    effort** (the operator's choice, 2026-12-20). Keep the pace the same for every case: a metronome helps,
    and the beats per minute are noted. Note roughly how far the tips travel.
-3. Write down the meter's average over the 10 seconds (or its steady reading).
+3. Write down **both the meter's average and its maximum** for the 10 seconds (the operator, 2026-12-20:
+   "both measurement (done manualy) should be considered together"). The average is read by hand just
+   after stopping, so it has dropped a little by the time it is read; the maximum does not have that
+   problem but is one gust. The two are compared between cases side by side, never mixed.
+4. "A reading" here means one such 10 seconds. (The simulation's "cycle" is something else: one swing up
+   and down, half a second.)
 
 ## The cases
 
