@@ -68,6 +68,9 @@ that is what the new grip has to fix.
 
 ## Test 2 — wind forward, flat against curved (indication only)
 
+**Dropped on 2026-12-20** with fan 00 as a comparison fan (`docs/roadmap.md`, "Changes the operator has
+made since acceptance"). The steps are kept below as written; they are not to be run.
+
 Meter ahead of the tip, on the line from base to tip at the middle of the swing, 25–30 cm from the tip
 (`spikes/2026-12-evening-facts/README.md`, "Where the meter goes"). Same stroke for both. Runs of 20 s in
 the order flat, curved, curved, flat, five times. Note both fans' seams as they are; do not tape.
@@ -75,6 +78,10 @@ the order flat, curved, curved, flat, five times. Note both fans' seams as they 
 **Prediction:** flat reads ______ m/s; curved (fan 00) reads ______ m/s.
 
 ## Test 3 — against the store fans (indication only)
+
+**Replaced on 2026-12-20** by cases E to H of
+`spikes/2026-12-solver-go-no-go/physical_check_three_blades.md`, which measure the flat fan and the store
+fans in one session with one way of reading the meter. The steps below are not to be run separately.
 
 Same set-up, one block of five runs each: flat V1.1, small store fan, large store fan.
 

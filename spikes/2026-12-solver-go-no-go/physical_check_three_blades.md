@@ -51,7 +51,9 @@ Run them in this order, then again in reverse order, then once more forward: thr
 A to D use few blades because that is what the simulation ran, so they are the like-for-like comparison.
 E to G repeat the question on the whole fan, where eleven seams act at once. H is the number every later
 fan is compared with (`docs/direction.md` row A7). For every fan the tips are 150 mm from the meter, even
-though the fans differ in length; note each fan's length and weight.
+though the fans differ in length; note each fan's length and weight. **Cases E to H are read a second
+time with the tips 300 mm from the meter,** because wind at the face is what the fan is for and 300 mm is
+nearer to where a face is; with one or three blades the stream is too weak to read there.
 
 Before case B, measure and note the angle between the two outer blades' centre lines (or the distance
 between the outer tips).
