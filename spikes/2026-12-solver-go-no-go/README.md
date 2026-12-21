@@ -408,9 +408,34 @@ strokes stop being equal, by more than the 5 % mesh error.
 - Convergence: 49 % of steps stopped at the 60-iteration cap (40 % for the flat blade), as in the other
   runs of this spike; the converged rerun of the flat blade showed that costs under 1 %.
 
-**Still running when this was written:** six flat blades stacked at 12° (`inc_stack6_p12_h2.0`, to see how
-the result per blade changes from three blades to six, and what a larger fan costs), and three blades at
-12° stacked with a 1.5 mm gap between their faces (`inc_gap3_p12_g1.5`, the price of a face gap).
+## Result: six blades stacked, against three and one (2026-12-21)
+
+**Question.** Does the result per blade settle once a blade has a neighbour on each side, so that a few
+blades can stand for a fan? And what does a larger fan cost to run?
+
+Six flat blades stacked at 12°, seams closed, same mesh recipe and motion (`g_blade/inc_stack6_p12_h2.0`,
+481,518 cells, two cycles). **No prediction was written before the run** (a lapse, as for the bent tip).
+
+| Second cycle | One blade | Three stacked | Six stacked |
+|---|---|---|---|
+| Area seen from the front | 69.4 cm² | 171.1 cm² | 323.7 cm² |
+| Peak force across the face | 17.2 mN | 60.5 mN | 144.9 mN |
+| Forward push | 2.10 mN | 7.81 mN | 20.06 mN |
+| Power into the air | 11.4 mW | 36.8 mW | 75.5 mW |
+| Forward push per blade | 2.10 mN | 2.60 mN | 3.34 mN |
+| Forward push per unit of area | 0.030 mN/cm² | 0.046 | 0.062 |
+| Forward push per unit of power | 0.184 mN/mW | 0.212 | 0.266 |
+
+- **It has not settled by six blades.** Each step up in blade count raises the push per blade, per area
+  and per unit of effort. A wider closed surface lets less air slip round its edges.
+- **So a few blades do not stand for a fan,** and neither does a ratio measured on a few blades. The
+  design run has to be the whole fan, or a set-up that behaves like one; this is row S11 of the proposed
+  ADR-0015, still open.
+- **Cost:** 7.1 hours for two cycles, with two or three runs sharing the machine. 30 % of the second
+  cycle's steps stopped at the 60-iteration cap.
+
+**Still running when this was written:** three blades at 12° stacked with a 1.5 mm gap between their faces
+(`inc_gap3_p12_g1.5`, the price of a face gap).
 
 ## Still to do
 
