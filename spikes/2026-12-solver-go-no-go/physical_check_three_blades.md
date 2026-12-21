@@ -26,7 +26,12 @@ anemometer in place (a stand, or taped to a shelf edge), a ruler.
 2. One reading is **10 seconds of continuous up-and-down swinging towards the anemometer, at about 80–90 %
    effort** (the operator's choice, 2026-12-20). Keep the pace the same for every case: a metronome helps,
    and the beats per minute are noted. Note roughly how far the tips travel.
-3. Write down the meter's average over the 10 seconds (or its steady reading).
+3. Write down **both the meter's average and its maximum** for the 10 seconds (the operator, 2026-12-20:
+   "both measurement (done manualy) should be considered together"). The average is read by hand just
+   after stopping, so it has dropped a little by the time it is read; the maximum does not have that
+   problem but is one gust. The two are compared between cases side by side, never mixed.
+4. "A reading" here means one such 10 seconds. (The simulation's "cycle" is something else: one swing up
+   and down, half a second.)
 
 ## The cases
 
@@ -46,7 +51,9 @@ Run them in this order, then again in reverse order, then once more forward: thr
 A to D use few blades because that is what the simulation ran, so they are the like-for-like comparison.
 E to G repeat the question on the whole fan, where eleven seams act at once. H is the number every later
 fan is compared with (`docs/direction.md` row A7). For every fan the tips are 150 mm from the meter, even
-though the fans differ in length; note each fan's length and weight.
+though the fans differ in length; note each fan's length and weight. **Cases E to H are read a second
+time with the tips 300 mm from the meter,** because wind at the face is what the fan is for and 300 mm is
+nearer to where a face is; with one or three blades the stream is too weak to read there.
 
 Before case B, measure and note the angle between the two outer blades' centre lines (or the distance
 between the outer tips).
@@ -78,4 +85,7 @@ between the outer tips).
 
 ## Results
 
-*(not run yet)* Record the readings in `docs/phase_logs/v2_w0_ground_truth.md`.
+Run by the operator on 2026-12-21. Readings, the comparison with the predictions above, and what they do
+and do not show are in `docs/phase_logs/v2_w0_ground_truth.md`, section 6. In short: B well above A and C
+below B, as predicted; D above C, against the prediction and in line with the later simulation; the
+whole-fan comparison is not conclusive because the untaped fan needed two hands.

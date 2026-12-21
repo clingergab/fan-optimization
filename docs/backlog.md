@@ -130,6 +130,23 @@ TO varies are open (rows C2, C4). Everything below is a candidate.
 - **Acceptance tests for the hold:** at least 10,000 open-and-close cycles, and 30 minutes of sustained
   waving (the source's stroke: 2 Hz at 40°) with no unlocking. Source: B 157–168.
 
+### The grip and tail as something to understand and then optimize (the operator, 2026-12-21)
+
+After holding the flat fan with the 22 mm tail (`phase_logs/v2_w0_ground_truth.md`, section 6): "i'd
+consider down the line revisiting this with an ADR with the goal of finding out exactly what/why/how the
+tail helps and makes a fan more comfortable to use.... then , and the real goal would be to take our
+findings and see if we can optimizeon them (lets say just a super basic example could be a relation
+between the length of the tail and the size of hte hand/palm...)". And: "tail is a big win but it also
+needs an ADR and looking into impovements". Also noted by the operator: the large store fan's tail "can
+also cause a little pain in my palm", which "maybe ... points towards optimizing tails for hand/palm
+sizes but then that could (or not) also affect the size/length/width of our fan... i dont know just
+thinking out loud, but definatly an item to consider".
+
+Candidates the operator named for what still differs from a store fan, none tested: stiffer blades,
+a thinner tail, more weight pressing on the palm. Seen in the operator's photographs, also untested as
+causes: a pin that stands proud on the thumb side, square blade ends in the palm, a narrow blade edge
+where a store fan has a wide outer stick. Bears on direction row A3 (the grip, Pending).
+
 ## 5. For the optimization decision
 
 - **The ML path in order of payoff:** a fast learned stand-in for the flow simulation; one for the

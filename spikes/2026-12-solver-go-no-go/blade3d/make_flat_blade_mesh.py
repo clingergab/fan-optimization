@@ -1,6 +1,6 @@
 """3D mesh of one flat trapezoid blade in a spherical domain.
 
-Usage: python3 make_flat_blade_mesh.py <out.su2> <wall_size_m> [n_blades] [pitch_deg] [forward_size_m] [stack_step_m]
+Usage: python3 make_flat_blade_mesh.py <out.su2> <wall_size_m> [n_blades] [pitch_deg] [forward_size_m] [stack_step_m] [seal]
 The blade is the V1 flat blade's outline as measured on the printed fan: 220 mm long, 12 mm wide at
 the pin widening to 51 mm at the tip, 2.5 mm thick. The pin is at the origin, the blade lies along
 +x, its faces are normal to z. It is swung about the y axis. With n_blades > 1 the blades are fanned
@@ -9,6 +9,8 @@ With forward_size_m, a box ahead of the tip (x 0.2 to 0.65 m, |y| < 0.12 m, |z| 
 that size, so that the air stream forward of the fan is resolved.
 With stack_step_m, each blade sits that much higher along z than the one before, as blades stacked on a
 pin do (a step equal to the thickness makes neighbours touch face to face). forward_size_m = 0 means no box.
+A seventh argument "seal" closes any slot between neighbours with a flat patch from 100 mm out to the tip,
+so that a fan with open seams can be compared with the same fan sealed.
 Markers: "fan_surface", "farfield".
 """
 
@@ -33,6 +35,25 @@ def blade(occ, angle, z_shift=0.0):
     return vol
 
 
+def seal_patch(occ, angle_low, angle_high, z_mid):
+    """A plate between two neighbours' facing edges, 1 mm inside each, from 100 mm out to the tip."""
+    pts = []
+    for x, sign, angle in (
+        (0.1, 1, angle_low),
+        (LENGTH, 1, angle_low),
+        (LENGTH, -1, angle_high),
+        (0.1, -1, angle_high),
+    ):
+        y = sign * ((ROOT_W + (TIP_W - ROOT_W) * x / LENGTH) / 2 - 0.001)
+        pts.append(
+            (x * math.cos(angle) - y * math.sin(angle), x * math.sin(angle) + y * math.cos(angle))
+        )
+    tags = [occ.addPoint(x, y, z_mid - THICK / 2) for x, y in pts]
+    lines = [occ.addLine(tags[i], tags[(i + 1) % 4]) for i in range(4)]
+    face = occ.addPlaneSurface([occ.addCurveLoop(lines)])
+    return [(d, t) for d, t in occ.extrude([(2, face)], 0, 0, THICK) if d == 3]
+
+
 def main(argv):
     out, wall = argv[1], float(argv[2])
     n = int(argv[3]) if len(argv) > 3 else 1
@@ -45,6 +66,10 @@ def main(argv):
     blades = []
     for k in range(n):
         blades += blade(occ, (k - (n - 1) / 2) * pitch, (k - (n - 1) / 2) * step)
+    if len(argv) > 7 and argv[7] == "seal":
+        for k in range(n - 1):
+            low, high = (k - (n - 1) / 2), (k + 1 - (n - 1) / 2)
+            blades += seal_patch(occ, low * pitch, high * pitch, (low + high) / 2 * step)
     if n > 1:
         blades, _ = occ.fuse(blades[:1], blades[1:])
     sphere = occ.addSphere(LENGTH / 2, 0, 0, R_FAR)

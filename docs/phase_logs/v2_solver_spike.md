@@ -1,0 +1,45 @@
+# Solver spike — result (December 2026)
+
+The record of `spikes/2026-12-solver-go-no-go/` (`CLAUDE.md` §7.5). The numbers, the cases and the scripts
+are in that folder's `README.md`; this page is the summary. Roadmap stage 1; feeds the simulation ADR
+(`docs/direction.md` row E6) and the objective ADR (rows B5, B6).
+
+**Question.** Can SU2 on a laptop give a trustworthy force and wind history for a swung fan blade, at a
+cost that allows many designs?
+
+**Prediction (written before the first corrected run).** Cycles repeat; a flat blade's force across its
+face averages to zero; the force follows speed and is within about 2× of a hand estimate.
+
+## What was found
+
+| Finding | Evidence |
+|---|---|
+| The compressible set-up used by V1 and by the first half of the spike over-states forces several times over. It watched a quantity (density) that hides unsolved momentum | 3D peak 47.4 mN against 8.1 mN incompressible on the same mesh; converging harder halves it |
+| An incompressible set-up reproduces a published oscillating-plate experiment (a solver check in 2D, not design data), and the same case through the solver's 3D code agrees with the 2D run | Drag within 1–13 % of Keulegan and Carpenter (1958) depending on mesh; on the fine mesh drag 4.66 against 4.61 and added mass 1.85 against 2.08–2.25 |
+| On the real flat-blade outline the cycles repeat, the force is drag-like, and it is within the 2× criterion | Peak 17 mN, repeating to 0.1 %; effective drag coefficient 2.6 |
+| The result does not depend on the time step; it depends on the mesh by about 5 % | Half step: 0.1 %. 543,000 against 187,000 cells: −4.7 %, with every step converged |
+| A blade among neighbours pushes about 50 % more air per unit of area than a blade alone, so a single blade cannot stand in for a fan | Three blades: 3.76 times the forward push of one |
+| At the same spread, sealing slots gives more push than leaving them open | 10.16 against 9.03 mN with slots up to 10 mm |
+| Forces and power cost about two cycles (about an hour for one blade). Air speed 80 mm ahead costs about ten cycles; further out is not settled by then | Twelve-cycle run with a fine mesh ahead of the tip |
+| First comparison with printed blades: agrees on one blade against three; disagrees on tape, which is worth a quarter on real blades and nothing on rigid simulated ones | `v2_w0_ground_truth.md`, section 6 |
+
+**Caution (the operator, 2026-12-21).** Spreading three blades wider gave more push even with open slots,
+in the simulation and in the measurement. That is an effect of area on a small idealised set-up. It is
+treated as an outlier, it is not a finding that gaps are acceptable, and the direction is unchanged: the
+fan opens with no gaps.
+
+## Claude's reading of go or no-go
+
+**Go for forces and effort; air speed at a distance is possible but costs several times more; seams
+cannot be judged with rigid blades.** The decision is the simulation ADR's, which the operator accepts or
+rejects. What that ADR has to settle, from this spike: the incompressible set-up and its convergence
+monitor; one mesh recipe for every shape; several blades, not one; the fine-mesh plate case as a
+known-answer test (`CLAUDE.md` §5.5); and whether bending has to be in the simulation.
+
+## Not done
+
+- No curved or cupped shape was run, so "the result depends on shape more than on solver settings" is
+  untested.
+- A whole fan was not run.
+- Fan 00 in both orientations was dropped with fan 00 (`docs/roadmap.md`, 2026-12-20).
+- Nothing was compared with a measurement of effort.
