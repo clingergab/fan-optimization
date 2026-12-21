@@ -125,8 +125,23 @@ The flat V1.1 fan (twelve flat blades, 22 mm tapered tail, PLA at 15 %;
 **Test conditions.** The printed pin was replaced by an M4 bolt and nut found at home; the pin holes were
 widened by hand to fit it. One reading is 10 seconds of continuous swinging towards the meter at about
 80–90 % effort; the meter's average and maximum are both recorded, the average read by hand just after
-stopping. Not reported: the distance from the tips to the meter, the number of readings per case, the
-pace, and the nut's tightness. No readings at 300 mm were reported.
+stopping.
+
+Added by the operator the same day:
+
+- **Distance:** "i tried to be consistent with the tips about 2.5 inches away from the meter" (about
+  65 mm; the protocol said 150 mm).
+- **Repeats:** every case was read several times. A first full set was taken with the meter facing the
+  wrong way and all of it was redone, so "each number ran twice" at the least. The numbers above are from
+  the redone set.
+- **Pace:** not fixed. "pace was related to the fan - like when i held a single blade or 3 blades i made
+  more up/down swings during the 10 second then when i used more blades or a heavier fan... but i tried
+  to apply the same general effor for each run".
+- **Nut:** tight. "tight enouph to really hold them together while not making it hard to open/close the
+  fan"; opened, the blades could not move on their own, only under the load of swinging.
+- **The bolt and comfort:** "the bolt had no effect".
+
+No readings at 300 mm were taken.
 
 ### Comfort (the tail test)
 
@@ -153,7 +168,7 @@ Six photographs were sent (PXL_20261221_0946*.jpg and 0947*.jpg: each fan's tail
 side and little-finger side). What Claude sees in them, as observations and not causes:
 
 - The bolt's nut and thread end stand proud of the flat fan's outer blade, at the base of the thumb. The
-  store fan's pin is a flush rivet.
+  store fan's pin is a flush rivet. The operator says this had no effect on comfort.
 - The flat fan's tail ends as a narrow stack of thin, square-edged blade ends resting in the middle of
   the palm. The store fan's tail is a thicker, rounded block.
 - The store fan's outer stick is wide and lies along the base of the thumb; the flat fan presents the
@@ -202,9 +217,16 @@ hands so lets say measurements were similar ballpark".
   worth something on top of that.
 - **A plain flat printed fan with taped seams is within about 10 % of the store fans in wind speed** at
   the meter. Effort was not measured, and the flat fan is heavier.
-- **Limits.** Hand-swung; the meter reads to 0.1 m/s; whether each number is one reading or several was
-  not reported, so differences of 0.2–0.3 m/s (E against F, the two store fans' averages) are not to be
-  relied on. The bolt in widened holes adds play at the pin, which opens seams by itself. Wind speed at
+- **Same effort, not same pace.** The operator held effort about constant, so lighter set-ups were swung
+  faster. The readings therefore compare what a person gets for the same effort, which is close to what
+  the fan is for, but they are not the simulation's comparison, which moves every case identically. One
+  blade read far lower although it was swung faster. B, C and D are the same three blades, so their pace
+  was probably similar; that was not measured.
+- **Limits.** Hand-swung; the meter reads to 0.1 m/s; each number is from at least two readings whose
+  spread was not reported, so differences of 0.2–0.3 m/s (E against F, the two store fans' averages) are
+  not to be relied on. The meter was about 65 mm from the tips, where the simulation shows the stream is
+  strongest and narrowest, so the reading depends on where in the swing the meter sits. The nut was tight,
+  so play at the pin is unlikely to explain the gain from tape. Wind speed at
   one spot is not the push on the air, so ratios of readings are not ratios of thrust.
 
 ## 5. Still to measure
