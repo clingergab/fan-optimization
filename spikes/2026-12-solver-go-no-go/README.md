@@ -313,6 +313,18 @@ cycle reported. "Area" is the outline of the three blades seen face-on.
   leak, and no gain in push per unit of power from sealing.
 - **A blade among neighbours pushes about 50 % more air per unit of area than a blade alone,** sealed or
   not.
+**Caution on "opening wider gives more push" (the operator, 2026-12-21).** This result is **not** a
+finding that gaps are acceptable, and nothing is to be designed on it. The operator: "with a strong
+caution about the openinig the blades wider. i feel like we should treat the 3 blade test as an outlier.
+everything else has been consistently telling us that gaps are bad. and we already agreed that we need a
+plan to decide how to keeps blades sealed and without gaps when open". The direction is unchanged: a fan
+that opens with no gaps (`docs/direction.md` rows A1 and C3, Decided). Read with that in mind, the runs
+say two separate things. Spreading the same blades wider covers more area, and more area pushes more
+air. And at the same spread, **sealing the slots beats leaving them open** (10.16 against 9.03 mN), which
+agrees with gaps being bad. A sealed fan can have the larger area too. The three-blade cases, simulated
+and measured, are a small sample on an idealised set-up and are treated as an outlier until a whole fan
+says otherwise.
+
 - **This contradicts the prediction** written in `physical_check_three_blades.md` that the opened fan
   (case D) reads lower than the closed one (case C). The prediction is left as written; the measurement
   decides.
@@ -345,16 +357,26 @@ cycle-to-cycle scatter.
 **4. Air speed ahead of one blade, as the cycles go by** (`runs/g_blade/inc_fwd12_12cyc`, 12 mm cells in a
 box ahead of the tip; mean forward speed on the centre line; the run is still going):
 
-| Distance past the tip | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 | Cycle 6 |
-|---|---|---|---|---|---|
-| 10 mm | 0.17 m/s | 0.46 | 0.49 | 0.50 | 0.50 |
-| 30 mm | 0.04 | 0.23 | 0.30 | 0.31 | 0.32 |
-| 80 mm | 0.00 | 0.04 | 0.09 | 0.12 | 0.15 |
-| 130 mm | 0.00 | 0.01 | 0.03 | 0.06 | 0.09 |
-| 180 mm | 0.00 | 0.00 | 0.00 | 0.02 | 0.04 |
+| Distance past the tip | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 | Cycle 6 | Cycle 8 | Cycle 10 |
+|---|---|---|---|---|---|---|---|
+| 10 mm | 0.17 m/s | 0.46 | 0.49 | 0.50 | 0.50 | 0.50 | 0.50 |
+| 30 mm | 0.04 | 0.23 | 0.30 | 0.31 | 0.32 | 0.33 | 0.33 |
+| 80 mm | 0.00 | 0.04 | 0.09 | 0.12 | 0.15 | 0.16 | 0.17 |
+| 130 mm | 0.00 | 0.01 | 0.03 | 0.06 | 0.09 | 0.11 | 0.12 |
+| 180 mm | 0.00 | 0.00 | 0.00 | 0.02 | 0.04 | 0.06 | 0.07 |
+| 280 mm | 0.00 | 0.00 | −0.01 | −0.01 | 0.01 | 0.02 | 0.03 |
 
-Within 30 mm of the tip the stream has settled by the fourth cycle. Further out it is still arriving at
-the sixth, moving outward by about 25 to 50 mm per cycle.
+- Within 30 mm of the tip the stream has settled by the fourth cycle; at 80 mm by about the tenth; at
+  130 mm and beyond it is still rising at the tenth. (The run's last two cycles were not finished when
+  this was written.)
+- The forward push on the blade settles much sooner and then drifts down slowly as the stream builds:
+  2.12 mN in cycle 2, 2.06 mN in cycle 10 (3 % lower).
+- **Cost.** Ten cycles of one blade on this 275,000-cell mesh took about 20 hours with four runs sharing
+  the machine, perhaps a third of that alone. So forces and power cost two cycles; air speed 80 mm ahead
+  costs about ten; air speed at the distance of a face is not settled even then for a single blade, and
+  a whole fan is a larger mesh. Whether the objective is counted as push on the blades or as air speed in
+  a zone ahead (`docs/direction.md` rows B5 and B6, open) therefore changes the cost of every design by
+  several times. That choice needs this number.
 
 ## Still to do
 
@@ -395,16 +417,21 @@ Against the criteria written before the three-cycle run:
 
 **Weak points, and what each needs:**
 
-1. **Wind forward is the objective, and it is the part not shown.** Forces and power come out of two
-   cycles. The stream ahead of the fan needs many cycles and a fine mesh where it travels. Being measured.
-2. **The plate check's added-mass coefficient is 20–40 % low** and unexplained. It is a small part of the
-   force at this blade's stroke, but an unexplained gap in a known-answer check is not acceptable in a
-   test the package will carry (`CLAUDE.md` §5.5). Being rerun on a finer mesh and a smaller time step.
+1. **Wind forward is the objective, and air speed at a distance is costly.** Forces and power come out of
+   two cycles. Air speed 80 mm ahead of one blade needs about ten, and further out is still rising then
+   (see "Air speed ahead of one blade, as the cycles go by"). The objective ADR has to choose between push
+   on the blades and air speed in a zone knowing this.
+2. **The plate check's added-mass coefficient was 20–40 % low on the coarse mesh.** On a finer mesh both
+   coefficients are within about one standard error of the experiment, so the gap was mostly resolution.
+   The package's known-answer test should use the fine mesh.
 3. **The compressible set-up that V1 and the first half of this spike used is wrong for this flow** by a
    factor of several. Settled: the incompressible set-up replaces it.
 4. **One blade is not a fan** (point 2 above): the simulation has to hold several blades.
-5. **Nothing here has been compared with a printed fan.** That is stage 4 of the roadmap and no run can
-   replace it.
+5. **The first comparison with printed blades (2026-12-21) agrees in part.** One blade against three, and
+   opening wider, agree in direction. Tape made a quarter's difference on three real blades where the
+   simulation's rigid blades show none: the simulation leaves out blades bending or shifting apart
+   (`docs/phase_logs/v2_w0_ground_truth.md`, section 6). A rigid-blade simulation cannot be trusted on
+   seams until bending is in it or shown not to matter (the bend check, `docs/backlog.md` section 2).
 6. **The finer mesh moves the peak force and the power by 5 %.** A third cycle of the finer-mesh run with
    the per-step target met (median 58 inner iterations, cap of 150 not reached) gives 16.47 mN and
    10.84 mW against 16.41 and 10.84 before, so the 5 % is the mesh and not the convergence. Acceptable for
