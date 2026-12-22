@@ -1,0 +1,52 @@
+Open overlap along the arc at 80/105/145/200/220 mm from the pin: 7.84, 6.53, 4.43, 1.55, 0.50 mm
+
+Rigid sweep, neighbouring blades (blades are identical, so every seam is the same):
+A-stud: largest overlap volume over 17 angles from 0 to 13.05 deg: 0.00000 mm3
+A-stud: the stop is met at 13.092 deg (design 13.09); overlap volume 0.3 deg past it: 1.673 mm3
+A-stud: turning up to 1 deg past folded, first contact at: -0.165 deg
+A-stud: lower blade pushed 0.2 mm sideways in four directions at 0, 3, 6, 9 and 12 deg: largest overlap volume 0.00000 mm3
+A-stud: folded, the faces can be pulled apart by: any distance (nothing catches)
+A-stud: half open, the faces can be pulled apart by: any distance (nothing catches)
+A-stud: 0.02 deg short of the stop, the faces can be pulled apart by: any distance (nothing catches)
+B-rail: largest overlap volume over 17 angles from 0 to 13.05 deg: 0.00000 mm3
+B-rail: the stop is met at 13.090 deg (design 13.09); overlap volume 0.3 deg past it: 1.628 mm3
+B-rail: turning up to 1 deg past folded, first contact at: none
+B-rail: lower blade pushed 0.2 mm sideways in four directions at 0, 3, 6, 9 and 12 deg: largest overlap volume 0.00000 mm3
+B-rail: folded, the faces can be pulled apart by: any distance (nothing catches)
+B-rail: half open, the faces can be pulled apart by: 0.28 mm before the parts catch
+B-rail: 0.02 deg short of the stop, the faces can be pulled apart by: 0.28 mm before the parts catch
+C-hook (finger left out): largest overlap volume over 17 angles from 0 to 13.05 deg: 0.00000 mm3
+C-hook (finger left out): the stop is met at 13.087 deg (design 13.09); overlap volume 0.3 deg past it: 3.229 mm3
+C-hook (finger left out): turning up to 1 deg past folded, first contact at: none
+C-hook (finger left out): lower blade pushed 0.2 mm sideways in four directions at 0, 3, 6, 9 and 12 deg: largest overlap volume 0.00000 mm3
+C-hook (finger left out): folded, the faces can be pulled apart by: any distance (nothing catches)
+C-hook (finger left out): half open, the faces can be pulled apart by: any distance (nothing catches)
+C-hook (finger left out): 0.02 deg short of the stop, the faces can be pulled apart by: 0.03 mm before the parts catch
+
+C-hook with the spring finger (overlap here is the designed snap: the finger bends out of the way):
+  finger is pushed between 10.79 and 13.09 deg of opening; most at 12.29 deg (1.223 mm3); at the open stop less 0.02 deg: 0.00000 mm3
+  largest overlap volume from 0 to 8 deg (free travel): 0.00000 mm3
+  E = 2300 MPa: finger bends 0.50 mm over 8.4 mm, side push 0.32 N, force along the arc to open 0.34 N and to release 0.59 N per hook (friction 0.3), holding torque per seam 0.133 N.m
+  E = 3000 MPa: finger bends 0.50 mm over 8.4 mm, side push 0.42 N, force along the arc to open 0.44 N and to release 0.77 N per hook (friction 0.3), holding torque per seam 0.173 N.m
+  E = 3500 MPa: finger bends 0.50 mm over 8.4 mm, side push 0.48 N, force along the arc to open 0.51 N and to release 0.90 N per hook (friction 0.3), holding torque per seam 0.202 N.m
+  largest strain in the finger while it is pushed: 0.96 %
+
+Walls and small features (0.4 mm nozzle: one line is about 0.42-0.45 mm wide):
+  A-stud: stud 3.0 mm across, 1.2 mm high; open-stop wall 1.73 mm; fold-end wall 1.50 mm; pocket 3.6 mm wide (the widest bridge), roof 1.0 mm
+  B-rail: shoe neck 1.8 mm, head 3.6 mm, 5.0 mm long; open-stop wall 1.01 to 1.24 mm; groove 2.4 mm wide at the bed and 4.77 mm at the roof (the widest bridge); lip overlaps the shoe head by 0.60 mm a side; flank gap 0.2 mm square to the face = 0.28 mm up-down
+  C-hook at 145 mm: open overlap there 4.43 mm; stop wall 1.82 mm at the bed, 0.92 mm under the roof; hook 3.0 x 2.0 mm at its foot; finger 0.9 x 0.9 mm, 10.1 mm long; bridge over channel, finger and slot 5.4 mm
+  C-hook at 80 mm: open overlap there 7.84 mm; stop wall 5.21 mm at the bed, 4.31 mm under the roof; hook 3.0 x 2.0 mm at its foot; finger 0.9 x 0.9 mm, 10.1 mm long; bridge over channel, finger and slot 5.4 mm
+  Steepest overhang on any part: 45 deg (shoe flanks, hook front). Bridges are listed above.
+
+Bending weakness from the pocket (solid-section estimate; the roof is 1.0 of 2.5 mm):
+  A-stud: tip moves about 20 % further under the same load at the tip
+  B-rail: tip moves about 26 % further under the same load at the tip
+  C-hook: tip moves about 36 % further under the same load at the tip
+
+Sizes and volumes:
+  A-stud: one blade 242.2 x 50.9 x 3.7 mm, 17.69 cm3 (21.9 g if printed solid in PLA); plate of three 242.2 x 162.7 mm; bed contact 99 % of the outline
+  A-stud: folded, three blades: 7.5 mm at the pin, 8.7 mm at the thickest point (the top blade's own raised part); plain blades: 7.5 mm
+  B-rail: one blade 242.2 x 50.9 x 3.7 mm, 17.67 cm3 (21.9 g if printed solid in PLA); plate of three 242.2 x 162.7 mm; bed contact 99 % of the outline
+  B-rail: folded, three blades: 7.5 mm at the pin, 8.7 mm at the thickest point (the top blade's own raised part); plain blades: 7.5 mm
+  C-hook: one blade 242.2 x 50.9 x 3.7 mm, 17.49 cm3 (21.7 g if printed solid in PLA); plate of three 242.2 x 162.7 mm; bed contact 97 % of the outline
+  C-hook: folded, three blades: 7.5 mm at the pin, 8.7 mm at the thickest point (the top blade's own raised part); plain blades: 7.5 mm

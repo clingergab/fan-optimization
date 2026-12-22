@@ -19,7 +19,7 @@ Fill in each **Prediction** before printing.
 | Coupon | Status |
 |---|---|
 | C1 flexible-lip material test | files built 2026-12-18; not printed |
-| C2 rail stubs | not started |
+| C2 open stop and hold: plain stud, arc rail, hooks with a snap (three-blade sets) | files built 2026-12-21; not printed |
 | C3 three full-length blades with the new overlap | not started. It uses a **provisional outline chosen for the coupon**, the one the review tested on paper (three full-length hollow blades, 8 mm constant lap, inner rail, one flat and one with a 1.5 mm twist). That outline is a test piece, not a decision: the architecture ADR comes after the coupons and may choose differently |
 | C4 flexible-lipped blade pair | not started; depends on C1 |
 | C5 flexible-hinged panels | not started; depends on C1 |
@@ -78,5 +78,283 @@ Coupon B in-plane peel: ______ N. Coupon A after 500 folds: intact / damaged.
 **What this does not test:** the real blade prints standing on its long edge, so a lip there is built up
 in layers along the edge instead of lying on the bed. C4 tests that orientation on a blade pair once C1
 has passed.
+
+**Record results in:** `docs/phase_logs/v2_w0_ground_truth.md`, with the predictions beside them.
+
+---
+
+## C2 — can a printed part stop the fan at its open angle and hold it there?
+
+**Why now:** on 2026-12-21 the flat fan could not be swung with one hand without tape: "with no tape it
+was really hard keeping the blades in place (indents did nothing)" (`docs/phase_logs/v2_w0_ground_truth.md`,
+section 6). Two things are missing. An **open stop** is anything that keeps the fan from opening past its
+designed spread. A **hold** is anything that keeps the blades at that spread while swinging and keeps
+neighbouring edges together. The fan must still fold shut easily.
+
+**What is printed:** three sets of three blades. Three is the smallest number with a middle blade that
+has a neighbour on each side. Every blade has the flat fan's outline and thickness, so what is learned
+carries over. Each blade has a **raised part** on its top face and a **pocket** (a recess with a roof,
+not a hole) in its bottom face. The raised part of one blade rides inside the pocket of the blade above
+it. All blades of a set are the same.
+
+| Set | What it is | What it tests |
+|---|---|---|
+| **A, plain stud** (the control) | A round peg 3 mm across and 1.2 mm high, 105 mm from the pin. It slides in a curved pocket and stops at the pocket's end | The simplest stop. Nothing keeps the faces together or keeps the fan open. It shows what a stop alone is worth (method 5 of the gap report) |
+| **B, arc rail** | A 5 mm long "shoe" that is wider at its top than at its foot (a dovetail), 105 mm from the pin, in a groove that is wider at its roof than at its mouth. The groove's lips sit over the shoe's shoulders | A stop, plus a part that will not let the two faces lift apart by more than 0.28 mm at that spot (method 6). Nothing keeps the fan open |
+| **C, hooks with a snap** | The operator's idea of 2026-12-20: a short hook at two places, 145 mm and 80 mm from the pin. At full open each hook tucks under a wall that leans over it, and a small spring finger clicks in behind it | A stop, a clasp of the faces, and a click that holds the fan open until it is pushed shut on purpose |
+
+The scripts are in `c2_stop_hold/`: `c2_geometry.py` (the shapes), `make_c2.py` (writes the print files),
+`check_c2.py` (the checks; its output is `check_results.txt`) and `render_c2.py` (the pictures).
+
+### Pictures
+
+Set A: [open](c2_stop_hold/C2_A-stud_1_open.png), [folded](c2_stop_hold/C2_A-stud_2_folded.png),
+[the stop cut through](c2_stop_hold/C2_A-stud_3_stop_section.png).
+
+![Set A open](c2_stop_hold/C2_A-stud_1_open.png)
+![Set A stop](c2_stop_hold/C2_A-stud_3_stop_section.png)
+
+Set B: [open](c2_stop_hold/C2_B-rail_1_open.png), [folded](c2_stop_hold/C2_B-rail_2_folded.png),
+[the rail cut through](c2_stop_hold/C2_B-rail_3_stop_section.png),
+[the groove from underneath](c2_stop_hold/C2_B-rail_4_groove_from_below.png).
+
+![Set B rail](c2_stop_hold/C2_B-rail_3_stop_section.png)
+![Set B groove](c2_stop_hold/C2_B-rail_4_groove_from_below.png)
+
+Set C: [open](c2_stop_hold/C2_C-hook_1_open.png), [folded](c2_stop_hold/C2_C-hook_2_folded.png),
+[the hook cut through and from above](c2_stop_hold/C2_C-hook_3_stop_section.png).
+
+![Set C open](c2_stop_hold/C2_C-hook_1_open.png)
+![Set C hook](c2_stop_hold/C2_C-hook_3_stop_section.png)
+![Set C folded](c2_stop_hold/C2_C-hook_2_folded.png)
+
+### Where the blade's numbers came from
+
+| Number | Value | Source |
+|---|---|---|
+| Pin to tip | 220 mm | Measured on the print file `print_ready/P2C_blade_00-FLAT_2026-12-19_tail-22-tapered_…_PLA-15pct.stl`, turned back into the blade's own frame with the transform in its `.json` record |
+| Width | 12.06 mm at the pin, 50.9 mm at the tip, straight edges, square tip | Measured on the same file |
+| Thickness | 2.5 mm | The record's `layer_spacing_mm` and `boss_thickness_mm` (2.5006) |
+| Angle between neighbours when open | 13.09° | The record's `open_pitch_deg` |
+| Tail | 22 mm long, both edge lines carried on through the pin, end square to one edge, a 5 mm round on one corner and a 2.5 mm 45° cut on the other | `src/fanopt/geometry/blade_tail.py` at tag `v1-final` with `spikes/2026-12-tail-test/tapered_tail.patch`, and the record's `tail_mm`. The coupon's outline ends at −22.22 mm, as the print file does |
+| Pin hole in the print file | 3.0 mm | Measured on the same file (radius 1.497 to 1.500 mm) |
+| Pin hole in the coupon | **4.4 mm** | A choice: an M4 bolt is 4.0 mm (its thread a little under), and a printed hole comes out 0.1 to 0.2 mm smaller than drawn, which leaves about 0.2 to 0.3 mm of play. No hand-widening should be needed |
+
+Left off on purpose: the five small click bumps and recesses of the printed blade (80 to 120 mm from the
+pin). They are what "did nothing", and they would sit where the new parts are.
+
+### Choices made for this coupon (not project decisions)
+
+Blade count, overlap, outline and thickness are open (`docs/direction.md` row D4), and the printed stop
+and hold are pending these coupons (row D1). Everything below was chosen by Claude to get a testable
+part, and may be changed.
+
+1. **Printed flat, pockets down.** The task asked for flat prints with no supports. The fan's own blades
+   are printed standing on an edge, where a square undercut costs nothing; lying flat it would hang in
+   the air. So every undercut here is a 45° slope, which prints without support, and every pocket roof
+   is a short bridge (a strand laid across a gap, 3.6 to 5.4 mm here). The review's rail is a square
+   T-shape (`architecture_review_2026-12-18/11_printed_seal_stop_hold.md` §4.1); this one is a dovetail
+   for that reason.
+2. **Raised part on the top face, pocket in the bottom face.** The other way round would leave the blade
+   standing on its studs on the bed.
+3. **Raised parts 1.2 mm high, pockets 1.5 mm deep, roof 1.0 mm.** The review gives 1.3 mm and 1.5 mm
+   for the rail (same file, and `15_challenge_printed_design.md` §4.2 item 2). All three sets use the same
+   heights so that they differ only in the mechanism.
+4. **Stud and rail at 105 mm from the pin**, as the review's coupon list says (README of the review,
+   line 235). There the neighbours cover each other by 6.5 mm.
+5. **Shoe 5 mm long**, as the review's correction says (`15_…` §4.2 item 1). That leaves a stop wall of
+   only 1.0 to 1.2 mm, the weakest wall in the three sets.
+6. **Rail: no lips where the shoe sits when folded.** The review's rail has to be turned past closed to
+   put together, and nothing keeps it in when closed (`15_…` §4.2 item 7). Here the groove is a plain slot
+   at the folded end, a funnel draws the shoe under the lips over the first 8.5 mm of opening (4.6°), and
+   closing a little too far does nothing. The blades stack straight onto the bolt. The cost: the rail
+   does not hold the faces together for the first 4.6° of opening.
+7. **Hooks at 145 mm and 80 mm, not at the tip.** A hook must sit where the neighbours still cover each
+   other when open. On this outline that cover is 4.4 mm at 145 mm, 1.6 mm at 200 mm and 0.5 mm at the
+   tip corner, and the hook with its stop wall needs about 4.2 mm. 145 mm is as far out as it fits. A
+   hook nearer the tip needs a wider tip overlap, which is the open outline question (row D4).
+8. **A hook cannot wrap round the neighbour's edge.** When open, each edge lies in the middle of the
+   next blade's face, so there is nothing to wrap round; and when folded the blades cover each other
+   completely, so there is no free place for a hook to stand. That is why each hook rides in a channel
+   in the blade above, like the stud. (`seam_options_2026-11-29/3_challenge.md` §D says the same.)
+9. **The two worries the operator raised about hooks** (gap report, section 5.5):
+   - *Will it hold at full open?* A plain hook does not: it slides straight back out. So a thin printed
+     finger (0.9 × 0.9 mm, 10 mm long, joined to the blade at one end) lies along the channel with a
+     bump on it. The hook pushes the bump 0.5 mm aside on its way in, and the bump springs back behind
+     it. The finger is relaxed both when open and when folded, so it should not take a set.
+   - *Will it make folding hard?* The bump's holding ramp is 45°. Calculated push to release: 0.6 to
+     0.9 N at each hook (about the weight of 60 to 90 g), then the channel is free for the rest of the
+     travel. That is a holding torque of 0.13 to 0.20 N·m per seam.
+10. **Clearances.** 0.25 mm each side between a hook and its channel and 0.3 mm round the stud, the
+    usual range for sliding PLA parts on this class of printer, taking the middle to upper end because
+    the first layer spreads a little on the bed ("elephant foot"; the slicer's default correction of
+    0.15 mm is left on). 0.3 mm above every raised part, because a bridged roof sags. On the rail's
+    45° faces 0.2 mm, the tight end, because that gap is exactly what the rail lets the faces lift
+    (0.2 mm square to the face = 0.28 mm up and down, under the 0.3 mm the review calls closed). It
+    is the fit most likely to bind.
+11. **Blades touch face to face** with no gap drawn between them (row G2).
+
+### What the checks showed
+
+All **calculated on the CAD shapes** (`check_c2.py`, output in `c2_stop_hold/check_results.txt`) unless
+marked. Nothing has been printed.
+
+| Check | A stud | B rail | C hooks |
+|---|---|---|---|
+| Shared volume of two neighbours at 17 angles from folded to 13.05°, as rigid parts | 0 mm³ | 0 mm³ | 0 mm³ (finger left out) |
+| Angle at which the stop is met (design 13.09°) | 13.092° | 13.090° | 13.087° |
+| Shared volume 0.3° past the stop (shows the stop is solid) | 1.7 mm³ | 1.6 mm³ | 3.2 mm³ |
+| Lower blade pushed 0.2 mm sideways, four directions, five angles | 0 mm³ | 0 mm³ | 0 mm³ |
+| How far the faces can lift apart, half open | any distance | 0.28 mm | any distance |
+| How far the faces can lift apart, at the stop | any distance | 0.28 mm | 0.03 mm while pressed on the stop (about 0.2 mm with the finger's play) |
+| Turning past folded (checked to 1° past) | stops 0.17° past folded (the pocket's other end) | free: the shoe slides out of the slot's open end and back | free, the same |
+| Open-stop wall | 1.7 mm | 1.0 to 1.2 mm | 1.8 mm at its foot (145 mm), 5.2 mm (80 mm) |
+| Widest bridge | 3.6 mm | 4.8 mm | 5.4 mm |
+| Steepest overhang | none | 45° | 45° |
+| Thinnest printed feature | stud 3.0 mm | shoe foot 1.8 mm | finger 0.9 mm (two nozzle lines) |
+| Share of the outline touching the bed | 99 % | 99 % | 97 % |
+| Folded thickness at the pin, three blades | 7.5 mm | 7.5 mm | 7.5 mm |
+| Folded thickness at the thickest point | 8.7 mm | 8.7 mm | 8.7 mm |
+
+- **Folded thickness.** Three plain blades are 3 × 2.5 = 7.5 mm. Every raised part sits inside the
+  pocket of the blade above, so the stack is 7.5 mm at the pin and everywhere else, but for the top
+  blade's own raised part, which has no blade above it and stands 1.2 mm proud: 8.7 mm at that one
+  spot. On a whole fan that is 1.2 mm once, not per blade, and the top blade could be printed without it.
+- **The snap (set C).** With the finger in, the hook and bump share volume between about 10.8° and
+  13.0° of opening: that is the designed click, the finger bending 0.5 mm. Strain in the finger while
+  bent: 0.96 % (PLA is usually kept under about 1.5 to 2 %). From folded to 8° nothing touches.
+- **Size.** One blade is 242.2 × 50.9 × 3.7 mm. A plate of three is 242 × 163 mm; the bed is about
+  330 × 320 mm.
+- **Sliced** (Bambu Studio 2.9.2 from the command line, H2C 0.4 mm nozzle, "0.20mm Standard", Generic
+  PLA, first layer 0.3 mm, in a temporary folder): no supports used; 18 layers; the blade's top face is
+  at 2.5 mm, the pocket roofs at 1.5 mm and the finger's top at 0.9 mm, as drawn. With the first layer
+  left at 0.2 mm it is 19 layers, the blade comes out 2.6 mm thick and the pockets 1.6 mm deep; the parts
+  still fit.
+
+**One thing the pockets cost (calculated, rough).** A pocket runs across most of the blade's width and
+leaves 1.0 mm of the 2.5 mm thickness. Treating the blade as a solid strip, the tip moves further under
+the same load by about 20 % (A), 26 % (B) and 36 % (C, two channels). The real figure depends on the
+infill and has not been measured. This is true of any stop that rides in a groove, the review's rail
+included, and it is the reason test 5 compares each set with **its own** taped blades.
+
+### Print steps (Bambu Studio)
+
+Print one set at a time. Start with A: it is the simplest and shows whether the fits are right.
+
+1. Load the PLA used for the flat fan. Import one `…_plate-of-3.stl`. Do not flip, mirror or rotate it
+   off the bed: the pockets must face the bed and the raised parts must face up. Turning it flat on
+   the bed (about the upright axis) is fine.
+2. Process "0.20mm Standard" for the H2C, 0.4 mm nozzle. Change one setting: **first layer height
+   0.3 mm** (Quality → Layer height → Initial layer height). That makes the blade exactly 2.5 mm thick
+   (0.3 + 11 × 0.2). Leave everything else at the profile's values, including infill (15 %) and walls.
+3. **No supports. No brim.**
+4. Slice and look at the preview:
+   - layer 1 shows the pocket outlines as gaps in each blade;
+   - the pocket roofs appear as bridges at 1.7 mm;
+   - set C only: a thin finger stands alone inside each pocket up to 0.9 mm, with air above it;
+   - the last layers (2.7 to 3.7 mm) are only the small raised parts.
+5. Print. Note the time, and any strings or drooping inside the pockets.
+6. Take the blades off when the bed is cool. Look into each pocket: if strings hang from the roof, pick
+   them out. If a raised part will not go into its pocket, scrape the pocket's edge at the bed face
+   lightly with a blade (that edge is where the first layer spreads) and note that you did.
+
+**Estimates (from the slicer, not timed on the printer):** about 80 minutes and 51 g of PLA for each
+plate of three; about 4 hours and 153 g for all three sets.
+
+### Files (`print_ready/coupons/`, made by `c2_stop_hold/make_c2.py`)
+
+| File | Part |
+|---|---|
+| `C2_stop-hold-coupon_2026-12-21_A-stud_plate-of-3.stl` | Set A, three blades side by side |
+| `C2_stop-hold-coupon_2026-12-21_B-rail_plate-of-3.stl` | Set B, three blades |
+| `C2_stop-hold-coupon_2026-12-21_C-hook_plate-of-3.stl` | Set C, three blades |
+| `C2_stop-hold-coupon_2026-12-21_A-stud_blade.stl`, `…_B-rail_blade.stl`, `…_C-hook_blade.stl` | One blade of each set, for a reprint of a broken one |
+
+`print_ready/` is not tracked by git; `python3 make_c2.py <folder>` (run inside `c2_stop_hold/`) makes
+the files again and refuses to overwrite.
+
+### Putting a set on the M4 bolt
+
+1. Lay the three blades on each other, all the same way up (raised parts up), edges lined up as when
+   folded. Each raised part drops into the pocket of the blade above. This works for all three sets.
+2. Push the M4 bolt up through the three pin holes. A washer under the head and one under the nut help.
+3. Tighten the nut as on 2026-12-21: enough to hold the blades together, not so much that opening is
+   hard.
+4. To open, hold the bottom blade and turn the others **anticlockwise, seen from above** (the side with
+   the raised parts). They only open that way.
+5. Set B: keep the blades pressed together (nut on) the first time it is opened, so that the shoe goes
+   under the lips and does not butt against their ends.
+6. Set C: the last few degrees take a small push and end with a click at each seam. To fold, push each
+   blade back past its click.
+
+### Predictions (before printing)
+
+**Claude's** (judgement, not calculation, except where a number above is quoted):
+
+| | A stud | B rail | C hooks |
+|---|---|---|---|
+| Goes together as printed, without scraping | yes (85 %) | 60 %: the 0.2 mm fit on the sloped faces may bind | 70 %: the finger may fuse to the roof or the wall |
+| 1. Stops at the designed spread, the same every time | yes | yes | yes |
+| 2. Stays open through 20 hard swings, nut tight | perhaps: only the nut's friction holds it | perhaps: the same | yes (55 %) |
+| 2. Stays open, nut eased off | no | no | yes (55 %); if not, the click is too weak |
+| 3. 50 folds | passes | passes if it went together; may wear looser | 75 % that both fingers of every blade survive |
+| 4. 0.5 mm gauge | goes in along most of the seam when the blade is nudged | does not go in at the rail; goes in near the tip | does not go in at either hook while the fan is clicked open; may go in at the tip |
+| 5. Wind against its own taped blades | well below taped (near the 0.6 m/s gap seen on 2026-12-21) | below taped, a little better than A | nearest to taped of the three; within 0.3 m/s |
+
+**The operator's own prediction (fill in before printing):**
+
+- Which set holds open best through 20 swings: ______. Which is easiest to fold: ______.
+- Which, if any, reads the same wind untaped as taped: ______.
+- Anything expected to break first: ______.
+
+### Tests
+
+Do them in this order on each set. Write down the result beside the prediction.
+
+1. **Opens to the stop and no further.** Open the set with one hand until it stops. Measure from the
+   same tip corner of the bottom blade to the same tip corner of the top blade; the design value is
+   **100 mm** (26.2° across the three). Fold and reopen five times. Then push a little harder against
+   the stop.
+   **Pass:** 100 ± 1 mm every time (1 mm is about 0.13° per seam), no slot of light between
+   neighbouring tip corners, and pushing harder does not move it. **Fail:** it opens further (a slot
+   shows at the tips), or the raised part climbs out of its pocket.
+2. **Stays open through 20 hard swings, one hand.** Open to the stop, measure the tip-to-tip distance,
+   swing 20 times at the effort used on 2026-12-21 (80 to 90 %), and measure again without touching the
+   blades. Do it twice: with the nut tight as above, and with the nut eased a quarter turn so that the
+   blades turn freely (this shows what the printed part does without help from the nut).
+   **Pass:** the distance has changed by 2 mm or less and no seam has opened or shut by eye.
+   **Fail:** it has changed by more than 5 mm, a blade has come out of its stop, or the second hand was
+   needed. In between: write the number down.
+3. **Folds and reopens 50 times.** Fold fully and open to the stop 50 times at a normal pace.
+   **Pass:** it never sticks, nothing breaks, and the last opening feels like the first (set C: it
+   still clicks at every seam). **Fail:** it jams or needs two hands to free, or a stud, shoe, hook or
+   finger breaks or bends for good. Look into the pockets afterwards for dust and note it.
+4. **Feeler gauge at the open seam.** Open to the stop and hold the set by the pin end. At three
+   places along each seam (at the stop, half way to the tip, and at the tip) try to slide a 0.5 mm
+   feeler gauge between the two faces with a light push. Without a gauge, use five sheets of printer
+   paper together (about 0.5 mm) and also one sheet (about 0.1 mm).
+   **Pass:** 0.5 mm does not go in at any of the three places. **Fail:** it goes in at the stop
+   itself. If it goes in only further out, write down where: that is the blade bending beyond the hold.
+5. **Wind, 10 seconds, against the same three blades taped.** As on 2026-12-21
+   (`spikes/2026-12-solver-go-no-go/physical_check_three_blades.md`): meter fixed, tips at the same
+   distance as that day (about 65 mm), 10 seconds of continuous swinging at 80 to 90 % effort, the
+   average and the maximum both written down. Three readings of each set untaped and one-handed; then
+   tape its seams on the top face and take three more. For comparison, the plain flat blades read 2.0
+   average / 2.7 maximum untaped and 2.6 / 3.2 taped.
+   **Pass:** untaped, the set's average is within 0.2 m/s of its own taped average (0.2 m/s is the
+   meter's own scatter). **Fail:** it is 0.5 m/s or more below. Also note whether the taped coupon
+   blades read lower than the 2.6 of the plain blades: that would be the weakening by the pockets.
+6. **Optional, last, because it may break a part:** 20 fast flick-opens against the stop. The review
+   asks for 100 (`15_challenge_printed_design.md`, line 518). Note what breaks first.
+
+### What C2 does not test
+
+- **Eleven seams at once**, and a whole fan's weight on the stops.
+- **The real print direction.** The fan's blades stand on an edge; these lie flat. Fits, strength and
+  the undercut shapes would all be redone for that direction.
+- **The tip.** No set holds the blades together beyond 145 mm from the pin, and the tip overlap is
+  still 0.5 mm. If the gauge goes in only near the tip, that points at the outline and the blade's
+  stiffness, not at these parts.
+- **Wear over thousands of cycles, creep, and noise** beyond what 50 folds and a few swings show.
 
 **Record results in:** `docs/phase_logs/v2_w0_ground_truth.md`, with the predictions beside them.
