@@ -490,6 +490,30 @@ since that changes depending on amount of blades, shape/design, weights, sizes".
    times (the formula gives 2.7); forward push to somewhere between 2 and 3.5 times. This run does not say
    where the real pivot is; it says how much the answer depends on it.
 
+## A build of the solver that uses several processor cores (2026-12-21)
+
+Every run above used a downloaded SU2 program that runs on one core, and (found today) is built for Intel
+processors, so this Mac runs it through a translation layer. SU2 v8.0.1 was built from its source for this
+Mac in two forms, in `~/su2-local/v8.0.1-mpi/` (outside the repository; the old program is untouched):
+
+- several processes sharing one run (MPI): `mpirun -n N ~/su2-local/v8.0.1-mpi/install-mpi/bin/SU2_CFD case.cfg`
+- several threads (OpenMP): `~/su2-local/v8.0.1-mpi/install-omp/bin/SU2_CFD -t N case.cfg`
+
+| Four time steps of the one-blade case | Time | Against the old program |
+|---|---|---|
+| Old program, one core | 117 s | 1 |
+| New, one process | 101 s | 1.15 times faster |
+| New, two processes | 62 s | 1.9 |
+| New, four processes | 50 s | 2.4 |
+| New, five processes | 41 s | 2.85 |
+
+- **Same answers:** forces over the four steps agree with the old program's to one part in 100,000.
+- **The timings are pessimistic:** four long runs were holding four of the five fast cores throughout.
+  The speed-up on an idle machine was not measured.
+- Checked over four time steps only, not a whole run. Restarting from saved files was not tested.
+- Building it installed Open MPI and a few supporting packages with Homebrew, listed in
+  `~/su2-local/v8.0.1-mpi/build-mpi.log`.
+
 ## Still to do
 
 1. Three full cycles of the corrected case: done; see "Result: three cycles".
