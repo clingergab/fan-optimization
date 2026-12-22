@@ -24,8 +24,8 @@ printed, and no stage builds on a decision whose evidence is not in.
 | Stage | What | State |
 |---|---|---|
 | 0 | Clean state | **Done** 2026-12-19 |
-| 1 | Facts | **In progress** |
-| 2 | First decisions | Waits on stage 1 |
+| 1 | Facts | **In progress.** Done: the solver spike (`docs/phase_logs/v2_solver_spike.md`), the tail test as far as feel (`docs/phase_logs/v2_w0_ground_truth.md` section 6), a first reading of the stroke (section 7). Dropped: T6 and fan 00. Still to do: the rest of the evening tests, coupons C1 and C2 (files built), the tip-deflection strips |
+| 2 | First decisions | **In progress.** The simulation ADR is accepted (ADR-0015, 2026-12-22). The objective, measurement and architecture ADRs wait on stage 1 |
 | 3 | The first fan of the new design | Waits on stage 2 |
 | 4 | A simulator and a structural model that match printed fans | Starts in stage 1 (the spike); ends after stage 3 |
 | 5 | Optimization | Waits on stages 3 and 4 |

@@ -2,7 +2,8 @@
 
 **Status:** Accepted (operator, 2026-12-19). The operator's words, after one change (the pivot pin may be a
 non-printed part, row A9): "otherwise i think im good with the ADR" (Q36). First proposed 2026-12-18;
-revised 2026-12-19 after the secondary review.
+revised 2026-12-19 after the secondary review. Rows E3 and E5 (working assumptions) are settled, and row E6 is
+settled as far as the simulation regime, by ADR-0015 (accepted 2026-12-22).
 **Supersedes:** **in part**
 ADR-0009 (its section "Why the V1 optimization results still apply") and ADR-0010 (decisions 2–3, for any
 fan other than V1.1). ADR-0009, ADR-0010 and ADR-0012 stay in force for the V1.1 fan only; how this ADR
