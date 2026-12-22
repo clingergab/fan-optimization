@@ -41,6 +41,7 @@ test, what is open) read [`../direction.md`](../direction.md), which cites these
 | [ADR-0009](0009-v1-1-tail-below-the-pivot.md) — V1.1: a tail below the pivot | The V1 blade is extended below the pin with a flat tail that rests in the palm | **Accepted**, for the **V1.1 comfort-test fan only**. See the note below |
 | [ADR-0010](0010-v1-1-open-stop-and-seam-seal.md) — V1.1: open stop at the design angle, and seam sealing | A strip across each seam to stop the fan at its design angle and seal the gaps. Its first decision (moving the detent) was superseded by ADR-0012 | **Accepted**, for the **V1.1 comfort-test fan only**. See the note below |
 | [ADR-0012](0012-v1-1-settled-tail-and-detent.md) — V1.1 settled: a 22 mm tail, and the detent unchanged | Settles ADR-0009's tail at 22 mm and keeps the V1 detent | **Accepted**, for the **V1.1 comfort-test fan only**. See the note below |
+| [ADR-0015](0015-simulation.md) — Simulation: an incompressible flow solver, checked against known answers, run on blades in their fan | How a simulation is run and checked: SU2's incompressible solver; forces in newtons; every time step checked for convergence, failed runs discarded; one mesh recipe with its error measured; never a single blade; 3D only; pace not assumed; results per stroke; a published plate experiment kept as a test; what every run saves. Until the simulation has reproduced measured differences between printed fans it may be used to explore, and nothing is built on it (row S19, which settles ADR-0014 rows E3 and E5) | **Accepted** (operator, 2026-12-22: "i accept ADR 15"). Only its rows marked Decided are decisions. Open in it: whole fan or a few blades (S11), the real stroke and turning axis (S14), bending (S16), how wind forward is scored (S22) |
 
 **Note on ADR-0009, ADR-0010 and ADR-0012** (ADR-0013, decisions 18 and 22). This note describes; it
 does not amend them. An accepted ADR is changed only by a later accepted ADR, through its status line.
@@ -75,7 +76,7 @@ its evidence is in. The rows are those of ADR-0014; the state of every row is in
 | Subject | Rows of ADR-0014 not yet decided | Waits on |
 |---|---|---|
 | **Objective** | How wind and effort are combined (B5, open); how far from the fan and over how large a zone forward wind is counted (B6, open); the direction weights and the real stroke (B7, open); effort weighted by direction (B3, working assumption) | Evening tests T1 (the stroke video), T2 (up against down) and T9 (the tuft test) |
-| **Simulation** | The simulation regime (E6, open); starting on printed fans and switching to the simulator once it reproduces measured differences (E3, E5, working assumptions) | The solver go/no-go spike; the first comparison of simulated against measured differences between printed fans |
+| **Simulation** (what ADR-0015 left open) | Whole fan or a few blades; the real stroke and turning axis; whether bending is simulated; the turbulence model and mesh recipe for the real blade (ADR-0015 rows S5, S9, S11, S14, S16) | The side-on stroke video; the first blade of the new architecture; the comparison with printed pieces |
 | **Architecture** | Whether the printed seal, open stop and hold work (D1, pending); the order of seals to try if they do not (D2, open); blade length, count, overlap, tip outline, thickness (D4, open); whether a co-printed flexible part counts as printed (D5, working assumption); whether the pin may be non-printed (A9, open) | The print coupons C1–C6 |
 | **The grip** | A tail below the pivot that rests in the palm (A3, pending) | The tail test: the flat V1.1 fan against fan 00 (H1, H2; `spikes/2026-12-tail-test/README.md`) |
 | **TO formulation** (structure) | What TO varies (C2, open); constraints including the seam-gap figure, element type, material model for printed plastic (C4, open) | — |
@@ -87,11 +88,7 @@ its evidence is in. The rows are those of ADR-0014; the state of every row is in
 
 ## Proposals
 
-Not decisions. Nothing may be built on a proposal (`CLAUDE.md` §7.2).
-
-| ADR | Proposes | Status |
-|---|---|---|
-| [ADR-0015](0015-simulation.md) — Simulation: an incompressible flow solver, checked against known answers, run on blades in their fan | How a simulation is run and checked: SU2's incompressible solver; forces in newtons; every time step checked for convergence; one mesh recipe with its error measured; never a single blade; a published plate experiment kept as a test; what every run saves. Leaves open: whole fan or a few blades, the real stroke, bending, and how wind forward is scored | **Proposed** 2026-12-21 by Claude from the solver spike; revised 2026-12-22 (units of motion; results per stroke; row S19 on what an unchecked simulation may be used for). Not accepted: the operator's "otherwise im ok with the ADR" was said of the earlier text |
+None at present.
 
 ---
 
