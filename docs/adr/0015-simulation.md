@@ -38,7 +38,10 @@ the architecture ADR and stage 4 of the roadmap.
   equations are solved cell by cell. Smaller cells cost more and are more accurate.
 - *Known-answer test:* running the simulation on a case whose result has been measured in a laboratory
   and published, and requiring agreement.
-- *Swing cycle:* one down stroke and one up stroke.
+- *One swing:* one down stroke followed by one up stroke.
+- *Swing cycle* is the operator's term and means something else: "multiple, continuous, up and down
+  swinging over some length of time" (2026-12-21). This ADR does not use "cycle" for a single swing. The
+  spike's own notes do (they follow the solver's usage); where they say "cycle", read "one swing".
 
 ## Decision
 
@@ -53,9 +56,9 @@ on them as if they were (`CLAUDE.md` §7.2).
 | S1 | The flow is computed with **SU2's incompressible solver**, with the density of air fixed at 1.177 kg/m³ and its viscosity at 1.846 × 10⁻⁵ Pa·s (air at about 27 °C). The compressible solver that V1 used is not used | Decided |
 | S2 | **Forces come out in newtons and turning moments in newton-metres,** by running the solver with reference values of one. No result is stored as a bare coefficient | Decided |
 | S3 | **Every time step is checked for convergence on pressure,** the quantity that showed the fault in V1: the pressure residual must fall by three orders of magnitude within the step. A run records, for every step, how many inner iterations it used. The cap on inner iterations is set high enough for steps to get there (150 in the spike's converged rerun; the spike's other runs used 60, which left a quarter to a half of their steps short, and the converged rerun showed that this had changed their results by under 1 %). A run in which more than 5 % of steps stop at the cap, or in which the typical step stops at the minimum, **is marked failed and its numbers are not used** | Decided |
-| S4 | **The time step is 1/200 of a swing cycle.** (The spike found no change at 1/400.) | Decided |
+| S4 | **The time step is 1/200 of a swing.** (The spike found no change at 1/400.) | Decided |
 | S5 | **No turbulence model is used** (the flow is computed directly, as "laminar"). The spike's plate check agreed with experiment without one, at a similar flow regime | Working assumption. Confirmed or changed by the comparison with printed fans (stage 4) |
-| S6 | **Results are taken from the second swing cycle onwards.** The first cycle starts from still air and differs (forward push 20 % higher in the spike) | Decided |
+| S6 | **Results are taken from the second swing onwards.** The first swing starts from still air and differs (forward push 20 % higher in the spike). This fits row B1: the fan is judged over continuous swinging, not one stroke | Decided |
 
 ### The mesh
 
@@ -82,7 +85,7 @@ on them as if they were (`CLAUDE.md` §7.2).
 | Row | Decision | State if accepted |
 |---|---|---|
 | S17 | **A published experiment is reproduced by a test that stays in the project:** a flat plate oscillating in still fluid (Keulegan and Carpenter, 1958), on the spike's fine mesh. The test fails if the drag coefficient is more than 15 % from the published value or the added-mass coefficient more than 25 % | Decided. The tolerances are the spike's fine-mesh result (1 % and about 15 % off) with room for the run-to-run scatter it measured |
-| S18 | Further tests that stay: the fluid's density is air's; a flat blade swung evenly both ways gives a force across its face that averages to zero; successive cycles repeat; every result carries units | Decided |
+| S18 | Further tests that stay: the fluid's density is air's; a flat blade swung evenly both ways gives a force across its face that averages to zero; successive swings repeat; every result carries units | Decided |
 | S19 | **The simulation is not used to rank designs until it has reproduced measured differences between printed fans.** This repeats row E5 and `CLAUDE.md` §7.4 item 6; this ADR does not change it | Working assumption (as row E5 is) |
 
 ### What every run saves
@@ -90,7 +93,7 @@ on them as if they were (`CLAUDE.md` §7.2).
 | Row | Decision | State if accepted |
 |---|---|---|
 | S20 | Every run saves: the force and the turning moment at every time step; the pressure on the blade surface at intervals; the geometry and the mesh's size and quality; the full solver settings; the convergence record of S3; and the time it took. Single summary numbers alone are not enough (the V1 campaign kept only those) | Decided |
-| S21 | From those, three numbers are computed for every run in the same way: the peak force across the blade's face, the average forward push on the blade over a cycle, and the average power the hand puts into the air | Decided |
+| S21 | From those, three numbers are computed for every run in the same way: the peak force across the blade's face, the average forward push on the blade over one swing, and the average power the hand puts into the air | Decided |
 | S22 | How "wind forward" is scored for the objective: by the forward push, or by the air's speed in a zone ahead of the fan | Open (objective ADR, rows B5 and B6). The cost of each is in "Evidence" |
 
 ### Where it runs and where the code goes
@@ -112,10 +115,10 @@ All of it is recorded in `spikes/2026-12-solver-go-no-go/README.md`; the summary
 | Halving the time step changes the result by 0.1 % (S4) | Simulation | Spike README, "mesh, time step" |
 | A mesh with three times the cells, every step converged, changes forces and power by about 5 % (S8) | Simulation | Same |
 | Three blades give 3.76 times the forward push of one (S10) | Simulation; and a hand **measurement** in the same direction: three taped blades read 2.6 m/s against 0.4 m/s for one | Spike README; ground-truth log section 6 |
-| The first cycle differs from the later ones (S6) | Simulation, ten cycles | Spike README, air speed ahead of the tip, by cycle |
+| The first swing differs from the later ones (S6) | Simulation, ten swings | Spike README, air speed ahead of the tip, swing by swing |
 | Tape matters on real blades and not in the simulation (S15) | **Measurement**, hand-swung, at least two readings per case | Ground-truth log section 6 |
-| A shape that is not flat gives a clearly different result, larger than the mesh error: with the last 70 mm of the blade tilted 20°, the two strokes give 1.25 and 2.59 mN of forward push where the flat blade gives 2.10 and 2.09; push and power over the cycle both fall 8–9 % (S8) | Simulation, one shape | Spike README, "A blade with a bent tip" |
-| Cost of one design: about 1 hour for one blade (187,000 cells, two cycles) with the machine to itself; six blades (480,000 cells) 7.1 hours with two or three runs sharing the machine | Simulation timing on a MacBook Pro M3. Rough: runs shared the machine | Spike README |
+| A shape that is not flat gives a clearly different result, larger than the mesh error: with the last 70 mm of the blade tilted 20°, the two strokes give 1.25 and 2.59 mN of forward push where the flat blade gives 2.10 and 2.09; push and power over the swcle both fall 8–9 % (S8) | Simulation, one shape | Spike README, "A blade with a bent tip" |
+| Cost of one design: about 1 hour for one blade (187,000 cells, two swings) with the machine to itself; six blades (480,000 cells) 7.1 hours with two or three runs sharing the machine | Simulation timing on a MacBook Pro M3. Rough: runs shared the machine | Spike README |
 | No turbulence model is needed (S5) | **Argument,** supported by the plate check only | Confirmed or refuted by stage 4 |
 | Rigid blades are adequate for wind and effort (S16) | **Argument.** Hand estimates put elastic bending under the air load at a fraction of a millimetre | Confirmed or refuted by the bend check and by the pencil-line test (ground-truth log section 6) |
 
@@ -141,7 +144,7 @@ All of it is recorded in `spikes/2026-12-solver-go-no-go/README.md`; the summary
   after this ADR is accepted, under `CLAUDE.md` §5.
 - **Tests:** no existing test changes. All tests are new and name this ADR and their row (`CLAUDE.md`
   §5.4 point 9). The plate test takes about an hour to run, so it is marked slow and run on request and
-  before any campaign, not on every pull request; a short version (fewer cycles, looser tolerance) runs on
+  before any campaign, not on every pull request; a short version (fewer swings, looser tolerance) runs on
   every pull request only if SU2 can be installed in the automated run, which has not been tried.
 - **Documents:** `docs/direction.md` row E6 is split so that the simulation part cites this ADR;
   `docs/adr/README.md` lists it.
@@ -154,7 +157,7 @@ All of it is recorded in `spikes/2026-12-solver-go-no-go/README.md`; the summary
 | **S11, whole fan or a few blades.** A few blades cost hours each on a laptop; a whole fan of twelve would cost about a day (an estimate from the six-blade run's pace, not a measurement). The spike compared one, three and six stacked blades of the same flat design: forward push per blade is 2.10, 2.60 and 3.34 mN, and push per unit of effort 0.184, 0.212 and 0.266 mN/mW. **It has not settled by six,** so a few blades do not stand for a fan. This leans towards the whole fan as the design run | A whole-fan run of one design against the few-blade run of the same design, once the architecture ADR says what the fan is |
 | **S14, the real stroke and pivot** | Evening test T1 (the operator's video), then the objective ADR |
 | **S16, bending.** The hand estimates say elastic bending is small and alike between neighbours, and that the tape result is more likely blades moving about the pin | The pencil-line test; the tip-deflection strips (stiffness); then, if needed, the bend check of `docs/backlog.md` section 2 |
-| **S22, push or air speed.** Forces and power settle in two cycles. Air speed 80 mm ahead of one blade takes about ten, and further out is not settled by then, so an objective counted as air speed at a distance costs several times more per design | The objective ADR, with evening tests T1 and T9 |
+| **S22, push or air speed.** Forces and power settle in two swings. Air speed 80 mm ahead of one blade takes about ten, and further out is not settled by then, so an objective counted as air speed at a distance costs several times more per design | The objective ADR, with evening tests T1 and T9 |
 | **S5, turbulence model** | Stage 4 |
 | **S9, the mesh recipe for the real blade** | Re-measured on the first blade of the new architecture |
 | **Whether SU2 can be installed in the automated run** for a short plate test | Trying it, when the module is written |

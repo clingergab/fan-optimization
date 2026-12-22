@@ -68,7 +68,18 @@ must be weighted by direction.
 3. Hold: hold fan 00 open and still in your fanning position for 60 s. Note where it tires or hurts.
    Repeat with the blade pointing up, level, and hanging down.
 
-**Prediction:** down ÷ up strength ______; down stroke is ______ % faster with fan 00; ______ % with the
+4. **Wind from each stroke** (added 2026-12-21 at the operator's request). The flat fan with its seams
+   taped, tips about 65 mm from the meter as on 2026-12-21, ten seconds each, twice each, average and
+   maximum:
+   - (a) normal swinging, both strokes at 80–90 % effort;
+   - (b) **down only:** each down stroke at 80–90 % effort, each return up slow and gentle;
+   - (c) **up only:** each up stroke at 80–90 % effort, each return down slow and gentle.
+   Count the swings in each ten seconds (or film it), because (b) and (c) will have fewer hard strokes
+   than (a). Say which of (b) and (c) tired the arm more.
+   What it cannot show: the meter does not know which way the air is going, and a slow return still moves
+   some air. So it compares the strokes; it does not measure either exactly.
+
+**Prediction:** wind reading, down only ______ m/s against up only ______ m/s; down ÷ up strength ______; down stroke is ______ % faster with fan 00; ______ % with the
 small fan.
 
 **Decides:** the direction weights in the effort measure; whether the stroke should be asymmetric in the
