@@ -16,10 +16,11 @@ no go or no-go is declared yet. Nothing here changes `src/`, `configs/` or `test
 direction from a blade's base to its tip (ADR-0014 row B2). The force along the blade's length is
 therefore reported below as well. The criteria have not been rewritten.
 
-**A word used two ways (added 2026-12-21).** In these notes "cycle" means **one swing**: one down stroke
-followed by one up stroke, which is how the solver counts. The operator's "swing cycle" is different:
-"multiple, continuous, up and down swinging over some length of time". Every run here is continuous
-swinging (two to twelve swings in a row), and results are read from the second swing onwards.
+**Words for the motion (added 2026-12-21, corrected 2026-12-22).** A *stroke* is one movement, down or
+up. In these notes "cycle" means **one down stroke followed by one up stroke**, which is how the solver
+counts. The operator's "swing cycle" is different: "multiple, continuous, up and down swinging over some
+length of time". Every run here is continuous swinging (two to twelve down-and-ups in a row), and results
+are read from the second one onwards.
 
 ## Prediction (written before the first corrected run)
 

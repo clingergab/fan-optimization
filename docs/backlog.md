@@ -55,7 +55,9 @@ its added wind steps. From the simulation, as an indication only: a blade's shap
 stroke to the other (a bent tip gave 1.25 mN of forward push on one stroke and 2.59 mN on the other).
 
 **The operator's definition of a swing cycle (2026-12-21):** "multiple, continuous, up and down swinging
-over some length of time". Consistent with row B1. A single down stroke and up stroke is "one swing".
+over some length of time". Consistent with row B1. A stroke is one movement, down or up; a down stroke
+followed by an up stroke is "a down-and-up". "Swing" is not used as a unit (the operator, 2026-12-22:
+"not sure if one swing should instead mean 'one stroke, either downwards, or upwards'").
 
 ## 2. For the simulation decision
 

@@ -91,7 +91,7 @@ Not decisions. Nothing may be built on a proposal (`CLAUDE.md` §7.2).
 
 | ADR | Proposes | Status |
 |---|---|---|
-| [ADR-0015](0015-simulation.md) — Simulation: an incompressible flow solver, checked against known answers, run on blades in their fan | How a simulation is run and checked: SU2's incompressible solver; forces in newtons; every time step checked for convergence; one mesh recipe with its error measured; never a single blade; a published plate experiment kept as a test; what every run saves. Leaves open: whole fan or a few blades, the real stroke, bending, and how wind forward is scored | **Proposed** 2026-12-21 by Claude from the solver spike. Not accepted |
+| [ADR-0015](0015-simulation.md) — Simulation: an incompressible flow solver, checked against known answers, run on blades in their fan | How a simulation is run and checked: SU2's incompressible solver; forces in newtons; every time step checked for convergence; one mesh recipe with its error measured; never a single blade; a published plate experiment kept as a test; what every run saves. Leaves open: whole fan or a few blades, the real stroke, bending, and how wind forward is scored | **Proposed** 2026-12-21 by Claude from the solver spike; revised 2026-12-22 (units of motion; results per stroke; row S19 on what an unchecked simulation may be used for). Not accepted: the operator's "otherwise im ok with the ADR" was said of the earlier text |
 
 ---
 
