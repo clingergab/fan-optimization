@@ -18,9 +18,9 @@ def arm(ax, deg, alpha):
     wrist = elbow + 0.27 * np.array([np.cos(a * 0.45), np.sin(a * 0.45)])
     d = np.array([np.cos(a), np.sin(a)])
     pin, tip = wrist + 0.10 * d, wrist + 0.32 * d
-    ax.plot(*zip(elbow, wrist), color=INK, lw=9, alpha=alpha, solid_capstyle="round")
-    ax.plot(*zip(wrist, pin), color=INK, lw=7, alpha=alpha, solid_capstyle="round")
-    ax.plot(*zip(pin, tip), color=FAN, lw=3.5, alpha=alpha)
+    ax.plot(*zip(elbow, wrist, strict=True), color=INK, lw=9, alpha=alpha, solid_capstyle="round")
+    ax.plot(*zip(wrist, pin, strict=True), color=INK, lw=7, alpha=alpha, solid_capstyle="round")
+    ax.plot(*zip(pin, tip, strict=True), color=FAN, lw=3.5, alpha=alpha)
     for p in (elbow, wrist, pin, tip):
         ax.add_patch(Circle(p, 0.012, color=MARK, alpha=alpha, zorder=5))
     return elbow, wrist, pin, tip
