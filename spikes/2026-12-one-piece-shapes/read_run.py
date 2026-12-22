@@ -8,7 +8,7 @@ Conventions, all fixed here:
   newton-metres about the pin, which travels with the mesh.
 - The fan's angle is theta(t) = -PITCHING_AMPL * sin(PITCHING_OMEGA * t) about +y (SU2's own sign). With
   the case writer's negative PITCHING_OMEGA this is A sin(2 pi pace t): it starts flat and the tip first
-  moves towards -z. Row k of history.csv is the state at time (k + 1) * TIME_STEP.
+  moves towards -z. Row k of history.csv is the state at time k * TIME_STEP (SU2 places the mesh at iter * dt).
 - DOWN stroke: d(theta)/dt > 0, the tip moving towards -z (the -z face meets the air).
   UP stroke: d(theta)/dt < 0, the tip moving towards +z (the +z face meets the air).
   There is no gravity in the simulation, so "down" is only this label: -z is taken as the floor side.
@@ -72,7 +72,7 @@ def motion_from_cfg(cfg):
 
 def angle(motion, rows):
     """theta and d(theta)/dt at the given history rows."""
-    t = (np.asarray(rows) + 1) * motion["time_step_s"]
+    t = np.asarray(rows) * motion["time_step_s"]
     a, w = motion["amplitude_rad"], motion["rate_rad_s"]
     return a * np.sin(w * t), a * w * np.cos(w * t)
 

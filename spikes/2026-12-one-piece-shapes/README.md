@@ -362,8 +362,13 @@ actually made at 3 a second (`inc_h2.0_f3`) gives 38.68, 4.734 and 38.39. Within
 
 **Things found while checking, for whoever reads the solver spike next:**
 
-1. Row k of `history.csv` is the state at time (k + 1) time steps, not k. Using k gives a power 1.3 %
-   low (11.23 mW in place of 11.38). The known numbers are reproduced only with k + 1.
+1. **Corrected 2026-12-22.** Row k of `history.csv` is the state at time k time steps. This reader first
+   used k + 1, because that reproduced the solver spike's power figures; those figures had been worked
+   out with the same one-step slip. SU2's source places the mesh for step k at k time steps
+   (`Rigid_Pitching`, `time_new = iter * deltaT`), and the wall position in a saved surface file confirms
+   it. Forces and forward push over a down-and-up do not change. Power falls by about 1 % (11.24 mW in
+   place of 11.38; 41.80 in place of 42.27), and the split between strokes shifts slightly. The table
+   above shows the reader's numbers as first validated; `check_spike.py` now holds the corrected ones.
 2. Those two saved runs fail row S3 as the reader applies it (30 % and 34 % of steps at their cap of 60),
    which the solver spike's README already says of its 60-iteration runs.
 3. **The bent-tip result reads differently by stroke.** The solver spike reports the bent blade's push
