@@ -400,14 +400,21 @@ strokes stop being equal, by more than the 5 % mesh error.
 | Second cycle | Flat | Bent tip |
 |---|---|---|
 | Peak force across the face, each stroke | 17.1 and 17.2 mN | 16.3 and 15.3 mN |
-| Forward push, first half-cycle and second | 2.10 and 2.09 mN | **1.25 and 2.59 mN** |
+| Forward push, stroke towards the side the tip is bent away from, and the return stroke | 2.10 and 2.10 mN | **3.91 and −0.06 mN** |
+| Power into the air, the same two strokes | 11.4 and 11.4 mW | 10.6 and 10.2 mW |
 | Forward push over the cycle | 2.10 mN | 1.92 mN (−8 %) |
 | Power into the air | 11.4 mW | 10.4 mW (−9 %) |
 | Forward push per unit of power | 0.184 mN/mW | 0.185 mN/mW |
 | Average sideways force over the cycle | 0.00 mN | −0.43 mN |
 
-- **The simulation tells shapes apart.** One stroke pushes twice as much air forward as the other, a
-  difference twenty times the mesh error.
+- **The simulation tells shapes apart.** With the bent tip, **all of the forward push comes from one
+  stroke**: the one in which the tip trails, leaning back from the direction of motion. The return
+  stroke, with the tip leaning into the motion, gives none. Both strokes cost about the same effort.
+- **Correction (2026-12-22).** This section first gave "1.25 and 2.59 mN" as the two strokes. Those were
+  the first and second halves of the *time*, and each half of the time holds half of one stroke and half
+  of the other. Split by the direction the blade is moving, the same run gives 3.91 and −0.06 mN. The
+  totals (1.92 mN, 10.4 mW) are unchanged. Found when the one-piece spike's results reader was checked
+  against this run.
 - **This particular bend buys nothing:** a little less push for a little less effort, in the same
   proportion. It also shortens the blade as seen from the front by 4 mm, which is part of the loss.
 - It says nothing about cups or curves in general. One shape was run.

@@ -25,7 +25,7 @@ face averages to zero; the force follows speed and is within about 2× of a hand
 | Where the fan turns about matters several times over | Turning point 100 mm below the pin: 2.0 times the push, 3.7 times the power |
 | At the same spread, sealing slots gives more push than leaving them open | 10.16 against 9.03 mN with slots up to 10 mm |
 | Forces and power cost about two cycles (about an hour for one blade). Air speed 80 mm ahead costs about ten cycles; further out is not settled by then | Twelve-cycle run with a fine mesh ahead of the tip |
-| The simulation tells a different shape apart by far more than its mesh error | A blade with a bent tip: the two strokes give 1.25 and 2.59 mN of forward push against 2.10 and 2.09 for the flat blade |
+| The simulation tells a different shape apart by far more than its mesh error | A blade with a bent tip: one stroke gives 3.91 mN of forward push and the return stroke −0.06 mN, against 2.10 on each for the flat blade (first written as 1.25 and 2.59, which were halves of the time and not strokes; corrected 2026-12-22) |
 | First comparison with printed blades: agrees on one blade against three; disagrees on tape, which is worth a quarter on real blades and nothing on rigid simulated ones | `v2_w0_ground_truth.md`, section 6 |
 
 **Caution (the operator, 2026-12-21).** Spreading three blades wider gave more push even with open slots,
