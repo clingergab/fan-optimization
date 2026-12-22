@@ -577,6 +577,18 @@ Mac in two forms, in `~/su2-local/v8.0.1-mpi/` (outside the repository; the old 
 - Building it installed Open MPI and a few supporting packages with Homebrew, listed in
   `~/su2-local/v8.0.1-mpi/build-mpi.log`.
 
+## Result: three stacked blades with every step converged (2026-12-22)
+
+Check 1 of the trust checks. The three-blade stacked run repeated with the cap on inner iterations raised
+from 60 to 150 (`g_blade/inc_stack3_p12_i150`). In the first run 22 % of the second down-and-up's steps had
+stopped at the cap; in this one none did (163 of 400 steps used more than 60, the most 141).
+
+**Prediction:** within 1 %. **Result: the two runs agree to better than one part in a million** on the
+force and on the turning moment at every step of the second down-and-up (peak 60.52 mN, forward push
+7.813 mN in both). The steps that had stopped at the cap were already as good as converged. So the
+several-blade results above do not owe anything to unfinished steps, on this mesh. It does not test the
+mesh itself: that check was made on one blade only.
+
 ## Correction: a one-step slip in the timing of every analysis above (found 2026-12-22)
 
 Every power figure in this file, and the plate check's two coefficients, were worked out taking row k of
