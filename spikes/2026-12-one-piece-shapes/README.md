@@ -238,6 +238,18 @@ For comparison, the solver spike's own meshes at 2 mm, measured with the same fo
 >
 > _(empty)_
 
+### Claude's prediction (the main session, written 2026-12-22 before the first run)
+
+- **Mesh:** the flat fan at 4 mm cells is within 10 % of the same fan at 2 mm on push and on power. If it
+  is not, the 4 mm runs below are only a rough sort and the set is rerun finer.
+- **The tool-builder's table below is broadly what I expect too.** Where I would put a stake: `tip_hook30`
+  shows the most lopsided strokes (nearly all its push on one stroke, as the bent-tip blade did);
+  `cup25` raises push and power together by 5 to 15 % (less air slipping round the side edges);
+  `pleats4` and `twist25` are not told apart from flat.
+- **No shape in this set gives more than 10 % more forward push than flat at equal power.** These are
+  shapes picked by hand. The value of the set is in showing which kinds of shape move the numbers, and by
+  how much, before a wider search is spent on them.
+
 ### The agent's predictions (written 2026-12-22, before any run; reasoning, not results)
 
 These are the tool-builder's guesses, labelled as such. They lean on one simulated result from the
