@@ -427,8 +427,7 @@ square of the pace, power with its cube), so it compares push at equal effort fr
 
 1. **Over a whole down-and-up, none of these shapes beats the flat fan.** Push and power over both strokes
    stay within 6 % of flat for every shape, and at equal power every shape is level with flat or a little
-   below it. Most of those differences are inside the error of this mesh, which is not measured yet (the
-   2 mm flat run is still going).
+   below it. The mesh adds little to that: see the mesh check below.
 2. **What shape does is move the push from one stroke to the other.** The hooked tip puts 76 % of its
    forward push on one stroke (131.7 against 42.3 mN), the even curl 69 %, the pleated saddle 65 %. The
    stroke that pushes is the one in which the curled tip trails.
@@ -450,11 +449,28 @@ square of the pace, power with its cube), so it compares push at equal effort fr
 | Claude: no shape gives over 10 % more push than flat at equal power | **Yes**, and stronger: none gives more at all |
 | Claude: `pleats4` and `twist25` not told apart from flat | **Yes** |
 | Claude: `cup25` raises push and power together by 5 to 15 % | **No.** Both within 2 % of flat; the cup moves about 10 % of the push from one stroke to the other |
-| Claude: 4 mm within 10 % of 2 mm | Not known yet |
+| Claude: 4 mm within 10 % of 2 mm | **Yes**, by a wide margin: under 0.5 % on push and power over the down-and-up |
 | Tool-builder: flat fan's push 25 to 70 mN, power 0.2 to 0.4 W | **No**, both higher: 91.9 mN and 0.455 W |
 | Tool-builder: curl puts the push mostly on the down stroke, up stroke under half of it | **Yes** (56 against 125) |
 | Tool-builder: `tip_hook30`'s weak stroke near zero or negative | **No:** 42 mN. (A single bent blade about its pin gave nearly zero; the whole fan about a lower axis does not) |
 | Tool-builder: `belly15` favours the up stroke, less lopsided than the curl | **Yes** (107 against 67) |
+
+**The mesh check (flat fan, 2 mm cells against 4 mm; finished 2026-12-22)**
+
+| Flat fan | 4 mm cells (177,702) | 2 mm cells (829,638) |
+|---|---|---|
+| Forward push, both strokes | 91.91 mN | 91.94 mN (+0.04 %) |
+| Power, both strokes | 454.9 mW | 453.4 mW (−0.3 %) |
+| Peak force across the face | 572.1 mN | 584.4 mN (+2.1 %) |
+| Forward push, down and up | 91.9, 91.9 | 91.5, 92.3 |
+| Power, down and up | 458, 452 | 464, 443 |
+| Time on five cores | about 35 minutes | about 3.5 hours |
+
+- **Over a down-and-up the 4 mm mesh is as good as the 2 mm one** for push and power (under 0.5 %), at a
+  sixth of the time. This is on the flat fan only; a pleated or steeply curled shape may need more.
+- **Stroke by stroke the two meshes differ by 1 to 3 %,** the same size as the start-up effect seen in the
+  mirror pair. So the per-stroke numbers in the table above are good to about 3 %, and the differences
+  between strokes that matter here (tens of percent) are far outside that.
 
 **What this does and does not mean**
 

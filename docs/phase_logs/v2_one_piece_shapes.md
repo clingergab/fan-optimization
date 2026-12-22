@@ -31,12 +31,13 @@ the pin, two down-and-ups a second; 4 mm cells; second down-and-up. Predictions 
   stroke video and the down-against-up tests the measurements that matter most for shape.
 - The operator's hypothesis of 2026-12-21 (put the wind on the down stroke and ease the up stroke) is
   shown to be physically available: shapes exist that do it at no cost in total effort.
-- Not known: the mesh error of these runs (a 2 mm run of the flat fan is in progress); whether an uneven
-  stroke changes which shape is best; anything about shapes outside this set.
+- The mesh is not the limit: the flat fan at 2 mm cells gives the same push and power over a down-and-up
+  as at 4 mm, within 0.5 %, for six times the running time. Per stroke the numbers are good to about 3 %.
+- Not known: whether an uneven stroke changes which shape is best; anything about shapes outside this
+  set.
 
 ## Next
 
-- Finish the mesh check.
 - Simulate an uneven stroke (fast down, slow up), once the solver can be given one.
 - Print check pieces: flat against the hooked tip, at a size that fits the bed (radius 168 mm at the full
   spread). The measure would be the wind reading on down-only and up-only strokes (evening test T2).
