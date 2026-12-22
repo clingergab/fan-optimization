@@ -19,7 +19,7 @@ face averages to zero; the force follows speed and is within about 2× of a hand
 | On the real flat-blade outline the cycles repeat, the force is drag-like, and it is within the 2× criterion | Peak 17 mN, repeating to 0.1 %; effective drag coefficient 2.6 |
 | The result does not depend on the time step; it depends on the mesh by about 5 % | Half step: 0.1 %. 543,000 against 187,000 cells: −4.7 %, with every step converged |
 | A blade among neighbours pushes about 50 % more air per unit of area than a blade alone, so a single blade cannot stand in for a fan | Three blades: 3.76 times the forward push of one |
-| The result per blade keeps rising with the number of blades, so a few blades do not stand for a fan either | Forward push per blade: 2.10 mN alone, 2.60 in three, 3.34 in six |
+| The result per blade keeps rising with the number of blades, so a few blades do not stand for a fan either | Forward push per blade: 2.10 mN alone, 2.60 in three, 3.34 in six, 3.44 in twelve (levelling off by six). Power per blade falls from 12.6 mW in six to 9.3 in twelve, because the outer blades of a wide spread move little air |
 | A 1.5 mm gap between the faces of stacked blades makes no difference the simulation can resolve. The mesh in the gap is too coarse for that to mean the gap is free | 7.94 against 7.81 mN |
 | Pace scales out: forces go with its square and power with its cube, so pace need not be assumed | One blade at 3 a second against 2: 2.257 and 3.374 times, against 2.25 and 3.375 predicted |
 | Where the fan turns about matters several times over | Turning point 100 mm below the pin: 2.0 times the push, 3.7 times the power |
@@ -44,6 +44,6 @@ known-answer test (`CLAUDE.md` §5.5); and whether bending has to be in the simu
 ## Not done
 
 - One non-flat shape was run (a bent tip). No cup or curve was.
-- A whole fan of twelve was not run; six blades were.
+- Twelve stacked flat blades were run, turning about the pin; not about a point below it.
 - Fan 00 in both orientations was dropped with fan 00 (`docs/roadmap.md`, 2026-12-20).
 - Nothing was compared with a measurement of effort.

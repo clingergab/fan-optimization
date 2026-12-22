@@ -477,6 +477,36 @@ three to six: between 3.6 and 4.2 mN per blade (43 to 50 mN in all), and 0.29 to
 If it lands above that range the edge effect is stronger than thought and only a whole fan can be the
 design run; if the rise has stopped (under 3.5 mN per blade), about six blades would do.
 
+## Result: twelve blades stacked (2026-12-22)
+
+Run `g_blade/inc_stack12_p12_h2.0`: 834,134 cells, two down-and-ups, 12.6 hours on one core with other
+runs sharing the machine. 34 % of the second down-and-up's steps stopped at the 60-iteration cap.
+
+| Second down-and-up | One | Three | Six | Twelve |
+|---|---|---|---|---|
+| Area seen from the front | 69.4 cm² | 171.1 | 323.7 | 628.8 |
+| Forward push | 2.10 mN | 7.81 | 20.06 | 41.29 |
+| Power into the air | 11.4 mW | 36.8 | 75.5 | 111.8 |
+| Forward push per blade | 2.10 mN | 2.60 | 3.34 | 3.44 |
+| Forward push per unit of area | 0.030 mN/cm² | 0.046 | 0.062 | 0.066 |
+| Power per blade | 11.4 mW | 12.3 | 12.6 | 9.3 |
+| Forward push per unit of power | 0.184 mN/mW | 0.212 | 0.266 | 0.369 |
+
+**Against the prediction** (3.6 to 4.2 mN per blade; 0.29 to 0.33 mN per mW): the push per blade came in
+**below** the range, at 3.44, and the push per unit of power **above** it, at 0.369. Both misses have the
+same cause, which the prediction left out:
+
+- **The push per blade and per unit of area has levelled off** between six and twelve blades (3.34 to
+  3.44). The gain from neighbours is mostly had by six.
+- **The effort per blade fell,** from 12.6 to 9.3 mW. At a 132° spread the outer blades point far off the
+  centre line and so lie nearly along the axis the fan turns about; they sweep through little air and
+  cost little. That is geometry of the spread, not a further gain from neighbours.
+- So by the rule written beforehand ("under 3.5 mN per blade, about six blades would do"), six blades
+  stand for the *push per blade* of a fan. They do not stand for its *effort*, which depends on how wide
+  the whole fan is spread. A design's effort has to come from a run of the whole spread.
+- With the turning point below the pin (which is how a hand swings) the outer blades travel more, so this
+  effect is probably smaller there. Not run.
+
 ## Checks on trust, started 2026-12-21 evening: predictions (written before the runs)
 
 The operator asked what should be double-checked, and pointed out that the pace of swinging cannot be a
