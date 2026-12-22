@@ -74,7 +74,7 @@ on them as if they were (`CLAUDE.md` §7.2).
 | S12 | **Simulation is 3D.** A 2D run is used only as a solver check against a published experiment and is labelled as such. (The operator, 2026-12-19: "we dont want to rely on data built in 2D".) | Decided |
 | S13 | The blade is swung as a rigid body about one axis, with the axis position, the swing angle and the pace given as inputs to every run and stored with its result | Decided |
 | S14 | Where that axis is on a real arm, the real swing angle and pace, and whether the down stroke is faster than the up stroke | Open (rows B3 and B7; waits on the stroke video, evening test T1) |
-| S15 | **The simulated blades are rigid and stay exactly where they are placed.** So the simulation is **not used to judge whether seams stay closed or whether blades hold their spread**: on 2026-12-21, tape on three printed blades was worth about a quarter of the wind reading, and the simulation showed no difference. Those are judged on printed parts | Decided (as a limit on use) |
+| S15 | **The simulated blades are rigid and stay exactly where they are placed.** So the simulation is **not used to judge whether seams stay closed or whether blades hold their spread**: on 2026-12-21, tape on three printed blades was worth about a quarter of the wind reading, and the simulation showed no difference. Those are judged on printed parts. Nor is it used to price a gap of a millimetre or two between faces: a run with 1.5 mm gaps showed no difference from closed faces, on a mesh too coarse in the gap to be believed | Decided (as a limit on use) |
 | S16 | Whether bending has to be added to the simulation | Open. See "Open" |
 
 ### Checks the simulation carries (`CLAUDE.md` §5.5)

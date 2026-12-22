@@ -434,8 +434,27 @@ Six flat blades stacked at 12°, seams closed, same mesh recipe and motion (`g_b
 - **Cost:** 7.1 hours for two cycles, with two or three runs sharing the machine. 30 % of the second
   cycle's steps stopped at the 60-iteration cap.
 
-**Still running when this was written:** three blades at 12° stacked with a 1.5 mm gap between their faces
-(`inc_gap3_p12_g1.5`, the price of a face gap).
+## Result: three blades with a 1.5 mm gap between their faces (2026-12-21)
+
+**Question.** What does a gap between the faces of overlapping neighbours cost? Three blades at 12° as
+before, but each 1.5 mm clear of the next instead of touching (`g_blade/inc_gap3_p12_g1.5`; 829,959 cells,
+0.5 mm cells inside the gaps, so three cells across each). No prediction was written before the run.
+
+| Second cycle | Faces touching | 1.5 mm between faces |
+|---|---|---|
+| Peak force across the face | 60.5 mN | 61.4 mN |
+| Forward push | 7.81 mN | 7.94 mN |
+| Power into the air | 36.8 mW | 37.1 mW |
+
+- **No difference that the simulation can resolve:** 1–2 %, inside the 5 % mesh error.
+- **This is not a finding that a 1.5 mm gap is free.** Three cells across a gap is too few to carry the
+  flow through it properly, and a coarse mesh tends to choke a thin passage, which would hide a leak. The
+  review's hand calculation says a gap must be held under about 0.3 mm to leak under 1 %; this run neither
+  confirms nor refutes that. The operator's caution of 2026-12-21 stands: gaps are treated as bad, and the
+  fan is to open with none.
+- What it does show is a limit of the tool: at an affordable mesh the simulation is blind to millimetre
+  gaps between faces. Pricing one would need a much finer mesh in the gap (the run already cost 12 hours)
+  or a measurement on printed blades, which is cheaper.
 
 ## Twelve blades stacked: the prediction (written 2026-12-21 before the run was started)
 
