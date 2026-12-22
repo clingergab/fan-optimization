@@ -400,10 +400,74 @@ Printed check pieces will need a smaller radius or a smaller spread: at the full
 
 ## Results
 
-_(empty: no shape has been run)_
+### The first set at 4 mm cells (2026-12-22)
 
-When there are results, they are also recorded in a phase log under `docs/phase_logs/` (`CLAUDE.md`
-§7.5).
+Ten runs, one after another on five cores, 30 to 40 minutes each. Turning axis 100 mm below the pin, 40°
+each way, two down-and-ups a second; numbers from the second down-and-up. Every run passed the
+convergence check of ADR-0015 row S3 (no step stopped at the cap of 150). "Down" is the stroke in which
+the tip moves towards −z. Read with the corrected timing (row k at k time steps).
+
+| Shape | Forward push: down, up (mN) | Both (mN) | Power: down, up (mW) | Both (mW) | Push at the flat fan's power, against flat |
+|---|---|---|---|---|---|
+| `flat` | 91.9, 91.9 | 91.9 | 458, 452 | 454.9 | — |
+| `curl_up25` | **124.5**, 56.3 | 90.4 | 460, 461 | 460.5 | −2.4 % |
+| `curl_down25` | 54.4, **124.4** | 89.4 | 476, 445 | 460.4 | −3.5 % |
+| `tip_hook30` | **131.7**, 42.3 | 87.0 | 444, 473 | 458.3 | −5.8 % |
+| `cup25` | 80.5, 100.4 | 90.4 | 458, 448 | 453.0 | −1.4 % |
+| `twist25` | 91.0, 91.7 | 91.3 | 461, 445 | 453.0 | −0.3 % |
+| `pleats4` | 88.7, 93.7 | 91.2 | 459, 443 | 450.9 | −0.2 % |
+| `belly15` | 66.8, 107.4 | 87.1 | 477, 422 | 449.3 | −4.5 % |
+| `scoop` | 109.8, 73.1 | 91.5 | 457, 458 | 457.1 | −0.8 % |
+| `saddle_pleated` | 114.8, 62.7 | 88.7 | 432, 465 | 448.5 | −2.6 % |
+
+The last column scales each shape to the pace at which it takes the flat fan's power (forces go with the
+square of the pace, power with its cube), so it compares push at equal effort from the air.
+
+**What it shows**
+
+1. **Over a whole down-and-up, none of these shapes beats the flat fan.** Push and power over both strokes
+   stay within 6 % of flat for every shape, and at equal power every shape is level with flat or a little
+   below it. Most of those differences are inside the error of this mesh, which is not measured yet (the
+   2 mm flat run is still going).
+2. **What shape does is move the push from one stroke to the other.** The hooked tip puts 76 % of its
+   forward push on one stroke (131.7 against 42.3 mN), the even curl 69 %, the pleated saddle 65 %. The
+   stroke that pushes is the one in which the curled tip trails.
+3. **Effort does not follow the push.** The hooked tip's strong stroke gives three times the push of its
+   weak stroke for 6 % *less* power. So a shape can put the wind on one stroke without putting the effort
+   there.
+4. **Pleats and twist do nothing measurable** at these sizes (within 1 % of flat on everything).
+5. **The mirror pair is a check, and it shows the size of a start-up error.** `curl_down25` should be
+   `curl_up25` with the strokes swapped. The push is (124.5 and 56.3 against 124.4 and 54.4). The power is
+   not quite (460 and 461 against 476 and 445): the second down-and-up still remembers which way the
+   motion started. So differences of about 3 % between strokes, or between shapes, are not to be read as
+   real from two down-and-ups.
+
+**Against the predictions**
+
+| Prediction | Result |
+|---|---|
+| Claude: `tip_hook30` is the most lopsided between strokes | **Yes** |
+| Claude: no shape gives over 10 % more push than flat at equal power | **Yes**, and stronger: none gives more at all |
+| Claude: `pleats4` and `twist25` not told apart from flat | **Yes** |
+| Claude: `cup25` raises push and power together by 5 to 15 % | **No.** Both within 2 % of flat; the cup moves about 10 % of the push from one stroke to the other |
+| Claude: 4 mm within 10 % of 2 mm | Not known yet |
+| Tool-builder: flat fan's push 25 to 70 mN, power 0.2 to 0.4 W | **No**, both higher: 91.9 mN and 0.455 W |
+| Tool-builder: curl puts the push mostly on the down stroke, up stroke under half of it | **Yes** (56 against 125) |
+| Tool-builder: `tip_hook30`'s weak stroke near zero or negative | **No:** 42 mN. (A single bent blade about its pin gave nearly zero; the whole fan about a lower axis does not) |
+| Tool-builder: `belly15` favours the up stroke, less lopsided than the curl | **Yes** (107 against 67) |
+
+**What this does and does not mean**
+
+- It does **not** mean shape is worthless. With an even stroke and both strokes counted alike, moving push
+  between strokes gains nothing, and that is all these runs can show. The operator's hypothesis
+  (2026-12-21) is that a person swings harder down than up; row B3 says effort on the up stroke should
+  count for more. If either holds, a shape that puts the wind on the strong stroke, at no extra effort,
+  is exactly what would win. These runs show such shapes exist. They cannot show how much it is worth:
+  that needs the real stroke (how much faster down than up) and the weights of the objective.
+- It covers ten hand-picked shapes of one size at one stroke. A wider search may find shapes that raise
+  the total; this set gives no sign of one.
+- Nothing here is a design (ADR-0015 row S19). The shapes that differ most on the strokes
+  (`tip_hook30`, `curl_up25`, `belly15`) against `flat` are the natural candidates to print and measure.
 
 ## Files
 
