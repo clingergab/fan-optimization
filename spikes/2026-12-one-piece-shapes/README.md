@@ -472,6 +472,33 @@ square of the pace, power with its cube), so it compares push at equal effort fr
   mirror pair. So the per-stroke numbers in the table above are good to about 3 %, and the differences
   between strokes that matter here (tens of percent) are far outside that.
 
+**An estimate of an uneven stroke (argument, not a simulation)**
+
+What would these shapes be worth if one stroke were swung faster than the other? Estimated from the table
+above by scaling each stroke on its own: force with the square of that stroke's speed, power with its
+cube, each stroke weighted by the time it takes, and the shape turned so that its strong stroke is the
+fast one. Push is compared at equal power.
+
+| Fast stroke is … times the slow one | 1 (even) | 1.5 | 2 | 3 |
+|---|---|---|---|---|
+| `tip_hook30` against flat, same stroke | −5.8 % | +4.8 % | +11.9 % | +20.7 % |
+| `curl_up25` | −2.4 % | +5.1 % | +10.1 % | +16.3 % |
+| `saddle_pleated` | −2.6 % | +4.3 % | +8.8 % | +14.3 % |
+| `scoop` | −0.8 % | +3.3 % | +6.1 % | +9.5 % |
+| `cup25` | −1.4 % | +1.2 % | +2.9 % | +5.0 % |
+| `pleats4`, `twist25` | 0 % | +1 % | +1 to 2 % | +1 to 3 % |
+| Flat fan, against itself with an even stroke | 0 % | −4 % | −11 % | −22 % |
+
+- If the estimate holds, a lopsided shape starts to pay once one stroke is about 1.3 times faster than the
+  other, and is worth about 10 % at twice as fast.
+- The last row: for the flat fan an uneven stroke is itself a loss in push for the same power from the
+  air. The hooked tip at 1.5 to 2 about makes that loss good. This counts only the power that goes into
+  the air; it says nothing of what is easier for an arm, which is the operator's point.
+- **What it rests on:** that each stroke's force depends only on that stroke's speed. That is not true in
+  general: each stroke moves through the air the last one stirred. **The test** is a simulated uneven
+  stroke. SU2's built-in swing is an even sine only, so this needs a way to give it another motion,
+  which has not been looked into yet.
+
 **What this does and does not mean**
 
 - It does **not** mean shape is worthless. With an even stroke and both strokes counted alike, moving push

@@ -33,6 +33,9 @@ the pin, two down-and-ups a second; 4 mm cells; second down-and-up. Predictions 
   shown to be physically available: shapes exist that do it at no cost in total effort.
 - The mesh is not the limit: the flat fan at 2 mm cells gives the same push and power over a down-and-up
   as at 4 mm, within 0.5 %, for six times the running time. Per stroke the numbers are good to about 3 %.
+- An estimate by argument (each stroke scaled on its own; not simulated): a lopsided shape starts to pay
+  once one stroke is about 1.3 times faster than the other, and the hooked tip is worth about 12 % more
+  push at equal power when one stroke is twice as fast. The test is a simulated uneven stroke.
 - Not known: whether an uneven stroke changes which shape is best; anything about shapes outside this
   set.
 
