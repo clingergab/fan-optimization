@@ -91,7 +91,9 @@ Whether the pivot pin may be a non-printed part has not been asked (ADR-0014 A9)
     seal, open stop and hold, blade count, blade length);
   - the TO formulation (what it varies, its constraints, element and material
     model);
-  - the simulation regime and its validation against printed fans;
+  - what the simulation decision (ADR-0015, accepted 2026-12-22) left open:
+    whole fan or a few blades, the real stroke and turning axis, bending;
+    and its validation against printed fans;
   - the design parameterization, the optimizer and the surrogate models;
   - whether and when a swing rig is built (deferred by the operator).
 - **The order of work is `docs/roadmap.md`** (accepted by the operator on
@@ -110,7 +112,7 @@ Whether the pivot pin may be a non-printed part has not been asked (ADR-0014 A9)
 | Tests | `tests/test_<area>/*.py` mirroring `src/fanopt/` + `scripts/` paths |
 | Spikes | `spikes/<yyyy-mm>-<slug>/` — throwaway experiments (§7.5) |
 | Geometry | No blade geometry on `main` (the V1 CadQuery blade is at `v1-final`; the new one waits for the architecture ADR). Gmsh for meshes (`cfd/mesh.py`, `cfd/airfoil_mesh.py`). CadQuery is used by spikes only |
-| CFD | No simulation set-up on `main`: the V1 SU2 templates and runners are removed. The regime is open (§1.2); SU2 on CPU is what the solver spike tests |
+| CFD | SU2's incompressible solver, set up and checked as ADR-0015 decides (accepted 2026-12-22). The module that carries it out is not written yet: until it is, there is no simulation set-up on `main` (the V1 SU2 templates and runners are removed) |
 | Optimization | BoTorch + GPyTorch (`bo/backbone.py`: GP, qLogNEHVI, an optional trust region); selection and rank-agreement helpers (`bo/selection.py`). No campaign loop on `main` |
 | Structural | In-house tet FEA + SIMP (`fanopt.topopt`), kept frozen until the structure ADR (§7.6). No structural driver on `main` |
 | Print | Bambu Lab H2C (two nozzle positions, about 330 × 320 × 325 mm). Voxel rasterizing + marching cubes (`geometry/voxel_mesh.py`); Bambu Studio projects (`geometry/bambu_3mf.py`), plates (`geometry/print_plate.py`) and its CLI for slicing; as-printed mass, inertia and centre-of-mass model (`physical/mass_properties.py`) |
@@ -361,7 +363,8 @@ produces a physical number carries known-answer tests for it, for example:
 the fluid's reference density is air's; the solver takes more than its minimum
 iterations; a flat plate gives the textbook force; results carry physical
 units. A simulation is not used to rank designs until it reproduces measured
-differences between printed fans (§7.4).
+differences between printed fans; until then it explores, and its results
+are candidates to print (§7.4 item 6, ADR-0015 row S19).
 
 ## 6. Notebook rules
 
@@ -469,8 +472,13 @@ what mattered, after the work built on it was done. To stop that repeating:
    batch of fans.
 4. The current best design always exists as a printed, hand-tested fan.
 5. Every architecture claim gets a printed coupon that can kill it.
-6. No optimization campaign runs on a simulator that has not reproduced
-   measured differences between printed fans.
+6. Until a simulator has reproduced measured differences between printed
+   fans, it may be used to explore, and nothing is built on it (ADR-0015 row
+   S19). Shapes may be simulated in numbers and an optimizer may be run on
+   it, as a spike. The result is a list of candidates to print and measure,
+   never a fan design, a locked value or a ranking that later work relies
+   on. The first thing done with it is to print a few shapes the simulation
+   puts far apart and measure them.
 
 ### 7.5 Spikes
 

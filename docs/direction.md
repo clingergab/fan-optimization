@@ -1,7 +1,7 @@
 # Direction — what this project is building, what is decided, and what is open
 
 This is the single overview of the project's direction. It summarises
-[ADR-0014](adr/0014-direction-baseline.md) row for row, and is updated in the same change as any ADR.
+[ADR-0014](adr/0014-direction-baseline.md) row for row, with later ADRs cited on the rows they settle, and is updated in the same change as any ADR.
 
 **ADR-0014 was accepted by the operator on 2026-12-19** ("otherwise i think im good with the ADR", after
 one change: the pivot pin may be a non-printed part). It had been revised that day after a secondary review
@@ -13,7 +13,7 @@ the ADR wins and this page is wrong. If an ADR and a quote disagree, the quote w
 **Reviews, agent briefs and plans compare against this page and the ADRs it cites, not against a summary
 written for the occasion** (`CLAUDE.md` §7.7).
 
-Last updated: 2026-12-19 (the roadmap accepted; ADR-0014 accepted; ADR-0013 accepted in its amended text; the operator's statement on lights recorded against row A5).
+Last updated: 2026-12-22 (ADR-0015, the simulation decision, accepted: rows E3, E5 and E6).
 
 ## How to read the states
 
@@ -81,10 +81,10 @@ thickness, infill pattern and density) has not been replied to. It is a working 
 | C4 | The formulation: the constraints (including the size of seam gap that counts as closed, and the load cases), the element type, and the material model for printed plastic | Open (TO formulation ADR) |
 | E1 | The V1 simulation results are not trusted as wind data (ADR-0013, accepted by the operator in words; evidence: the review's Finding 1) | Decided |
 | E2 | ML is used to find the optimal design, with AO and TO: "this is the whole point of using ML". The operator's ideal, in their word "ideally": AO and TO used in tandem, shape and structure together. How and when the two are coupled is Open (E6) | Decided |
-| E3 | Optimization starts on printed fans and switches to the simulator once it reproduces measured differences between printed fans. The operator put this as a question ("maybe both? ... what do you think?") and then delegated it. How the printed fans are measured is Open (E4, A8) | Working assumption (chosen by Claude under the operator's delegation, 2026-12-19). Confirmed or changed by the solver go/no-go spike and by the first comparison of simulated against measured differences between printed fans |
+| E3 | Optimization may start on the simulator as exploration, and its results are candidates to print and measure; the simulator ranks designs only once it has reproduced measured differences between printed fans ([ADR-0015](adr/0015-simulation.md) row S19, which settles this row; before that it read "optimization starts on printed fans and switches to the simulator once it reproduces measured differences", a working assumption chosen by Claude). How the printed fans are measured is Open (E4, A8) | Decided (ADR-0015 row S19; the operator, 2026-12-22: "i accept ADR 15") |
 | E4 | The swing rig is **deferred**: "my feeling is the rig is not a high priority and can come later". Whether it is built at all, and when, is not decided. The operator's earlier doubt: "it doesnt actually mimmic or test my own effort over time, and not sure the effor to build this is worth its findings". Nothing earlier in the order of work waits on a rig | Open (deferred by the operator) |
-| E5 | No optimization campaign runs on a simulator that has not reproduced measured differences between printed fans (the condition in E3, written as a rule; `CLAUDE.md` §7.4 item 6) | Working assumption (chosen by Claude under the operator's delegation, 2026-12-19). Confirmed or changed with E3 |
-| E6 | The simulation regime (which equations and settings the solver uses), the design parameterization (which numbers describe a blade), the optimizer, the surrogate models (fast stand-ins trained on results), and how AO and TO are coupled | Open (their ADRs). For the simulation regime there is a proposal, [ADR-0015](adr/0015-simulation.md) (2026-12-21), which is **not accepted** and decides nothing until the operator accepts it |
+| E5 | Until the simulation has reproduced measured differences between printed fans, it may be used to explore (including with an optimizer, as a spike), and nothing is built on it: no fan design, locked value or relied-on ranking comes from it, and the first use of its results is to print shapes it puts far apart and measure them (ADR-0015 row S19; `CLAUDE.md` §7.4 item 6). Before 2026-12-22 this row read "no optimization campaign runs on a simulator that has not reproduced measured differences" | Decided (ADR-0015 row S19) |
+| E6 | **The simulation regime is decided by [ADR-0015](adr/0015-simulation.md)** (accepted 2026-12-22): SU2's incompressible solver, forces in newtons, every time step checked for convergence, one mesh recipe with its error measured, never a single blade, 3D only, pace not assumed, results per stroke, a published plate experiment kept as a test. Still open: what ADR-0015 leaves open (whole fan or a few blades, the real stroke and turning axis, bending), the design parameterization (which numbers describe a blade), the optimizer, the surrogate models (fast stand-ins trained on results), and how AO and TO are coupled | Decided for the simulation regime (ADR-0015, its Decided rows); Open for the rest (their ADRs) |
 
 ## 4. Architecture
 

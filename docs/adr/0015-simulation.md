@@ -1,10 +1,8 @@
 # ADR-0015 — Simulation: an incompressible flow solver, checked against known answers, run on blades in their fan
 
-**Status:** Proposed (2026-12-21; revised 2026-12-22). Not accepted. The operator read the first text and
-said "otherwise im ok with the ADR", after asking whether "one swing" should mean one stroke. The text was
-then changed (the units of the Terms section, results per stroke in S21, and S19), so under `CLAUDE.md`
-§7.2 it is not accepted until the operator says so of this text. Rows S13a and S14 were added or rewritten on 2026-12-22 from the spike's pace and
-turning-point checks.
+**Status:** Accepted (operator, 2026-12-22: "i accept ADR 15"). Proposed 2026-12-21 and revised
+2026-12-22 before acceptance; the operator's words were said of the revised text. Only its rows marked
+Decided are decisions; the others are working assumptions or open.
 **Supersedes:** none. (ADR-0006, an earlier proposal on the same subject, was rejected on 2026-12-18 "in
 favour of the simulation ADR to come"; this is that ADR.)
 **Related:** `docs/direction.md` rows E1, E3, E5, E6, B2, B5, B6, B7, C3;
