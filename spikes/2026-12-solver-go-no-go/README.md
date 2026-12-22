@@ -16,6 +16,11 @@ no go or no-go is declared yet. Nothing here changes `src/`, `configs/` or `test
 direction from a blade's base to its tip (ADR-0014 row B2). The force along the blade's length is
 therefore reported below as well. The criteria have not been rewritten.
 
+**A word used two ways (added 2026-12-21).** In these notes "cycle" means **one swing**: one down stroke
+followed by one up stroke, which is how the solver counts. The operator's "swing cycle" is different:
+"multiple, continuous, up and down swinging over some length of time". Every run here is continuous
+swinging (two to twelve swings in a row), and results are read from the second swing onwards.
+
 ## Prediction (written before the first corrected run)
 
 For the flat blade in air, the force normal to the blade should be drag-like: largest when the blade
@@ -357,26 +362,157 @@ cycle-to-cycle scatter.
 **4. Air speed ahead of one blade, as the cycles go by** (`runs/g_blade/inc_fwd12_12cyc`, 12 mm cells in a
 box ahead of the tip; mean forward speed on the centre line; the run is still going):
 
-| Distance past the tip | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 | Cycle 6 | Cycle 8 | Cycle 10 |
-|---|---|---|---|---|---|---|---|
-| 10 mm | 0.17 m/s | 0.46 | 0.49 | 0.50 | 0.50 | 0.50 | 0.50 |
-| 30 mm | 0.04 | 0.23 | 0.30 | 0.31 | 0.32 | 0.33 | 0.33 |
-| 80 mm | 0.00 | 0.04 | 0.09 | 0.12 | 0.15 | 0.16 | 0.17 |
-| 130 mm | 0.00 | 0.01 | 0.03 | 0.06 | 0.09 | 0.11 | 0.12 |
-| 180 mm | 0.00 | 0.00 | 0.00 | 0.02 | 0.04 | 0.06 | 0.07 |
-| 280 mm | 0.00 | 0.00 | −0.01 | −0.01 | 0.01 | 0.02 | 0.03 |
+| Distance past the tip | Cycle 1 | Cycle 2 | Cycle 3 | Cycle 4 | Cycle 6 | Cycle 8 | Cycle 10 | Cycle 12 |
+|---|---|---|---|---|---|---|---|---|
+| 10 mm | 0.17 m/s | 0.46 | 0.49 | 0.50 | 0.50 | 0.50 | 0.50 | 0.53 |
+| 30 mm | 0.04 | 0.23 | 0.30 | 0.31 | 0.32 | 0.33 | 0.33 | 0.34 |
+| 80 mm | 0.00 | 0.04 | 0.09 | 0.12 | 0.15 | 0.16 | 0.17 | 0.18 |
+| 130 mm | 0.00 | 0.01 | 0.03 | 0.06 | 0.09 | 0.11 | 0.12 | 0.12 |
+| 180 mm | 0.00 | 0.00 | 0.00 | 0.02 | 0.04 | 0.06 | 0.07 | 0.08 |
+| 280 mm | 0.00 | 0.00 | −0.01 | −0.01 | 0.01 | 0.02 | 0.03 | 0.03 |
 
 - Within 30 mm of the tip the stream has settled by the fourth cycle; at 80 mm by about the tenth; at
-  130 mm and beyond it is still rising at the tenth. (The run's last two cycles were not finished when
-  this was written.)
+  130 mm and beyond it is still creeping up at the twelfth, when the run ended.
 - The forward push on the blade settles much sooner and then drifts down slowly as the stream builds:
-  2.12 mN in cycle 2, 2.06 mN in cycle 10 (3 % lower).
+  2.12 mN in cycle 2, 2.04 mN in cycle 12 (4 % lower).
 - **Cost.** Ten cycles of one blade on this 275,000-cell mesh took about 20 hours with four runs sharing
   the machine, perhaps a third of that alone. So forces and power cost two cycles; air speed 80 mm ahead
   costs about ten; air speed at the distance of a face is not settled even then for a single blade, and
   a whole fan is a larger mesh. Whether the objective is counted as push on the blades or as air speed in
   a zone ahead (`docs/direction.md` rows B5 and B6, open) therefore changes the cost of every design by
   several times. That choice needs this number.
+
+## Result: a blade with a bent tip (2026-12-21)
+
+**Question.** Does the simulation tell a different shape apart by more than its own error (about 5 % from
+the mesh)? Every run so far used flat blades.
+
+**The shape.** The flat blade with its last 70 mm tilted 20° out of its plane, a sharp kink at 150 mm
+(`blade3d/make_variant_mesh.py --bend-at 0.15 --bend-deg 20`). It is not a design. It was chosen because
+it is no longer the same on both strokes: on one stroke the tip is cupped towards the air, on the other
+away from it. Same mesh recipe, same motion, two cycles; run `g_blade/inc_bend20_h2.0`.
+
+**Prediction.** None was written down before the run beyond the script's own note that the shape "is not
+symmetric between strokes"; that is a lapse against `CLAUDE.md` §7.4 item 2. What was expected: the two
+strokes stop being equal, by more than the 5 % mesh error.
+
+| Second cycle | Flat | Bent tip |
+|---|---|---|
+| Peak force across the face, each stroke | 17.1 and 17.2 mN | 16.3 and 15.3 mN |
+| Forward push, first half-cycle and second | 2.10 and 2.09 mN | **1.25 and 2.59 mN** |
+| Forward push over the cycle | 2.10 mN | 1.92 mN (−8 %) |
+| Power into the air | 11.4 mW | 10.4 mW (−9 %) |
+| Forward push per unit of power | 0.184 mN/mW | 0.185 mN/mW |
+| Average sideways force over the cycle | 0.00 mN | −0.43 mN |
+
+- **The simulation tells shapes apart.** One stroke pushes twice as much air forward as the other, a
+  difference twenty times the mesh error.
+- **This particular bend buys nothing:** a little less push for a little less effort, in the same
+  proportion. It also shortens the blade as seen from the front by 4 mm, which is part of the loss.
+- It says nothing about cups or curves in general. One shape was run.
+- Convergence: 49 % of steps stopped at the 60-iteration cap (40 % for the flat blade), as in the other
+  runs of this spike; the converged rerun of the flat blade showed that costs under 1 %.
+
+## Result: six blades stacked, against three and one (2026-12-21)
+
+**Question.** Does the result per blade settle once a blade has a neighbour on each side, so that a few
+blades can stand for a fan? And what does a larger fan cost to run?
+
+Six flat blades stacked at 12°, seams closed, same mesh recipe and motion (`g_blade/inc_stack6_p12_h2.0`,
+481,518 cells, two cycles). **No prediction was written before the run** (a lapse, as for the bent tip).
+
+| Second cycle | One blade | Three stacked | Six stacked |
+|---|---|---|---|
+| Area seen from the front | 69.4 cm² | 171.1 cm² | 323.7 cm² |
+| Peak force across the face | 17.2 mN | 60.5 mN | 144.9 mN |
+| Forward push | 2.10 mN | 7.81 mN | 20.06 mN |
+| Power into the air | 11.4 mW | 36.8 mW | 75.5 mW |
+| Forward push per blade | 2.10 mN | 2.60 mN | 3.34 mN |
+| Forward push per unit of area | 0.030 mN/cm² | 0.046 | 0.062 |
+| Forward push per unit of power | 0.184 mN/mW | 0.212 | 0.266 |
+
+- **It has not settled by six blades.** Each step up in blade count raises the push per blade, per area
+  and per unit of effort. A wider closed surface lets less air slip round its edges.
+- **So a few blades do not stand for a fan,** and neither does a ratio measured on a few blades. The
+  design run has to be the whole fan, or a set-up that behaves like one; this is row S11 of the proposed
+  ADR-0015, still open.
+- **Cost:** 7.1 hours for two cycles, with two or three runs sharing the machine. 30 % of the second
+  cycle's steps stopped at the 60-iteration cap.
+
+## Result: three blades with a 1.5 mm gap between their faces (2026-12-21)
+
+**Question.** What does a gap between the faces of overlapping neighbours cost? Three blades at 12° as
+before, but each 1.5 mm clear of the next instead of touching (`g_blade/inc_gap3_p12_g1.5`; 829,959 cells,
+0.5 mm cells inside the gaps, so three cells across each). No prediction was written before the run.
+
+| Second cycle | Faces touching | 1.5 mm between faces |
+|---|---|---|
+| Peak force across the face | 60.5 mN | 61.4 mN |
+| Forward push | 7.81 mN | 7.94 mN |
+| Power into the air | 36.8 mW | 37.1 mW |
+
+- **No difference that the simulation can resolve:** 1–2 %, inside the 5 % mesh error.
+- **This is not a finding that a 1.5 mm gap is free.** Three cells across a gap is too few to carry the
+  flow through it properly, and a coarse mesh tends to choke a thin passage, which would hide a leak. The
+  review's hand calculation says a gap must be held under about 0.3 mm to leak under 1 %; this run neither
+  confirms nor refutes that. The operator's caution of 2026-12-21 stands: gaps are treated as bad, and the
+  fan is to open with none.
+- What it does show is a limit of the tool: at an affordable mesh the simulation is blind to millimetre
+  gaps between faces. Pricing one would need a much finer mesh in the gap (the run already cost 12 hours)
+  or a measurement on printed blades, which is cheaper.
+
+## Twelve blades stacked: the prediction (written 2026-12-21 before the run was started)
+
+Twelve flat blades stacked at 12° (a 132° spread, close to the whole flat fan), same recipe and motion,
+run `g_blade/inc_stack12_p12_h2.0`. **Prediction:** the push per blade keeps rising but by less than from
+three to six: between 3.6 and 4.2 mN per blade (43 to 50 mN in all), and 0.29 to 0.33 mN of push per mW.
+If it lands above that range the edge effect is stronger than thought and only a whole fan can be the
+design run; if the rise has stopped (under 3.5 mN per blade), about six blades would do.
+
+## Checks on trust, started 2026-12-21 evening: predictions (written before the runs)
+
+The operator asked what should be double-checked, and pointed out that the pace of swinging cannot be a
+fixed input: "swing rate per second is not really something we can establish or use as an assumption ...
+since that changes depending on amount of blades, shape/design, weights, sizes".
+
+1. **Three stacked blades with every step converged** (`inc_stack3_p12_i150`, the cap raised from 60 to
+   150 inner iterations). *Prediction:* within 1 % of the earlier run (60.5 mN, 7.81 mN, 36.8 mW), as the
+   one-blade check found.
+2. **One blade at one and a half times the pace** (`inc_h2.0_f3`, three swings a second in place of two,
+   same angle, the time step shortened to keep 200 steps per swing). If the flow keeps its pattern when the
+   pace changes, forces go with the square of the pace and power with its cube, and then **one run of a
+   design gives its result at every pace**, and pace need not be assumed at all. *Prediction:* forward push
+   2.25 times the 2.10 mN (4.5 to 5.0 mN) and power 3.375 times the 11.4 mW (36.5 to 40.3 mW). Outside
+   those ranges, pace cannot be scaled out and has to be an input.
+3. **One blade swung about a point 100 mm below the pin** (`inc_h2.0_pivot100`), roughly where a wrist
+   would be if the hand holds the fan at the pin; same angle and pace. The whole blade then also travels,
+   not only turns. *Prediction from the strip formula:* the peak force across the face rises to 2.2–3.2
+   times (the formula gives 2.7); forward push to somewhere between 2 and 3.5 times. This run does not say
+   where the real pivot is; it says how much the answer depends on it.
+
+## A build of the solver that uses several processor cores (2026-12-21)
+
+Every run above used a downloaded SU2 program that runs on one core, and (found today) is built for Intel
+processors, so this Mac runs it through a translation layer. SU2 v8.0.1 was built from its source for this
+Mac in two forms, in `~/su2-local/v8.0.1-mpi/` (outside the repository; the old program is untouched):
+
+- several processes sharing one run (MPI): `mpirun -n N ~/su2-local/v8.0.1-mpi/install-mpi/bin/SU2_CFD case.cfg`
+- several threads (OpenMP): `~/su2-local/v8.0.1-mpi/install-omp/bin/SU2_CFD -t N case.cfg`
+
+| Four time steps of the one-blade case | Time | Against the old program |
+|---|---|---|
+| Old program, one core | 117 s | 1 |
+| New, one process | 101 s | 1.15 times faster |
+| New, two processes | 62 s | 1.9 |
+| New, four processes | 50 s | 2.4 |
+| New, five processes | 41 s | 2.85 |
+
+- **Same answers:** forces over the four steps agree with the old program's to one part in 100,000.
+- **The timings are pessimistic:** four long runs were holding four of the five fast cores throughout.
+  The speed-up on an idle machine was not measured.
+- Checked over four time steps only, not a whole run. Restarting from saved files was not tested.
+- Building it installed Open MPI and a few supporting packages with Homebrew, listed in
+  `~/su2-local/v8.0.1-mpi/build-mpi.log`.
 
 ## Still to do
 

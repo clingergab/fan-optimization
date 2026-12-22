@@ -42,6 +42,21 @@ moved to "Settled" at the bottom. New ideas are added with their date and who ra
   which waits on evening tests T1 and T2. Source: B 499–503, P 199–200.
 - **Real waving has several rotation components,** not one. Waits on the stroke video (T1). Source: B 664.
 
+### Wind from the down stroke against the up stroke (the operator, 2026-12-21)
+
+"i also think this is a smart point to do some testing and measurments on how much wind is generated from
+only upwards swings vs only downward swings ... my assumptions/hypothesis is that we have more strengh in
+our arms to swing downwards than upwards which would mean that even if we try to maximie upward swing
+generation, these assumptions probably point towards a suggestion that a swing that creates more winds
+with downward motion (meaning downward motion takes more effort) while reducing upward swing effort,
+could result in overall more wind and less overall effort over a cycle of continuous up/down swinging".
+A hypothesis of the operator's, in line with row B3 (working assumption). Tested by evening test T2 and
+its added wind steps. From the simulation, as an indication only: a blade's shape can move work from one
+stroke to the other (a bent tip gave 1.25 mN of forward push on one stroke and 2.59 mN on the other).
+
+**The operator's definition of a swing cycle (2026-12-21):** "multiple, continuous, up and down swinging
+over some length of time". Consistent with row B1. A single down stroke and up stroke is "one swing".
+
 ## 2. For the simulation decision
 
 - **Forces in newtons, turning effort in newton-metres.** Source: P 57–58, P 86.
@@ -129,6 +144,17 @@ TO varies are open (rows C2, C4). Everything below is a candidate.
 - **A printed snap as a candidate for the hold.** Source: B 164.
 - **Acceptance tests for the hold:** at least 10,000 open-and-close cycles, and 30 minutes of sustained
   waving (the source's stroke: 2 Hz at 40°) with no unlocking. Source: B 157–168.
+
+### Folded size: narrow and compact, not wide (the operator, 2026-12-21)
+
+On reading the solver spike's results on blades together: "current things are suggesting less parts and
+blades / wider blades? this would me that when folded we would a large/wide item to carry instead of the
+fat but narrow/comapact result... im ok with doing some research or a bit of A/B testing or trying out
+things, but im not sure the less blades direction is ideal". The spike did not test blade width or count
+at a fixed fan size (its runs added blades, which made the fan larger), so it says nothing for or
+against fewer, wider blades; blade count is open (row D4). Recorded here so that the architecture ADR
+weighs the folded shape: more, narrower blades fold thicker and narrower; fewer, wider blades fold
+thinner and wider. Not a decision.
 
 ### The grip and tail as something to understand and then optimize (the operator, 2026-12-21)
 

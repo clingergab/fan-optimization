@@ -19,8 +19,11 @@ face averages to zero; the force follows speed and is within about 2× of a hand
 | On the real flat-blade outline the cycles repeat, the force is drag-like, and it is within the 2× criterion | Peak 17 mN, repeating to 0.1 %; effective drag coefficient 2.6 |
 | The result does not depend on the time step; it depends on the mesh by about 5 % | Half step: 0.1 %. 543,000 against 187,000 cells: −4.7 %, with every step converged |
 | A blade among neighbours pushes about 50 % more air per unit of area than a blade alone, so a single blade cannot stand in for a fan | Three blades: 3.76 times the forward push of one |
+| The result per blade keeps rising with the number of blades, so a few blades do not stand for a fan either | Forward push per blade: 2.10 mN alone, 2.60 in three, 3.34 in six |
+| A 1.5 mm gap between the faces of stacked blades makes no difference the simulation can resolve. The mesh in the gap is too coarse for that to mean the gap is free | 7.94 against 7.81 mN |
 | At the same spread, sealing slots gives more push than leaving them open | 10.16 against 9.03 mN with slots up to 10 mm |
 | Forces and power cost about two cycles (about an hour for one blade). Air speed 80 mm ahead costs about ten cycles; further out is not settled by then | Twelve-cycle run with a fine mesh ahead of the tip |
+| The simulation tells a different shape apart by far more than its mesh error | A blade with a bent tip: the two strokes give 1.25 and 2.59 mN of forward push against 2.10 and 2.09 for the flat blade |
 | First comparison with printed blades: agrees on one blade against three; disagrees on tape, which is worth a quarter on real blades and nothing on rigid simulated ones | `v2_w0_ground_truth.md`, section 6 |
 
 **Caution (the operator, 2026-12-21).** Spreading three blades wider gave more push even with open slots,
@@ -30,7 +33,7 @@ fan opens with no gaps.
 
 ## Claude's reading of go or no-go
 
-**Go for forces and effort; air speed at a distance is possible but costs several times more; seams
+Drafted as a proposal in `docs/adr/0015-simulation.md` (not accepted). **Go for forces and effort; air speed at a distance is possible but costs several times more; seams
 cannot be judged with rigid blades.** The decision is the simulation ADR's, which the operator accepts or
 rejects. What that ADR has to settle, from this spike: the incompressible set-up and its convergence
 monitor; one mesh recipe for every shape; several blades, not one; the fine-mesh plate case as a
@@ -38,8 +41,7 @@ known-answer test (`CLAUDE.md` §5.5); and whether bending has to be in the simu
 
 ## Not done
 
-- No curved or cupped shape was run, so "the result depends on shape more than on solver settings" is
-  untested.
-- A whole fan was not run.
+- One non-flat shape was run (a bent tip). No cup or curve was.
+- A whole fan of twelve was not run; six blades were.
 - Fan 00 in both orientations was dropped with fan 00 (`docs/roadmap.md`, 2026-12-20).
 - Nothing was compared with a measurement of effort.

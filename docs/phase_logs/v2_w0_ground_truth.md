@@ -233,6 +233,68 @@ hands so lets say measurements were similar ballpark".
   so play at the pin is unlikely to explain the gain from tape. Wind speed at
   one spot is not the push on the air, so ratios of readings are not ratios of thrust.
 
+### Why would tape matter on three blades? Hand estimates (Claude, 2026-12-21; argument, not measurement)
+
+The simulation's blades are rigid and fixed at their spread. Three things it leaves out could each explain
+the quarter that tape was worth. Rough sizes, at the simulated stroke (2 swings a second, 40° each way;
+the hand's real stroke is not measured yet, and loads grow with the square of the speed):
+
+| What could happen | Rough size | Would it open a seam? |
+|---|---|---|
+| **Blades bend under the air load** | About 20 mN per blade at the peak. A solid PLA strip of this section (stiffness taken from a handbook value, 3.3 GPa; the printed blade is not measured) bends 0.15–0.4 mm at the tip | Hardly: neighbours carry the same load and bend the same way together. Only the difference between them opens a seam |
+| **Blades bend under their own swinging weight** | About ten times the air load (a 14 g blade, estimated, reversing direction): around 2 mm at the tip | The same: equal blades bend together |
+| **Blades twist,** because air pushes on the exposed strip of each blade, which is off its centre line | The edge lifts by about 0.02–0.1 mm | No: far below the 0.3 mm that the review calculated a seam can stand |
+| **Blades turn about the pin,** so the set closes up or opens unevenly | Not calculable: it depends on friction at the pin and on the hand. The operator saw exactly this on the whole fan without tape ("really hard keeping the blades in place") | Yes. Closing up loses area; opening unevenly makes slots |
+| **Blades tilt on the pin,** because each sits on a boss only 12 mm wide | Half a degree of tilt moves a tip by 2 mm | Possibly, where one blade tilts more than its neighbour |
+
+**Reading.** Elastic bending and twisting look too small, and too alike between neighbours, to cost a
+quarter of the wind. The leading suspect is that untaped blades **do not stay where they were put**: they
+turn or tilt about the pin. If so, the disagreement with the simulation is not about air leaking through
+closed seams; it is that the real blades left the positions the simulation holds them in. That would make
+a printed stop and hold worth most of what tape was worth. This rests on argument and on a stiffness that
+has not been measured (the tip-deflection test will measure it).
+
+**The test that would settle it** (a suggestion, free): before an untaped run of three blades, draw one
+pencil line straight across all three near the tips, and another near the middle. After ten seconds of
+swinging, look at the lines. Broken lines mean the blades turned about the pin. A phone video from the
+side at the same time shows tilting. If the lines are unbroken and the reading is still a quarter down,
+the loss is at the seams themselves and bending has to go into the simulation.
+
+## 7. The operator's stroke on video: a first reading (2026-12-21, evening test T1 in part)
+
+Three clips filmed by the operator, kept in `spikes/2026-12-evening-facts/videos/` on the operator's
+machine (not in git: 46 MB). 1920 × 1080 at 30 frames a second, 4 to 6 seconds each, filmed from above and
+behind the swinging hand, looking down the arm towards the wind meter. Read by Claude from still frames;
+the operator has not yet said what each clip was meant to show.
+
+| Clip | What is swung | Swings per second | How it was read |
+|---|---|---|---|
+| `PXL_20261222_064805515.mp4` | Small store fan, open | about 2.6–2.8 | One swing takes 11–12 frames; the picture's main repeat is at 2.77 a second |
+| `PXL_20261222_064834514.mp4` | Large store fan, open | about 2.7–2.9 | One swing takes 10–11 frames |
+| `PXL_20261222_065001976.mp4` | Small store fan, **folded shut** | about 5 | One swing takes 6 frames. At 30 frames a second this is coarse |
+
+What the frames show, without numbers:
+
+- **The fan is swung up and down with its tips pointing at the meter,** as in the wind readings of
+  section 6.
+- **The hand travels.** Between the top and the bottom of a swing the hand itself moves across a large
+  part of the picture; the forearm moves too. So the fan does not turn about its own pin: the turning
+  point is well below the pin, at the wrist, the elbow or both.
+- **The swing is large:** from the fan lying about level to standing steeply up. The angle cannot be
+  measured from this viewpoint.
+- **Pace depends on what is swung,** as the operator said: the same fan folded shut is swung about twice
+  as fast as open.
+
+Against what every simulation so far assumed (2 swings a second, 40° each way, turning about the pin):
+the real pace is about a third to a half higher, and the turning point is not at the pin. Both make the
+real blade move faster than the simulated one. This is in line with test T1's own note that the meter
+read more than the assumed stroke could give.
+
+**Not yet known:** the swing angle in degrees, where the turning point is, the time of the down half
+against the up half (needs slow motion), and the same for the printed flat fan. A clip from the **side**
+(phone propped level with the hand, at right angles to the swing, elbow to fan tip in view, a ruler
+beside the arm), in slow motion if the phone has it, would give all four.
+
 ## 5. Still to measure
 
 - Comfort, comparable across fans: swing time at 2 Hz until it hurts, and where the base presses on

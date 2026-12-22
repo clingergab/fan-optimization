@@ -77,3 +77,6 @@ print_ready/
 
 # data/ records are tracked selectively; the folder's own README is always tracked
 !data/README.md
+
+# The operator's test videos stay on the operator's machine (large; recorded in the phase log by name)
+spikes/2026-12-evening-facts/videos/
