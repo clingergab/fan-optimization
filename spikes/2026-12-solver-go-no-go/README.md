@@ -469,6 +469,27 @@ three to six: between 3.6 and 4.2 mN per blade (43 to 50 mN in all), and 0.29 to
 If it lands above that range the edge effect is stronger than thought and only a whole fan can be the
 design run; if the rise has stopped (under 3.5 mN per blade), about six blades would do.
 
+## Checks on trust, started 2026-12-21 evening: predictions (written before the runs)
+
+The operator asked what should be double-checked, and pointed out that the pace of swinging cannot be a
+fixed input: "swing rate per second is not really something we can establish or use as an assumption ...
+since that changes depending on amount of blades, shape/design, weights, sizes".
+
+1. **Three stacked blades with every step converged** (`inc_stack3_p12_i150`, the cap raised from 60 to
+   150 inner iterations). *Prediction:* within 1 % of the earlier run (60.5 mN, 7.81 mN, 36.8 mW), as the
+   one-blade check found.
+2. **One blade at one and a half times the pace** (`inc_h2.0_f3`, three swings a second in place of two,
+   same angle, the time step shortened to keep 200 steps per swing). If the flow keeps its pattern when the
+   pace changes, forces go with the square of the pace and power with its cube, and then **one run of a
+   design gives its result at every pace**, and pace need not be assumed at all. *Prediction:* forward push
+   2.25 times the 2.10 mN (4.5 to 5.0 mN) and power 3.375 times the 11.4 mW (36.5 to 40.3 mW). Outside
+   those ranges, pace cannot be scaled out and has to be an input.
+3. **One blade swung about a point 100 mm below the pin** (`inc_h2.0_pivot100`), roughly where a wrist
+   would be if the hand holds the fan at the pin; same angle and pace. The whole blade then also travels,
+   not only turns. *Prediction from the strip formula:* the peak force across the face rises to 2.2–3.2
+   times (the formula gives 2.7); forward push to somewhere between 2 and 3.5 times. This run does not say
+   where the real pivot is; it says how much the answer depends on it.
+
 ## Still to do
 
 1. Three full cycles of the corrected case: done; see "Result: three cycles".
