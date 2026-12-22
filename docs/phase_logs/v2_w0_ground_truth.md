@@ -264,14 +264,15 @@ the loss is at the seams themselves and bending has to go into the simulation.
 
 Three clips filmed by the operator, kept in `spikes/2026-12-evening-facts/videos/` on the operator's
 machine (not in git: 46 MB). 1920 × 1080 at 30 frames a second, 4 to 6 seconds each, filmed from above and
-behind the swinging hand, looking down the arm towards the wind meter. Read by Claude from still frames;
-the operator has not yet said what each clip was meant to show.
+behind the swinging hand, looking down the arm towards the wind meter. Read by Claude from still frames.
+What each clip shows is as the operator stated on 2026-12-22, correcting Claude's first reading, which had
+taken the first clip for the small store fan and the third for that fan folded shut.
 
-| Clip | What is swung | Swings per second | How it was read |
+| Clip | What is swung | Down-and-ups per second | How it was read |
 |---|---|---|---|
-| `PXL_20261222_064805515.mp4` | Small store fan, open | about 2.6–2.8 | One swing takes 11–12 frames; the picture's main repeat is at 2.77 a second |
-| `PXL_20261222_064834514.mp4` | Large store fan, open | about 2.7–2.9 | One swing takes 10–11 frames |
-| `PXL_20261222_065001976.mp4` | Small store fan, **folded shut** | about 5 | One swing takes 6 frames. At 30 frames a second this is coarse |
+| `PXL_20261222_064805515.mp4` | **The printed flat fan,** open | about 2.6–2.8 | One down-and-up takes 11–12 frames; the picture's main repeat is at 2.77 a second |
+| `PXL_20261222_064834514.mp4` | Large store fan, open | about 2.7–2.9 | One down-and-up takes 10–11 frames |
+| `PXL_20261222_065001976.mp4` | **Two blades of the printed flat fan** | about 5 | One down-and-up takes 6 frames. At 30 frames a second this is coarse |
 
 What the frames show, without numbers:
 
@@ -282,16 +283,17 @@ What the frames show, without numbers:
   point is well below the pin, at the wrist, the elbow or both.
 - **The swing is large:** from the fan lying about level to standing steeply up. The angle cannot be
   measured from this viewpoint.
-- **Pace depends on what is swung,** as the operator said: the same fan folded shut is swung about twice
-  as fast as open.
+- **Pace depends on what is swung,** as the operator said: two blades of the printed fan are swung about
+  twice as fast as the whole fan. The whole printed fan and the large store fan are swung at about the
+  same pace.
 
-Against what every simulation so far assumed (2 swings a second, 40° each way, turning about the pin):
+Against what every simulation so far assumed (2 down-and-ups a second, 40° each way, turning about the pin):
 the real pace is about a third to a half higher, and the turning point is not at the pin. Both make the
 real blade move faster than the simulated one. This is in line with test T1's own note that the meter
 read more than the assumed stroke could give.
 
 **Not yet known:** the swing angle in degrees, where the turning point is, the time of the down half
-against the up half (needs slow motion), and the same for the printed flat fan. A clip from the **side**
+against the up half (needs slow motion), and the small store fan (not filmed). A clip from the **side**
 (phone propped level with the hand, at right angles to the swing, elbow to fan tip in view, a ruler
 beside the arm), in slow motion if the phone has it, would give all four.
 
