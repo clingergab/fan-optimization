@@ -1,0 +1,69 @@
+% Shared by every incompressible unsteady case (ADR-0015). Included by the case templates; rendered by
+% src/fanopt/cfd/configs.py. Values in double braces are checked there.
+
+% --- solver: incompressible (row S1). The turbulence setting is the caller's (row S5 is not decided) ---
+SOLVER= INC_NAVIER_STOKES
+KIND_TURB_MODEL= {{ turbulence_model }}
+MATH_PROBLEM= DIRECT
+RESTART_SOL= NO
+
+% --- time (row S4): {{ steps_per_cycle }} steps to each down-and-up ---
+TIME_DOMAIN= YES
+TIME_MARCHING= DUAL_TIME_STEPPING-2ND_ORDER
+TIME_STEP= {{ time_step_s }}
+MAX_TIME= {{ max_time_s }}
+TIME_ITER= {{ time_iterations }}
+INNER_ITER= {{ inner_iteration_cap }}
+
+% --- each time step must bring the pressure residual down by {{ residual_drop_orders }} orders (row S3) ---
+CONV_FIELD= REL_RMS_PRESSURE
+CONV_RESIDUAL_MINVAL= -{{ residual_drop_orders }}
+CONV_STARTITER= {{ convergence_start_iteration }}
+
+% --- air at rest, in physical units (rows S1 and S2). Every reference scale is 1 and REF_AREA= 2
+% makes the reference force 0.5 * 1 * 1 * 2 = 1 N: CFx, CFy, CFz read in newtons and CMx, CMy, CMz
+% in newton-metres ---
+INC_DENSITY_MODEL= CONSTANT
+INC_ENERGY_EQUATION= NO
+INC_DENSITY_INIT= {{ air_density_kg_m3 }}
+INC_VELOCITY_INIT= ( 0.0, 0.0, 0.0 )
+INC_NONDIM= REFERENCE_VALUES
+INC_DENSITY_REF= 1.0
+INC_VELOCITY_REF= 1.0
+INC_TEMPERATURE_REF= 1.0
+VISCOSITY_MODEL= CONSTANT_VISCOSITY
+MU_CONSTANT= {{ air_viscosity_pa_s }}
+REF_AREA= 2.0
+REF_LENGTH= 1.0
+
+% --- boundaries ---
+MARKER_HEATFLUX= ( {{ wall_marker }}, 0.0 )
+MARKER_FAR= ( {{ farfield_marker }} )
+MARKER_MONITORING= ( {{ wall_marker }} )
+MARKER_PLOTTING= ( {{ wall_marker }} )
+
+% --- files (row S20): forces and moments at every step in history.csv; the pressure on the wall
+% every {{ surface_output_every_steps }} steps in surface_flow_<step>.csv ---
+MESH_FILENAME= {{ mesh_filename }}
+MESH_FORMAT= SU2
+TABULAR_FORMAT= CSV
+CONV_FILENAME= history
+SURFACE_FILENAME= surface_flow
+HISTORY_OUTPUT= ( ITER, RMS_RES, REL_RMS_RES, AERO_COEFF )
+OUTPUT_FILES= ( SURFACE_CSV )
+OUTPUT_WRT_FREQ= ( {{ surface_output_every_steps }} )
+VOLUME_OUTPUT= ( COORDINATES, SOLUTION )
+SCREEN_WRT_FREQ_INNER= 1000
+SCREEN_WRT_FREQ_TIME= 1
+
+% --- numerics ---
+NUM_METHOD_GRAD= WEIGHTED_LEAST_SQUARES
+CFL_NUMBER= 50.0
+CONV_NUM_METHOD_FLOW= FDS
+MUSCL_FLOW= YES
+SLOPE_LIMITER_FLOW= NONE
+TIME_DISCRE_FLOW= EULER_IMPLICIT
+LINEAR_SOLVER= FGMRES
+LINEAR_SOLVER_PREC= ILU
+LINEAR_SOLVER_ERROR= 1E-4
+LINEAR_SOLVER_ITER= 10
