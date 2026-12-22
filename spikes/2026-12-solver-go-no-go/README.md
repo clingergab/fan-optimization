@@ -491,6 +491,31 @@ since that changes depending on amount of blades, shape/design, weights, sizes".
    times (the formula gives 2.7); forward push to somewhere between 2 and 3.5 times. This run does not say
    where the real pivot is; it says how much the answer depends on it.
 
+## Result: pace scales out; the turning point does not (2026-12-22)
+
+Checks 2 and 3 of the list above. One flat blade, second down-and-up, same mesh.
+
+| | Baseline (2 a second, about the pin) | 3 a second, about the pin | 2 a second, about a point 100 mm below the pin |
+|---|---|---|---|
+| Peak force across the face | 17.20 mN | 38.68 mN (**2.249 times**) | 41.45 mN (2.41 times) |
+| Forward push | 2.098 mN | 4.734 mN (**2.257 times**) | 4.245 mN (2.02 times) |
+| Power into the air | 11.38 mW | 38.39 mW (**3.374 times**) | 42.27 mW (3.71 times) |
+| Forward push per unit of power | 0.184 mN/mW | 0.123 | 0.100 |
+
+- **Pace: the prediction held to a third of a percent.** At one and a half times the pace, forces are 2.25
+  times and power 3.375 times, which is the square and the cube. So one run of a design gives its forces
+  and power at any pace by arithmetic, and **pace need not be assumed**. (Checked on one flat blade, at one
+  step up in pace. The push per unit of power falls as pace rises, in exact proportion: it is not a
+  property of the shape alone, so designs can only be compared at a stated pace or a stated effort.)
+- **The turning point: inside the predicted ranges, and it matters a great deal.** Moving it 100 mm below
+  the pin doubles the push and nearly quadruples the power, so the push per unit of power almost halves.
+  The strip formula's 2.7 for the peak force was 12 % high. The real turning point (the operator's videos
+  show the hand travelling, so it is well below the pin) therefore has to be known before any comparison
+  of designs means much. It may also change which shapes are best, which this run cannot say.
+- Power for the moved turning point is taken about that point: the solver reports the turning moment about
+  the pin, which travels with the blade (read from SU2's source), and the force across the face times
+  100 mm is added.
+
 ## A build of the solver that uses several processor cores (2026-12-21)
 
 Every run above used a downloaded SU2 program that runs on one core, and (found today) is built for Intel

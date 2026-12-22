@@ -3,8 +3,8 @@
 **Status:** Proposed (2026-12-21; revised 2026-12-22). Not accepted. The operator read the first text and
 said "otherwise im ok with the ADR", after asking whether "one swing" should mean one stroke. The text was
 then changed (the units of the Terms section, results per stroke in S21, and S19), so under `CLAUDE.md`
-§7.2 it is not accepted until the operator says so of this text. Rows S13 and S14 may still change when
-the spike's pace and pivot checks are in.
+§7.2 it is not accepted until the operator says so of this text. Rows S13a and S14 were added or rewritten on 2026-12-22 from the spike's pace and
+turning-point checks.
 **Supersedes:** none. (ADR-0006, an earlier proposal on the same subject, was rejected on 2026-12-18 "in
 favour of the simulation ADR to come"; this is that ADR.)
 **Related:** `docs/direction.md` rows E1, E3, E5, E6, B2, B5, B6, B7, C3;
@@ -82,7 +82,8 @@ on them as if they were (`CLAUDE.md` §7.2).
 | S11 | Whether the design run is the whole fan, or a few blades standing for it | Open. See "Open" |
 | S12 | **Simulation is 3D.** A 2D run is used only as a solver check against a published experiment and is labelled as such. (The operator, 2026-12-19: "we dont want to rely on data built in 2D".) | Decided |
 | S13 | The blade is swung as a rigid body about one axis, with the axis position, the swing angle and the pace given as inputs to every run and stored with its result | Decided |
-| S14 | Where that axis is on a real arm, the real swing angle and pace, and whether the down stroke is faster than the up stroke | Open (rows B3 and B7; waits on the stroke video, evening test T1) |
+| S13a | **Pace is not assumed.** Forces go with the square of the pace and power with its cube (the spike: 2.25 and 3.37 times at one and a half times the pace, as predicted), so a design is run at one pace and its forces and power are worked out for any other. Designs are therefore compared at a stated effort or a stated pace, never by a bare ratio of push to power, which changes with pace. Which of the two is the objective ADR's choice (row B5). (The operator, 2026-12-21: "swing rate per second is not really something we can establish or use as an assumption".) | Decided |
+| S14 | Where the turning axis is on a real arm, the real swing angle, and whether the down stroke is faster than the up stroke. **These cannot be scaled out:** moving the axis 100 mm below the pin doubled the push and nearly quadrupled the power in the spike. The operator's first videos show the hand travelling, so the axis is well below the pin; they do not give its position or the angle | Open (rows B3 and B7; waits on a side-on video, evening test T1). Until it is known, runs are made at more than one axis position and reported as such |
 | S15 | **The simulated blades are rigid and stay exactly where they are placed.** So the simulation is **not used to judge whether seams stay closed or whether blades hold their spread**: on 2026-12-21, tape on three printed blades was worth about a quarter of the wind reading, and the simulation showed no difference. Those are judged on printed parts. Nor is it used to price a gap of a millimetre or two between faces: a run with 1.5 mm gaps showed no difference from closed faces, on a mesh too coarse in the gap to be believed | Decided (as a limit on use) |
 | S16 | Whether bending has to be added to the simulation | Open. See "Open" |
 
@@ -122,6 +123,8 @@ All of it is recorded in `spikes/2026-12-solver-go-no-go/README.md`; the summary
 | A mesh with three times the cells, every step converged, changes forces and power by about 5 % (S8) | Simulation | Same |
 | Three blades give 3.76 times the forward push of one (S10) | Simulation; and a hand **measurement** in the same direction: three taped blades read 2.6 m/s against 0.4 m/s for one | Spike README; ground-truth log section 6 |
 | The first down-and-up differs from the later ones (S6) | Simulation, twelve in a row | Spike README, air speed ahead of the tip, by cycle |
+| Forces go with the square of the pace and power with its cube (S13a) | Simulation, one flat blade at two paces: 2.249, 2.257 and 3.374 times against 2.25, 2.25 and 3.375 predicted | Spike README, "pace scales out" |
+| The turning axis changes the result several times over (S14) | Simulation, one flat blade, axis at the pin and 100 mm below it | Same |
 | Tape matters on real blades and not in the simulation (S15) | **Measurement**, hand-swung, at least two readings per case | Ground-truth log section 6 |
 | A shape that is not flat gives a clearly different result, larger than the mesh error: with the last 70 mm of the blade tilted 20°, the two strokes give 1.25 and 2.59 mN of forward push where the flat blade gives 2.10 and 2.09; push and power over a down-and-up both fall 8–9 % (S8) | Simulation, one shape | Spike README, "A blade with a bent tip" |
 | Cost of one design: about 1 hour for one blade (187,000 cells, two down-and-ups) with the machine to itself; six blades (480,000 cells) 7.1 hours with two or three runs sharing the machine | Simulation timing on a MacBook Pro M3. Rough: runs shared the machine | Spike README |

@@ -21,6 +21,8 @@ face averages to zero; the force follows speed and is within about 2× of a hand
 | A blade among neighbours pushes about 50 % more air per unit of area than a blade alone, so a single blade cannot stand in for a fan | Three blades: 3.76 times the forward push of one |
 | The result per blade keeps rising with the number of blades, so a few blades do not stand for a fan either | Forward push per blade: 2.10 mN alone, 2.60 in three, 3.34 in six |
 | A 1.5 mm gap between the faces of stacked blades makes no difference the simulation can resolve. The mesh in the gap is too coarse for that to mean the gap is free | 7.94 against 7.81 mN |
+| Pace scales out: forces go with its square and power with its cube, so pace need not be assumed | One blade at 3 a second against 2: 2.257 and 3.374 times, against 2.25 and 3.375 predicted |
+| Where the fan turns about matters several times over | Turning point 100 mm below the pin: 2.0 times the push, 3.7 times the power |
 | At the same spread, sealing slots gives more push than leaving them open | 10.16 against 9.03 mN with slots up to 10 mm |
 | Forces and power cost about two cycles (about an hour for one blade). Air speed 80 mm ahead costs about ten cycles; further out is not settled by then | Twelve-cycle run with a fine mesh ahead of the tip |
 | The simulation tells a different shape apart by far more than its mesh error | A blade with a bent tip: the two strokes give 1.25 and 2.59 mN of forward push against 2.10 and 2.09 for the flat blade |
