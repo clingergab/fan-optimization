@@ -19,11 +19,13 @@ face averages to zero; the force follows speed and is within about 2× of a hand
 | On the real flat-blade outline the cycles repeat, the force is drag-like, and it is within the 2× criterion | Peak 17 mN, repeating to 0.1 %; effective drag coefficient 2.6 |
 | The result does not depend on the time step; it depends on the mesh by about 5 % | Half step: 0.1 %. 543,000 against 187,000 cells: −4.7 %, with every step converged |
 | A blade among neighbours pushes about 50 % more air per unit of area than a blade alone, so a single blade cannot stand in for a fan | Three blades: 3.76 times the forward push of one |
-| The result per blade keeps rising with the number of blades, so a few blades do not stand for a fan either | Forward push per blade: 2.10 mN alone, 2.60 in three, 3.34 in six |
+| The result per blade keeps rising with the number of blades, so a few blades do not stand for a fan either | Forward push per blade: 2.10 mN alone, 2.60 in three, 3.34 in six, 3.44 in twelve (levelling off by six). Power per blade falls from 12.6 mW in six to 9.3 in twelve, because the outer blades of a wide spread move little air |
 | A 1.5 mm gap between the faces of stacked blades makes no difference the simulation can resolve. The mesh in the gap is too coarse for that to mean the gap is free | 7.94 against 7.81 mN |
+| Pace scales out: forces go with its square and power with its cube, so pace need not be assumed | One blade at 3 a second against 2: 2.257 and 3.374 times, against 2.25 and 3.375 predicted |
+| Where the fan turns about matters several times over | Turning point 100 mm below the pin: 2.0 times the push, 3.7 times the power |
 | At the same spread, sealing slots gives more push than leaving them open | 10.16 against 9.03 mN with slots up to 10 mm |
 | Forces and power cost about two cycles (about an hour for one blade). Air speed 80 mm ahead costs about ten cycles; further out is not settled by then | Twelve-cycle run with a fine mesh ahead of the tip |
-| The simulation tells a different shape apart by far more than its mesh error | A blade with a bent tip: the two strokes give 1.25 and 2.59 mN of forward push against 2.10 and 2.09 for the flat blade |
+| The simulation tells a different shape apart by far more than its mesh error | A blade with a bent tip: one stroke gives 3.91 mN of forward push and the return stroke −0.06 mN, against 2.10 on each for the flat blade (first written as 1.25 and 2.59, which were halves of the time and not strokes; corrected 2026-12-22) |
 | First comparison with printed blades: agrees on one blade against three; disagrees on tape, which is worth a quarter on real blades and nothing on rigid simulated ones | `v2_w0_ground_truth.md`, section 6 |
 
 **Caution (the operator, 2026-12-21).** Spreading three blades wider gave more push even with open slots,
@@ -42,6 +44,6 @@ known-answer test (`CLAUDE.md` §5.5); and whether bending has to be in the simu
 ## Not done
 
 - One non-flat shape was run (a bent tip). No cup or curve was.
-- A whole fan of twelve was not run; six blades were.
+- Twelve stacked flat blades were run, turning about the pin; not about a point below it.
 - Fan 00 in both orientations was dropped with fan 00 (`docs/roadmap.md`, 2026-12-20).
 - Nothing was compared with a measurement of effort.

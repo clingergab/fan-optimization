@@ -16,10 +16,11 @@ no go or no-go is declared yet. Nothing here changes `src/`, `configs/` or `test
 direction from a blade's base to its tip (ADR-0014 row B2). The force along the blade's length is
 therefore reported below as well. The criteria have not been rewritten.
 
-**A word used two ways (added 2026-12-21).** In these notes "cycle" means **one swing**: one down stroke
-followed by one up stroke, which is how the solver counts. The operator's "swing cycle" is different:
-"multiple, continuous, up and down swinging over some length of time". Every run here is continuous
-swinging (two to twelve swings in a row), and results are read from the second swing onwards.
+**Words for the motion (added 2026-12-21, corrected 2026-12-22).** A *stroke* is one movement, down or
+up. In these notes "cycle" means **one down stroke followed by one up stroke**, which is how the solver
+counts. The operator's "swing cycle" is different: "multiple, continuous, up and down swinging over some
+length of time". Every run here is continuous swinging (two to twelve down-and-ups in a row), and results
+are read from the second one onwards.
 
 ## Prediction (written before the first corrected run)
 
@@ -399,14 +400,21 @@ strokes stop being equal, by more than the 5 % mesh error.
 | Second cycle | Flat | Bent tip |
 |---|---|---|
 | Peak force across the face, each stroke | 17.1 and 17.2 mN | 16.3 and 15.3 mN |
-| Forward push, first half-cycle and second | 2.10 and 2.09 mN | **1.25 and 2.59 mN** |
+| Forward push, stroke towards the side the tip is bent away from, and the return stroke | 2.10 and 2.10 mN | **3.91 and −0.06 mN** |
+| Power into the air, the same two strokes | 11.4 and 11.4 mW | 10.6 and 10.2 mW |
 | Forward push over the cycle | 2.10 mN | 1.92 mN (−8 %) |
 | Power into the air | 11.4 mW | 10.4 mW (−9 %) |
 | Forward push per unit of power | 0.184 mN/mW | 0.185 mN/mW |
 | Average sideways force over the cycle | 0.00 mN | −0.43 mN |
 
-- **The simulation tells shapes apart.** One stroke pushes twice as much air forward as the other, a
-  difference twenty times the mesh error.
+- **The simulation tells shapes apart.** With the bent tip, **all of the forward push comes from one
+  stroke**: the one in which the tip trails, leaning back from the direction of motion. The return
+  stroke, with the tip leaning into the motion, gives none. Both strokes cost about the same effort.
+- **Correction (2026-12-22).** This section first gave "1.25 and 2.59 mN" as the two strokes. Those were
+  the first and second halves of the *time*, and each half of the time holds half of one stroke and half
+  of the other. Split by the direction the blade is moving, the same run gives 3.91 and −0.06 mN. The
+  totals (1.92 mN, 10.4 mW) are unchanged. Found when the one-piece spike's results reader was checked
+  against this run.
 - **This particular bend buys nothing:** a little less push for a little less effort, in the same
   proportion. It also shortens the blade as seen from the front by 4 mm, which is part of the loss.
 - It says nothing about cups or curves in general. One shape was run.
@@ -469,6 +477,36 @@ three to six: between 3.6 and 4.2 mN per blade (43 to 50 mN in all), and 0.29 to
 If it lands above that range the edge effect is stronger than thought and only a whole fan can be the
 design run; if the rise has stopped (under 3.5 mN per blade), about six blades would do.
 
+## Result: twelve blades stacked (2026-12-22)
+
+Run `g_blade/inc_stack12_p12_h2.0`: 834,134 cells, two down-and-ups, 12.6 hours on one core with other
+runs sharing the machine. 34 % of the second down-and-up's steps stopped at the 60-iteration cap.
+
+| Second down-and-up | One | Three | Six | Twelve |
+|---|---|---|---|---|
+| Area seen from the front | 69.4 cm² | 171.1 | 323.7 | 628.8 |
+| Forward push | 2.10 mN | 7.81 | 20.06 | 41.29 |
+| Power into the air | 11.4 mW | 36.8 | 75.5 | 111.8 |
+| Forward push per blade | 2.10 mN | 2.60 | 3.34 | 3.44 |
+| Forward push per unit of area | 0.030 mN/cm² | 0.046 | 0.062 | 0.066 |
+| Power per blade | 11.4 mW | 12.3 | 12.6 | 9.3 |
+| Forward push per unit of power | 0.184 mN/mW | 0.212 | 0.266 | 0.369 |
+
+**Against the prediction** (3.6 to 4.2 mN per blade; 0.29 to 0.33 mN per mW): the push per blade came in
+**below** the range, at 3.44, and the push per unit of power **above** it, at 0.369. Both misses have the
+same cause, which the prediction left out:
+
+- **The push per blade and per unit of area has levelled off** between six and twelve blades (3.34 to
+  3.44). The gain from neighbours is mostly had by six.
+- **The effort per blade fell,** from 12.6 to 9.3 mW. At a 132° spread the outer blades point far off the
+  centre line and so lie nearly along the axis the fan turns about; they sweep through little air and
+  cost little. That is geometry of the spread, not a further gain from neighbours.
+- So by the rule written beforehand ("under 3.5 mN per blade, about six blades would do"), six blades
+  stand for the *push per blade* of a fan. They do not stand for its *effort*, which depends on how wide
+  the whole fan is spread. A design's effort has to come from a run of the whole spread.
+- With the turning point below the pin (which is how a hand swings) the outer blades travel more, so this
+  effect is probably smaller there. Not run.
+
 ## Checks on trust, started 2026-12-21 evening: predictions (written before the runs)
 
 The operator asked what should be double-checked, and pointed out that the pace of swinging cannot be a
@@ -489,6 +527,31 @@ since that changes depending on amount of blades, shape/design, weights, sizes".
    not only turns. *Prediction from the strip formula:* the peak force across the face rises to 2.2–3.2
    times (the formula gives 2.7); forward push to somewhere between 2 and 3.5 times. This run does not say
    where the real pivot is; it says how much the answer depends on it.
+
+## Result: pace scales out; the turning point does not (2026-12-22)
+
+Checks 2 and 3 of the list above. One flat blade, second down-and-up, same mesh.
+
+| | Baseline (2 a second, about the pin) | 3 a second, about the pin | 2 a second, about a point 100 mm below the pin |
+|---|---|---|---|
+| Peak force across the face | 17.20 mN | 38.68 mN (**2.249 times**) | 41.45 mN (2.41 times) |
+| Forward push | 2.098 mN | 4.734 mN (**2.257 times**) | 4.245 mN (2.02 times) |
+| Power into the air | 11.38 mW | 38.39 mW (**3.374 times**) | 42.27 mW (3.71 times) |
+| Forward push per unit of power | 0.184 mN/mW | 0.123 | 0.100 |
+
+- **Pace: the prediction held to a third of a percent.** At one and a half times the pace, forces are 2.25
+  times and power 3.375 times, which is the square and the cube. So one run of a design gives its forces
+  and power at any pace by arithmetic, and **pace need not be assumed**. (Checked on one flat blade, at one
+  step up in pace. The push per unit of power falls as pace rises, in exact proportion: it is not a
+  property of the shape alone, so designs can only be compared at a stated pace or a stated effort.)
+- **The turning point: inside the predicted ranges, and it matters a great deal.** Moving it 100 mm below
+  the pin doubles the push and nearly quadruples the power, so the push per unit of power almost halves.
+  The strip formula's 2.7 for the peak force was 12 % high. The real turning point (the operator's videos
+  show the hand travelling, so it is well below the pin) therefore has to be known before any comparison
+  of designs means much. It may also change which shapes are best, which this run cannot say.
+- Power for the moved turning point is taken about that point: the solver reports the turning moment about
+  the pin, which travels with the blade (read from SU2's source), and the force across the face times
+  100 mm is added.
 
 ## A build of the solver that uses several processor cores (2026-12-21)
 

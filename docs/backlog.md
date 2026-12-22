@@ -52,10 +52,12 @@ with downward motion (meaning downward motion takes more effort) while reducing 
 could result in overall more wind and less overall effort over a cycle of continuous up/down swinging".
 A hypothesis of the operator's, in line with row B3 (working assumption). Tested by evening test T2 and
 its added wind steps. From the simulation, as an indication only: a blade's shape can move work from one
-stroke to the other (a bent tip gave 1.25 mN of forward push on one stroke and 2.59 mN on the other).
+stroke to the other (a bent tip gave 3.91 mN of forward push on one stroke and none on the other, for about the same effort on each; corrected 2026-12-22 from figures that had split the time in halves and not the strokes).
 
 **The operator's definition of a swing cycle (2026-12-21):** "multiple, continuous, up and down swinging
-over some length of time". Consistent with row B1. A single down stroke and up stroke is "one swing".
+over some length of time". Consistent with row B1. A stroke is one movement, down or up; a down stroke
+followed by an up stroke is "a down-and-up". "Swing" is not used as a unit (the operator, 2026-12-22:
+"not sure if one swing should instead mean 'one stroke, either downwards, or upwards'").
 
 ## 2. For the simulation decision
 

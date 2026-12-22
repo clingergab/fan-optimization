@@ -74,7 +74,7 @@ must be weighted by direction.
    - (a) normal swinging, both strokes at 80–90 % effort;
    - (b) **down only:** each down stroke at 80–90 % effort, each return up slow and gentle;
    - (c) **up only:** each up stroke at 80–90 % effort, each return down slow and gentle.
-   Count the swings in each ten seconds (or film it), because (b) and (c) will have fewer hard strokes
+   Count the strokes in each ten seconds (or film it), because (b) and (c) will have fewer hard strokes
    than (a). Say which of (b) and (c) tired the arm more.
    What it cannot show: the meter does not know which way the air is going, and a slow return still moves
    some air. So it compares the strokes; it does not measure either exactly.
