@@ -506,6 +506,31 @@ need a quarter of the time step to converge and to give its answer. The fan runs
 push and power over the second down-and-up within 2 % of the 200-step run (91.9 mN, 454.9 mW); peak force
 within 3 %.
 
+**Time-step check, result (2026-12-22).** Flat fan, 4 mm cells, 400 steps a down-and-up against 200:
+forward push 91.84 against 91.91 mN (−0.07 %), power 454.8 against 454.9 mW (−0.02 %), peak force 572.0
+against 572.1 mN. **The prediction (within 2 %) held with room to spare.** For a whole fan at this stroke,
+200 steps a down-and-up is enough; the 2D plate's need for a smaller step does not carry over.
+
+### Second set: a stroke nearer the operator's (prediction written 2026-12-22, before the runs)
+
+The stroke videos (`docs/phase_logs/v2_stroke_tracking.md`) give, as a reading and not a measurement, a
+swing of about 65° each way with equal time down and up, about a line near the hand, centred about 20°
+above level. In these runs the whole mesh turns with the fan, so where the swing is centred changes
+nothing in the flow, only which room direction is called forward; push is reported both along the
+mid-swing direction and along level, 20° below it. Runs: `flat` and `tip_hook30` at 4 mm cells, 65° each
+way, two a second (scaled afterwards), the turning line at the pin and 50 mm below it, since its place
+was not measurable (`runs/*_amp65_axis{0,50}`).
+
+**Claude's predictions:**
+1. Flat fan: the two strokes equal within 3 % on push and power, at both positions of the line.
+2. `tip_hook30` stays lopsided: the strong stroke's push at least twice the weak stroke's (it was 3.1
+   times at 40° and 100 mm). Its power on the two strokes within 10 % of each other.
+3. Over the whole down-and-up, `tip_hook30`'s push at equal power is within 10 % of flat, and not above
+   it.
+4. Moving the line from the pin to 50 mm below raises push by 1.3 to 1.8 times and power by 1.5 to 2.5
+   times, for both shapes.
+5. Every run passes the convergence check at 200 steps; if one does not, it is rerun at 400.
+
 **What this does and does not mean**
 
 - It does **not** mean shape is worthless. With an even stroke and both strokes counted alike, moving push
