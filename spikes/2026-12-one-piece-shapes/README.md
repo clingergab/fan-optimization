@@ -531,6 +531,42 @@ was not measurable (`runs/*_amp65_axis{0,50}`).
    times, for both shapes.
 5. Every run passes the convergence check at 200 steps; if one does not, it is rerun at 400.
 
+**Second set, result (2026-12-22).** Four runs, 4 mm cells, 65° each way, two a second, second
+down-and-up; every run passed the convergence check with no step at the cap.
+
+| Run | Push along mid-swing: down, up, both (mN) | Power: down, up, both (mW) | Push along level: down, up, both (mN) |
+|---|---|---|---|
+| `flat`, line at the pin | 91.4, 90.6, 91.0 | 397, 405, 401 | 165.6, 3.6, 84.6 |
+| `tip_hook30`, line at the pin | 124.2, 54.2, 89.2 | 393, 435, 414 | 191.9, −35.6, 78.1 |
+| `flat`, line 50 mm below | 136.9, 137.2, 137.1 | 913, 925, 919 | 257.3, −1.4, 127.9 |
+| `tip_hook30`, line 50 mm below | 190.9, 74.3, 132.6 | 900, 966, 933 | 299.7, −67.7, 116.0 |
+
+"Along level" takes the swing to be centred 20° above level, as the videos read, and counts push in the
+level direction; it is the same runs, projected differently.
+
+| Prediction | Result |
+|---|---|
+| 1. Flat: strokes equal within 3 % | **Held** (push within 1 %, power within 2 %) |
+| 2. Hooked tip: strong stroke at least twice the weak; power within 10 % | Push **held** (2.3 and 2.6 times). Power **held** with the line 50 mm below (7 %) and **missed by a hair** at the pin (10.6 %) |
+| 3. Hooked tip not above flat at equal power, within 10 % | **Held** (−4 % at both positions) |
+| 4. Line 50 mm lower: push 1.3 to 1.8 times, power 1.5 to 2.5 times | **Held** (1.51 and 2.29 for flat) |
+| 5. All pass the convergence check | **Held** |
+
+**What it adds**
+
+1. The first set's findings carry over to a swing nearer the operator's: shape moves push between the
+   strokes and does not raise the total.
+2. **New: where the swing is centred decides which stroke sends air forward.** With the swing centred
+   20° above level, a *flat* fan already puts nearly all of its level push on the down stroke (165.6
+   against 3.6 mN), because the down stroke throws air forward and down and the up stroke forward and up.
+   The operator measured the down stroke the stronger with the printed flat fan (2.4 against 2.0 m/s,
+   `v2_w0_ground_truth.md` section 9); this is in the same direction, though far larger than the meter
+   shows. The 20° is a reading with a wide bracket, and this result leans on it directly: at 0° the
+   strokes are equal, so treat the size as unknown and the direction as likely.
+3. Push at equal power does not depend on the place of the line by much here (flat: 0.167 against
+   0.144 mN per mW^(2/3) in these units), but the effort to hold a pace does: 2.3 times for 50 mm. Where
+   the hand turns the fan matters more to effort than any shape tried.
+
 **What this does and does not mean**
 
 - It does **not** mean shape is worthless. With an even stroke and both strokes counted alike, moving push

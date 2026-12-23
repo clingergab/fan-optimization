@@ -39,6 +39,18 @@ the pin, two down-and-ups a second; 4 mm cells; second down-and-up. Predictions 
 - Not known: whether an uneven stroke changes which shape is best; anything about shapes outside this
   set.
 
+## Second set: a swing nearer the operator's (2026-12-22)
+
+Flat fan and hooked tip at 65° each way, the turning line at the pin and 50 mm below it (the stroke
+videos' reading, `v2_stroke_tracking.md`). Predictions written first; all but one held, that one by a hair.
+
+| Finding | Evidence |
+|---|---|
+| The first set's findings carry over | Hooked tip: 124 against 54 mN on the two strokes; 4 % below flat at equal power |
+| 200 steps a down-and-up is enough for a whole fan | Flat fan at 400 steps: push and power within 0.1 % |
+| The place of the turning line sets the effort | 50 mm lower: push 1.5 times, power 2.3 times |
+| Where the swing is centred decides which stroke sends air forward | Centred 20° above level, the flat fan's push along level is 166 mN on the down stroke and 4 on the up stroke. Leans on the 20°, which is a reading with a wide bracket |
+
 ## Next
 
 - Simulate an uneven stroke (fast down, slow up), once the solver can be given one.
