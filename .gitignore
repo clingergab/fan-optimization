@@ -80,3 +80,5 @@ print_ready/
 
 # The operator's test videos stay on the operator's machine (large; recorded in the phase log by name)
 spikes/2026-12-evening-facts/videos/
+spikes/measurements/
+spikes/stroke_videos/
