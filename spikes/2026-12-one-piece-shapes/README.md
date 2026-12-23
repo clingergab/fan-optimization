@@ -499,6 +499,13 @@ fast one. Push is compared at equal power.
   stroke. SU2's built-in swing is an even sine only, so this needs a way to give it another motion,
   which has not been looked into yet.
 
+**Time-step check (prediction written 2026-12-22, before the run).** The 2D plate check turned out to
+need a quarter of the time step to converge and to give its answer. The fan runs here all converged at
+200 steps a down-and-up, but the time step itself was never varied on a whole fan. So: the flat fan at
+4 mm cells again with 400 steps a down-and-up (`runs/flat_h4.0_axis100_steps400`). **Claude's prediction:**
+push and power over the second down-and-up within 2 % of the 200-step run (91.9 mN, 454.9 mW); peak force
+within 3 %.
+
 **What this does and does not mean**
 
 - It does **not** mean shape is worthless. With an even stroke and both strokes counted alike, moving push
