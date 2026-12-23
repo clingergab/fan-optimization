@@ -350,6 +350,44 @@ differs between the two sets of clips by a fifth, which bears out row S13a: pace
 **Still to do:** track the tip mark frame by frame for the swing angle against time and for how the time
 divides between down and up; then give the solver that motion.
 
+## 9. Wind from the down stroke against the up stroke (2026-12-22, evening test T2 step 4)
+
+Protocol and the prediction written beforehand: `spikes/2026-12-evening-facts/README.md`, test T2 step 4.
+The meter in maximum mode, readings in m/s as the operator gave them. **State A:** single strokes, the
+meter's wheel still before each. **State B:** strokes in one direction with a quiet reset, the wheel still
+turning. Down is from a higher position to a lower one. Not recorded: how many strokes lie behind each
+maximum, and the distance to the meter (taken to be as in section 6).
+
+| | Down, A | Up, A | Down, B | Up, B | Continuous down-and-up, 10 s |
+|---|---|---|---|---|---|
+| Printed flat fan (taped) | 2.4 | 2.0 | 3.0 | 2.6 | 3.8 |
+| Large store fan | 2.7 | 2.6 | 3.8 | 3.6 | 4.8 |
+| Down ÷ up, printed | 1.20 | | 1.15 | | |
+| Down ÷ up, large store | 1.04 | | 1.06 | | |
+
+**Against the prediction** (down 10 to 30 % above up in state A; B above A in both directions with the
+same order):
+
+- Printed fan: **held** (down 20 % above up in A, 15 % in B).
+- Large store fan: **not held.** Down is 4 to 6 % above up, which is one step of the meter (0.1 m/s) and
+  so not told apart from equal.
+- B above A, same order: **held** for both fans.
+
+**What it shows, and how far**
+
+- The operator's hypothesis of 2026-12-21, that the down stroke is the stronger, holds for the printed
+  fan and is not shown for the large store fan. Each figure is one maximum, so this is a first reading.
+- The two fans differ. Why is not known. One candidate, by argument only: the printed fan is the heavier
+  to lift. The test would be the same readings with weight added to the store fan.
+- Continuous swinging reads well above either direction alone (3.8 against 3.0; 4.8 against 3.8): both
+  strokes add to the wind at the meter.
+- The meter reads low on a single stroke: state A is 20 to 30 % below state B for the same stroke.
+- For shape: if the reading goes roughly with the speed of the stroke, the printed fan's down stroke is
+  about 1.15 to 1.2 times as fast as its up stroke. The estimate in `v2_one_piece_shapes.md` (by argument)
+  has a lopsided shape starting to pay at about 1.3. So on this reading alone the gain from putting the
+  wind on the down stroke would be small. That leaves out what row B3 is about, that effort on the up
+  stroke may count for more, which this test does not measure.
+
 ## 5. Still to measure
 
 - Comfort, comparable across fans: swing time at 2 Hz until it hurts, and where the base presses on
