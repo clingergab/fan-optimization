@@ -84,6 +84,22 @@ followed by an up stroke is "a down-and-up". "Swing" is not used as a unit (the 
 - **GPUs** for learned models and the structure solver; the flow solver stays on processors unless a GPU
   solver passes the same checks. Source: P 83.
 
+### The stroke is not one fixed thing (the operator, 2026-12-22)
+
+"as we advance, different builds might lightly affect the swing and stroke, especially considering the
+idea to optimize the tail to fit my palm... what we are doing now is building a simulator we can trust so
+we need something constant to build on... so i guess we evaluate and determine the general stroke right
+now that we can build on, but maybe remember down the line that strokes could be different, dependeing on
+the fan, the direction its used, and so on".
+
+So: one general stroke is measured now and used as the constant for building and checking the simulator.
+It is not to be read as the stroke of every later fan. When a design changes what is held (the grip, the
+tail, the weight, the size) or how the fan is aimed, its stroke is a thing to re-measure, not to assume.
+ADR-0015 rows S13 and S13a already make the turning line, the angle and the pace inputs of a run, and row
+S14 (the real stroke) is open. First evidence that it varies: on 2026-12-22 the pace differed by a fifth
+between two sets of clips of the same fans, and the large store fan swung less far below level than the
+printed one (`docs/phase_logs/v2_w0_ground_truth.md`, section 8; by eye for the second).
+
 ## 3. For the structure (TO) decision
 
 Only the target is decided (row C1: least swing inertia and held weight). The limits, the model and what

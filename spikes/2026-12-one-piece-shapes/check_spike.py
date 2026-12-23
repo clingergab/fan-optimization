@@ -20,12 +20,12 @@ KNOWN = {
     "inc_h2.0": {
         "peak_force_across_face_N": 17.20e-3,
         "forward_push_N": 2.098e-3,
-        "power_W": 11.38e-3,
+        "power_W": 11.235e-3,
     },
     "inc_h2.0_pivot100": {
         "peak_force_across_face_N": 41.45e-3,
         "forward_push_N": 4.245e-3,
-        "power_W": 42.27e-3,
+        "power_W": 41.797e-3,
     },
 }
 RESULTS = []

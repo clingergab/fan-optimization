@@ -362,8 +362,13 @@ actually made at 3 a second (`inc_h2.0_f3`) gives 38.68, 4.734 and 38.39. Within
 
 **Things found while checking, for whoever reads the solver spike next:**
 
-1. Row k of `history.csv` is the state at time (k + 1) time steps, not k. Using k gives a power 1.3 %
-   low (11.23 mW in place of 11.38). The known numbers are reproduced only with k + 1.
+1. **Corrected 2026-12-22.** Row k of `history.csv` is the state at time k time steps. This reader first
+   used k + 1, because that reproduced the solver spike's power figures; those figures had been worked
+   out with the same one-step slip. SU2's source places the mesh for step k at k time steps
+   (`Rigid_Pitching`, `time_new = iter * deltaT`), and the wall position in a saved surface file confirms
+   it. Forces and forward push over a down-and-up do not change. Power falls by about 1 % (11.24 mW in
+   place of 11.38; 41.80 in place of 42.27), and the split between strokes shifts slightly. The table
+   above shows the reader's numbers as first validated; `check_spike.py` now holds the corrected ones.
 2. Those two saved runs fail row S3 as the reader applies it (30 % and 34 % of steps at their cap of 60),
    which the solver spike's README already says of its 60-iteration runs.
 3. **The bent-tip result reads differently by stroke.** The solver spike reports the bent blade's push
@@ -395,10 +400,117 @@ Printed check pieces will need a smaller radius or a smaller spread: at the full
 
 ## Results
 
-_(empty: no shape has been run)_
+### The first set at 4 mm cells (2026-12-22)
 
-When there are results, they are also recorded in a phase log under `docs/phase_logs/` (`CLAUDE.md`
-§7.5).
+Ten runs, one after another on five cores, 30 to 40 minutes each. Turning axis 100 mm below the pin, 40°
+each way, two down-and-ups a second; numbers from the second down-and-up. Every run passed the
+convergence check of ADR-0015 row S3 (no step stopped at the cap of 150). "Down" is the stroke in which
+the tip moves towards −z. Read with the corrected timing (row k at k time steps).
+
+| Shape | Forward push: down, up (mN) | Both (mN) | Power: down, up (mW) | Both (mW) | Push at the flat fan's power, against flat |
+|---|---|---|---|---|---|
+| `flat` | 91.9, 91.9 | 91.9 | 458, 452 | 454.9 | — |
+| `curl_up25` | **124.5**, 56.3 | 90.4 | 460, 461 | 460.5 | −2.4 % |
+| `curl_down25` | 54.4, **124.4** | 89.4 | 476, 445 | 460.4 | −3.5 % |
+| `tip_hook30` | **131.7**, 42.3 | 87.0 | 444, 473 | 458.3 | −5.8 % |
+| `cup25` | 80.5, 100.4 | 90.4 | 458, 448 | 453.0 | −1.4 % |
+| `twist25` | 91.0, 91.7 | 91.3 | 461, 445 | 453.0 | −0.3 % |
+| `pleats4` | 88.7, 93.7 | 91.2 | 459, 443 | 450.9 | −0.2 % |
+| `belly15` | 66.8, 107.4 | 87.1 | 477, 422 | 449.3 | −4.5 % |
+| `scoop` | 109.8, 73.1 | 91.5 | 457, 458 | 457.1 | −0.8 % |
+| `saddle_pleated` | 114.8, 62.7 | 88.7 | 432, 465 | 448.5 | −2.6 % |
+
+The last column scales each shape to the pace at which it takes the flat fan's power (forces go with the
+square of the pace, power with its cube), so it compares push at equal effort from the air.
+
+**What it shows**
+
+1. **Over a whole down-and-up, none of these shapes beats the flat fan.** Push and power over both strokes
+   stay within 6 % of flat for every shape, and at equal power every shape is level with flat or a little
+   below it. The mesh adds little to that: see the mesh check below.
+2. **What shape does is move the push from one stroke to the other.** The hooked tip puts 76 % of its
+   forward push on one stroke (131.7 against 42.3 mN), the even curl 69 %, the pleated saddle 65 %. The
+   stroke that pushes is the one in which the curled tip trails.
+3. **Effort does not follow the push.** The hooked tip's strong stroke gives three times the push of its
+   weak stroke for 6 % *less* power. So a shape can put the wind on one stroke without putting the effort
+   there.
+4. **Pleats and twist do nothing measurable** at these sizes (within 1 % of flat on everything).
+5. **The mirror pair is a check, and it shows the size of a start-up error.** `curl_down25` should be
+   `curl_up25` with the strokes swapped. The push is (124.5 and 56.3 against 124.4 and 54.4). The power is
+   not quite (460 and 461 against 476 and 445): the second down-and-up still remembers which way the
+   motion started. So differences of about 3 % between strokes, or between shapes, are not to be read as
+   real from two down-and-ups.
+
+**Against the predictions**
+
+| Prediction | Result |
+|---|---|
+| Claude: `tip_hook30` is the most lopsided between strokes | **Yes** |
+| Claude: no shape gives over 10 % more push than flat at equal power | **Yes**, and stronger: none gives more at all |
+| Claude: `pleats4` and `twist25` not told apart from flat | **Yes** |
+| Claude: `cup25` raises push and power together by 5 to 15 % | **No.** Both within 2 % of flat; the cup moves about 10 % of the push from one stroke to the other |
+| Claude: 4 mm within 10 % of 2 mm | **Yes**, by a wide margin: under 0.5 % on push and power over the down-and-up |
+| Tool-builder: flat fan's push 25 to 70 mN, power 0.2 to 0.4 W | **No**, both higher: 91.9 mN and 0.455 W |
+| Tool-builder: curl puts the push mostly on the down stroke, up stroke under half of it | **Yes** (56 against 125) |
+| Tool-builder: `tip_hook30`'s weak stroke near zero or negative | **No:** 42 mN. (A single bent blade about its pin gave nearly zero; the whole fan about a lower axis does not) |
+| Tool-builder: `belly15` favours the up stroke, less lopsided than the curl | **Yes** (107 against 67) |
+
+**The mesh check (flat fan, 2 mm cells against 4 mm; finished 2026-12-22)**
+
+| Flat fan | 4 mm cells (177,702) | 2 mm cells (829,638) |
+|---|---|---|
+| Forward push, both strokes | 91.91 mN | 91.94 mN (+0.04 %) |
+| Power, both strokes | 454.9 mW | 453.4 mW (−0.3 %) |
+| Peak force across the face | 572.1 mN | 584.4 mN (+2.1 %) |
+| Forward push, down and up | 91.9, 91.9 | 91.5, 92.3 |
+| Power, down and up | 458, 452 | 464, 443 |
+| Time on five cores | about 35 minutes | about 3.5 hours |
+
+- **Over a down-and-up the 4 mm mesh is as good as the 2 mm one** for push and power (under 0.5 %), at a
+  sixth of the time. This is on the flat fan only; a pleated or steeply curled shape may need more.
+- **Stroke by stroke the two meshes differ by 1 to 3 %,** the same size as the start-up effect seen in the
+  mirror pair. So the per-stroke numbers in the table above are good to about 3 %, and the differences
+  between strokes that matter here (tens of percent) are far outside that.
+
+**An estimate of an uneven stroke (argument, not a simulation)**
+
+What would these shapes be worth if one stroke were swung faster than the other? Estimated from the table
+above by scaling each stroke on its own: force with the square of that stroke's speed, power with its
+cube, each stroke weighted by the time it takes, and the shape turned so that its strong stroke is the
+fast one. Push is compared at equal power.
+
+| Fast stroke is … times the slow one | 1 (even) | 1.5 | 2 | 3 |
+|---|---|---|---|---|
+| `tip_hook30` against flat, same stroke | −5.8 % | +4.8 % | +11.9 % | +20.7 % |
+| `curl_up25` | −2.4 % | +5.1 % | +10.1 % | +16.3 % |
+| `saddle_pleated` | −2.6 % | +4.3 % | +8.8 % | +14.3 % |
+| `scoop` | −0.8 % | +3.3 % | +6.1 % | +9.5 % |
+| `cup25` | −1.4 % | +1.2 % | +2.9 % | +5.0 % |
+| `pleats4`, `twist25` | 0 % | +1 % | +1 to 2 % | +1 to 3 % |
+| Flat fan, against itself with an even stroke | 0 % | −4 % | −11 % | −22 % |
+
+- If the estimate holds, a lopsided shape starts to pay once one stroke is about 1.3 times faster than the
+  other, and is worth about 10 % at twice as fast.
+- The last row: for the flat fan an uneven stroke is itself a loss in push for the same power from the
+  air. The hooked tip at 1.5 to 2 about makes that loss good. This counts only the power that goes into
+  the air; it says nothing of what is easier for an arm, which is the operator's point.
+- **What it rests on:** that each stroke's force depends only on that stroke's speed. That is not true in
+  general: each stroke moves through the air the last one stirred. **The test** is a simulated uneven
+  stroke. SU2's built-in swing is an even sine only, so this needs a way to give it another motion,
+  which has not been looked into yet.
+
+**What this does and does not mean**
+
+- It does **not** mean shape is worthless. With an even stroke and both strokes counted alike, moving push
+  between strokes gains nothing, and that is all these runs can show. The operator's hypothesis
+  (2026-12-21) is that a person swings harder down than up; row B3 says effort on the up stroke should
+  count for more. If either holds, a shape that puts the wind on the strong stroke, at no extra effort,
+  is exactly what would win. These runs show such shapes exist. They cannot show how much it is worth:
+  that needs the real stroke (how much faster down than up) and the weights of the objective.
+- It covers ten hand-picked shapes of one size at one stroke. A wider search may find shapes that raise
+  the total; this set gives no sign of one.
+- Nothing here is a design (ADR-0015 row S19). The shapes that differ most on the strokes
+  (`tip_hook30`, `curl_up25`, `belly15`) against `flat` are the natural candidates to print and measure.
 
 ## Files
 

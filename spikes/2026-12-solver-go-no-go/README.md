@@ -577,6 +577,44 @@ Mac in two forms, in `~/su2-local/v8.0.1-mpi/` (outside the repository; the old 
 - Building it installed Open MPI and a few supporting packages with Homebrew, listed in
   `~/su2-local/v8.0.1-mpi/build-mpi.log`.
 
+## Result: three stacked blades with every step converged (2026-12-22)
+
+Check 1 of the trust checks. The three-blade stacked run repeated with the cap on inner iterations raised
+from 60 to 150 (`g_blade/inc_stack3_p12_i150`). In the first run 22 % of the second down-and-up's steps had
+stopped at the cap; in this one none did (163 of 400 steps used more than 60, the most 141).
+
+**Prediction:** within 1 %. **Result: the two runs agree to better than one part in a million** on the
+force and on the turning moment at every step of the second down-and-up (peak 60.52 mN, forward push
+7.813 mN in both). The steps that had stopped at the cap were already as good as converged. So the
+several-blade results above do not owe anything to unfinished steps, on this mesh. It does not test the
+mesh itself: that check was made on one blade only.
+
+## Correction: a one-step slip in the timing of every analysis above (found 2026-12-22)
+
+Every power figure in this file, and the plate check's two coefficients, were worked out taking row k of
+the solver's history to be at time (k + 1) time steps. SU2 places the mesh for step k at k time steps
+(its source, `CVolumetricMovement::Rigid_Pitching`: `time_new = iter * deltaT`; confirmed on a real run by
+the wall's position in a saved surface file). Found while the simulation module was being written under
+ADR-0015, whose tests now hold the corrected convention.
+
+| What | As written above | Corrected |
+|---|---|---|
+| Peak force, forward push over a down-and-up | | Unchanged (under 0.1 %) |
+| Power, one flat blade | 11.38 mW | 11.24 mW (−1.3 %) |
+| Power, at three a second | 38.39 mW | 37.91 mW; the ratio to two a second is still 3.374 |
+| Power, turning point 100 mm below the pin | 42.27 mW | 41.80 mW; 3.72 times the baseline, not 3.71 |
+| Bent tip, push by stroke | 3.91 and −0.06 mN | 3.90 and −0.06 mN |
+| Plate at KC 10, fine mesh: drag and added mass | 4.66 and 1.85 | 4.63 and 2.19, taking the second cycle onwards (published: 4.61, and 2.08 to 2.25) |
+
+- No conclusion changes. Every comparison in this file is between runs analysed the same way, so ratios
+  move by a small fraction of a percent.
+- The plate check comes out **closer** to the experiment: the added-mass coefficient, which had looked
+  about 15 % low, is inside the published range.
+- The other power figures above (three, six and twelve blades and the rest) carry the same slip of about
+  1 % and have not been recomputed one by one.
+- ADR-0015's Evidence section quotes some of the uncorrected figures. It is accepted and its body is not
+  edited; this section and `docs/phase_logs/v2_solver_spike.md` are the record of the difference.
+
 ## Still to do
 
 1. Three full cycles of the corrected case: done; see "Result: three cycles".

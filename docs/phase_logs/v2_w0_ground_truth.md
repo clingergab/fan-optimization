@@ -297,6 +297,59 @@ against the up half (needs slow motion), and the small store fan (not filmed). A
 (phone propped level with the hand, at right angles to the swing, elbow to fan tip in view, a ruler
 beside the arm), in slow motion if the phone has it, would give all four.
 
+## 8. The stroke filmed from the side and from a second angle; marks and tape measurements (2026-12-22)
+
+The operator marked the arm and each fan with red tape, photographed the marks against a tape measure, and
+filmed the stroke used for the wind readings of section 6 (fanning from the side, the fan pointing at the
+anemometer), from the side and then from a second angle. All clips are slow motion at a quarter speed (the
+operator, 2026-12-22: "all were 1/4x"), so one video frame is 1/120 s. The photographs are in
+`spikes/measurements/` and the clips in `spikes/stroke_videos/`, in the main checkout only: both folders
+are left out of git for their size.
+
+**Distances between the marks, read by Claude from the photographs** (centre of each tape band; about
+±1 cm on the fan and ±1.5 cm on the arm, where the bands are 3 to 5 cm wide). The operator has not
+checked these readings.
+
+| | Tip mark to pin mark | Pin mark to wrist band | Wrist band to elbow band |
+|---|---|---|---|
+| Printed flat fan (taped) | about 22.5 cm | about 7 cm | about 23 cm |
+| Large store fan | about 32 cm | about 9.5 cm | about 23 cm |
+| Small store fan | about 19 cm | about 8.5 cm | about 23.5 cm |
+
+The pin-to-wrist figures are a little long: the tape measure bends round the hand. The arm distance agrees
+across the three sets.
+
+**The clips**
+
+| Fan | Side view | Second view |
+|---|---|---|
+| Printed flat fan | `print_fan/PXL_20261222_223418813.mp4` | `…230946515.mp4`, `…232752977.mp4` (from in front) |
+| Large store fan | `large_fan/PXL_20261222_223135063.mp4` | `…233148099.mp4` |
+| Small store fan | `small_fan/PXL_20261222_223301301.mp4` | `…233041654.mp4` |
+
+**What the clips show**
+
+| Reading | Value | How it was got |
+|---|---|---|
+| The arm | The elbow and wrist bands hardly move | By eye, sample frames of every clip |
+| The kind of motion | A turn of the forearm about its own length. The fan stands up from the hand at the top, comes over through level and hangs below the hand at the bottom. The turning line runs along the forearm, through the hand, so close to the pin | By eye, the two views together. Not measured |
+| Pace, second-view clips | 3.2 to 3.5 down-and-ups a second, all three fans | Measured: the repeat time of the fan's outline is 34 to 37 video frames |
+| Pace, first large-fan clip | about 2.7 a second | Measured: 44 video frames from one top of the swing to the next |
+| Top of the swing | Close to upright | By eye |
+| Bottom of the swing | Roughly 40° to 60° below level; the large fan less than the printed one | By eye |
+| Swing angle against time; down against up | **Not measured.** A first automatic reading of the fan's outline gave reaches larger than the fan, so its angles are thrown away | — |
+
+**What it means for the simulations (ADR-0015 row S14, open).** The simulated motion is of the right
+kind, a flap about a line across the base of the fan, but three of its settings differ from this stroke:
+the line was put 100 mm below the pin and is near the pin; the swing was 40° each way and looks like
+130° or more in all; and it was centred on level and is centred well above it. The solver spike found
+that moving the line by 100 mm doubles the push and nearly quadruples the effort, so the one-piece shape
+results (`v2_one_piece_shapes.md`) are provisional until they are rerun with a measured stroke. The pace
+differs between the two sets of clips by a fifth, which bears out row S13a: pace is not a fixed input.
+
+**Still to do:** track the tip mark frame by frame for the swing angle against time and for how the time
+divides between down and up; then give the solver that motion.
+
 ## 5. Still to measure
 
 - Comfort, comparable across fans: swing time at 2 Hz until it hurts, and where the base presses on

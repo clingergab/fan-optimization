@@ -47,3 +47,12 @@ known-answer test (`CLAUDE.md` §5.5); and whether bending has to be in the simu
 - Twelve stacked flat blades were run, turning about the pin; not about a point below it.
 - Fan 00 in both orientations was dropped with fan 00 (`docs/roadmap.md`, 2026-12-20).
 - Nothing was compared with a measurement of effort.
+
+## Correction to the figures (2026-12-22)
+
+The spike's analysis took each row of the solver's output one time step late. Forces and forward push are
+unaffected; every power figure is about 1 % high (one flat blade: 11.24 mW, not 11.38), and the plate
+check's coefficients become 4.63 and 2.19 against the published 4.61 and 2.08–2.25, which is closer than
+first reported. No finding above changes. ADR-0015's Evidence section quotes the uncorrected figures; its
+body is frozen, and this note is the record of the difference (`CLAUDE.md` §7.2). Details:
+`spikes/2026-12-solver-go-no-go/README.md`, "Correction: a one-step slip".
