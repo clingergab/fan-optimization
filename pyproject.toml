@@ -34,6 +34,8 @@ bo = [
 ]
 cfd = [
     "gmsh>=4.12",
+    # renders the SU2 settings templates in configs/su2/ (cfd/configs.py).
+    "jinja2>=3.1",
 ]
 topopt = [
     "scikit-fem>=9",
@@ -66,6 +68,9 @@ include = ["fanopt*"]
 testpaths = ["tests"]
 pythonpath = ["scripts"]
 addopts = "-ra --strict-markers --strict-config -n auto"
+markers = [
+    "slow: a long solver run (ADR-0015 row S17); skipped unless FANOPT_RUN_SLOW=1 and SU2 is installed",
+]
 
 [tool.coverage.report]
 # Lines we don't expect tests to hit: __main__ guards (run-as-script only)
