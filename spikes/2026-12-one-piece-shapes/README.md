@@ -563,9 +563,9 @@ level direction; it is the same runs, projected differently.
    `v2_w0_ground_truth.md` section 9); this is in the same direction, though far larger than the meter
    shows. The 20° is a reading with a wide bracket, and this result leans on it directly: at 0° the
    strokes are equal, so treat the size as unknown and the direction as likely.
-3. Push at equal power does not depend on the place of the line by much here (flat: 0.167 against
-   0.144 mN per mW^(2/3) in these units), but the effort to hold a pace does: 2.3 times for 50 mm. Where
-   the hand turns the fan matters more to effort than any shape tried.
+3. With the line 50 mm lower, the flat fan gives about 13 % less push at equal power (push ÷ power^(2/3):
+   1.45 against 1.67 in mN and mW), and holding the same pace takes 2.3 times the power. Where the hand
+   turns the fan matters more than any shape tried.
 
 **What this does and does not mean**
 
