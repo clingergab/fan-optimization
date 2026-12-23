@@ -79,6 +79,28 @@ must be weighted by direction.
    What it cannot show: the meter does not know which way the air is going, and a slow return still moves
    some air. So it compares the strokes; it does not measure either exactly.
 
+   **Revised 2026-12-22 with the operator**, who found in a quick check that the meter's maximum depends on
+   whether its wheel is still or already turning when the stroke comes. Two tests, both in maximum mode,
+   the taped flat fan first and the large store fan if time allows:
+   - **State A (the main comparison):** single strokes, the meter's wheel fully stopped before each. Ten
+     down, then ten up; the maximum noted after each stroke where that is bearable (five each if not).
+     The cleanest test. It reads low, because the wheel cannot spin up within one short gust, but equally
+     so for both directions.
+   - **State B (the supporting test):** ten strokes in one direction with a quick reset that adds no real
+     wind, the wheel still turning from the stroke before. The operator: "a test that is more similar to a
+     regular 'wind over time' test but using only one direction"; the reset is taken as no added wind,
+     since the reading is a maximum. It adds one variable, how the reset is made.
+   - One normal continuous ten-second run the same day at the same spot, to tie both to section 6 of the
+     log.
+   **Down** is the operator's (2026-12-22): "swinging from a higher position ending at a lower position -
+   closer to the floor".
+
+   **Claude's prediction, written before the test (2026-12-22):** state A, taped flat fan: the down stroke
+   reads higher than the up stroke by 10 to 30 %. State B reads higher than state A in both directions and
+   keeps the same order. If A and B disagree on which direction is stronger, the test has not settled it.
+   A flat fan swung evenly gives equal push on both strokes in simulation, so any difference found is the
+   arm's, not the fan's.
+
 **Prediction:** wind reading, down only ______ m/s against up only ______ m/s; down ÷ up strength ______; down stroke is ______ % faster with fan 00; ______ % with the
 small fan.
 
