@@ -1,0 +1,13 @@
+% A rigid body swung about an axis parallel to y, in still air (ADR-0015 rows S1 to S4 and S13).
+% {{ down_and_ups }} down-and-ups at {{ pace_per_s }} a second, {{ swing_angle_deg }} degrees each way.
+
+% --- the swing (row S13). PITCHING_AMPL is in DEGREES and PITCHING_OMEGA in radians a second.
+% SU2 turns the mesh by -AMPL * sin(OMEGA * t) about +y, so with OMEGA negative the angle is
+% +AMPL * sin(|OMEGA| * t): the tip (+x) first moves towards -z. MOTION_ORIGIN is a point on the
+% turning axis: {{ axis_below_pin_m }} m below the pin, which is the mesh's origin ---
+GRID_MOVEMENT= RIGID_MOTION
+MOTION_ORIGIN= {{ motion_origin_x_m }} 0.0 0.0
+PITCHING_OMEGA= 0.0 {{ pitching_omega_rad_s }} 0.0
+PITCHING_AMPL= 0.0 {{ swing_angle_deg }} 0.0
+
+{% include "inc_common.cfg.j2" %}

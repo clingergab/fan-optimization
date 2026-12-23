@@ -1,0 +1,11 @@
+% SOLVER CHECK ONLY, IN 2D (ADR-0015 rows S12 and S17): a body moved to and fro along x in still
+% air, to compare with a published experiment. Not design data; no blade or fan result comes from it.
+% {{ cycles }} cycles of {{ period_s }} s, {{ amplitude_m }} m each way.
+
+% --- the motion. PLUNGING_AMPL is in metres and PLUNGING_OMEGA in radians a second ---
+GRID_MOVEMENT= RIGID_MOTION
+MOTION_ORIGIN= 0.0 0.0 0.0
+PLUNGING_OMEGA= {{ plunging_omega_rad_s }} 0.0 0.0
+PLUNGING_AMPL= {{ amplitude_m }} 0.0 0.0
+
+{% include "inc_common.cfg.j2" %}
