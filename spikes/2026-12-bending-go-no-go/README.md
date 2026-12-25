@@ -34,4 +34,37 @@ and the mesh between is stretched by SU2's mesh solver at every step. No add-on 
 
 ## Result
 
-Not run yet.
+### First run (2026-12-24): default mesh stretching, 200 steps per down-and-up
+
+`runs/flat_deforming_try1` (settings: the rigid-block case with `GRID_MOVEMENT= RIGID_MOTION` replaced by
+`SURFACE_MOVEMENT= DEFORMING`, `MARKER_MOVING` and `MARKER_DEFORM_MESH` on the fan,
+`DEFORM_STIFFNESS_TYPE= WALL_DISTANCE`, the `SURFACE_PITCHING_*` and `SURFACE_MOTION_ORIGIN` keys).
+
+| | Rigid block | Moving surface | Difference |
+|---|---|---|---|
+| Forward push, down / up / both, mN | 91.4 / 90.6 / 91.0 | 98.5 / 98.1 / 98.3 | **+8.0 %** |
+| Power into the air, mW | 401.2 | 399.4 | −0.4 % |
+| Peak force across the face, mN | 517.6 | 521.4 | +0.7 % |
+| Steps at the iteration cap | 0.25 % | 0.25 % | |
+| Inner iterations, median | 41 | 69 | |
+| Run time | 28 min | 43 min | 1.5 times |
+
+Against the predictions:
+
+1. **Missed, in the good direction.** The mesh went through both 65° extremes twice with the default
+   settings; the run ended normally.
+2. **Half held.** Power is within 2 % (0.4 %) and the convergence rule passes. **Push is not: 8 % more
+   than the rigid-block run.** Step by step over the second down-and-up the force histories differ by up
+   to 5 to 7.5 % of their peak. Sliding one history in time against the other does not remove it (best
+   at 0.8 of a step, still 3 to 5 %), so it is not only a difference in when the two routes place the fan.
+3. **Held.** 1.5 times the run time.
+
+So it is not yet a go. Push is a small part of the whole force (about a fifth of the peak), so it is
+sensitive to small differences. What could cause it, to be tested in this order: the time step (the
+moving-surface route gets the mesh's speed from the difference of successive positions, the rigid-block
+route from a formula, and the rigid-block route was shown not to change at 400 steps); stretched cells
+near the fan at the extremes; the tolerance of the mesh solver.
+
+### Second run: the same with 400 steps per down-and-up
+
+Running. If the difference in push shrinks towards zero, it is the time step.
