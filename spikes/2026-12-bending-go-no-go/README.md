@@ -157,7 +157,33 @@ figure for a bare 1.5 mm rib. The whole one-piece fan is bent alike across its w
    is nearly still).
 4. Both bent runs pass the convergence rule; a 20 mm bend does not break the evenly stiff mesh.
 
-**Results:** running.
+**Results (2026-12-25), first three runs.** All pass the convergence rule (no step at the cap).
+
+| Run | Push down / up / both, mN | Power, mW | Peak force, mN | Against no bend |
+|---|---|---|---|---|
+| Rigid block (reference) | 91.4 / 90.6 / 91.0 | 401.2 | 517.6 | |
+| Add-on, no bend | 91.3 / 90.7 / 91.0 | 401.9 | 518.6 | |
+| Add-on, `--bend-kind trailing --bend-mm 20` | 92.4 / 91.6 / 92.0 | 390.8 | 519.0 | push +1.1 %, power −2.7 % |
+| Add-on, `--bend-kind inertial --bend-mm 20` | 81.6 / 81.4 / 81.5 | 350.4 | 451.4 | push −10.5 %, power −12.8 % |
+
+Prediction 1 held: the add-on with no bend matches the rigid block (0.02 % on push, 0.16 % on power; it
+is the same as the fifth run to every digit shown). Prediction 4 held: a 20 mm bend does not break the
+mesh.
+
+**A sign slip of Claude's, found on reading the results.** A positive angle carries the tip towards −z,
+and the driver adds a positive bend towards +z. So with `--bend-mm 20` the two runs above are the
+opposite of their labels: the "trailing" run has the tip **leading** the motion, and the "inertial" run
+has the tip **undershooting** at the ends of the swing (which is the same as a smaller swing at the tip,
+and explains its 10 to 13 % drop in both push and power). They are kept as they are, as a leading and an
+undershooting case. Predictions 2 and 3 were written for the other sign and are not judged by these two
+runs. The intended cases are run with `--bend-mm -20`:
+
+**Results, intended sign:** running.
+
+**A caution on "power" for a bent fan.** The reader takes power as the turning moment about the axis
+times the swing's angular speed. A fan whose bend changes in time also does work through the bending
+motion itself, which that figure leaves out. With a 20 mm bend the tip's own speed from bending is about
+a twelfth of its speed from the swing, so the figure is close, not exact.
 
 ## How to run
 
