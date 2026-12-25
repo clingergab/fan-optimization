@@ -81,6 +81,27 @@ the 8 % is not a slip in the reading.
 
 ### Third and fourth runs: how the mesh is stretched
 
-Running: a layer 100 mm thick round the fan that moves as a stiff block
-(`DEFORM_STIFF_LAYER_SIZE= 0.1`), and stiffness set by cell size (`DEFORM_STIFFNESS_TYPE=
-INVERSE_VOLUME`). If push moves with these, stretched cells are the cause.
+| Run | Push, mN | Power, mW | Peak force, mN | Against the rigid block |
+|---|---|---|---|---|
+| Rigid block (reference) | 91.0 | 401.2 | 517.6 | |
+| Stretched, stiffness by distance from the fan (first run) | 98.3 | 399.4 | 521.4 | push +8.0 %, power −0.4 % |
+| Stretched, stiffness by cell size (`INVERSE_VOLUME`) | 94.4 | 395.3 | 508.3 | push +3.7 %, power −1.5 % |
+| Stretched, with a stiff layer of 100 mm round the fan | | | | **the run blew up** at step 36 (58°) |
+
+**Stretched cells are the cause.** The answer moves by 4 % of push with the way the mesh is stretched,
+and one way of stretching it does not survive. With the far boundary held still and the fan turned 65°,
+the cells in between are sheared, and push (a small part of the whole force) is sensitive to it. Power
+holds within 1.5 %. As it stands this route is **not good enough**: the shape effects looked for are a
+few per cent.
+
+### Fifth run: turn the far boundary with the fan
+
+**The idea.** If the far boundary is given the same turn as the fan, and the mesh's stiffness is the same
+everywhere (`DEFORM_STIFFNESS_TYPE= CONSTANT_STIFFNESS`), the stretching problem has an exact answer in
+which every point simply turns with the fan: no cell is sheared. The mesh then moves as a rigid block,
+but through the route that can also bend the fan's surface. A bend added later is a small change on top.
+
+**Prediction (Claude, 2026-12-25, before the run):** push and power within 1 % of the rigid-block run;
+the convergence rule passes. What could go wrong: SU2 may not accept a far boundary as a moving surface.
+
+**Result:** running.
