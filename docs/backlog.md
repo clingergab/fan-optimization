@@ -251,6 +251,17 @@ A candidate for the architecture decision, not a decision. What bears on it so f
   guess with only a warning (found common and harmless in the cases measured). Source:
   `research/kept_code_2026-12-19/plan.md`.
 
+### Optimizing on printed and measured fans (Claude, 2026-12-24; proposed ADR-0016 row X11)
+
+If the fan becomes ribs with a membrane, cloth cannot be simulated with the free tools surveyed
+(`docs/research/flexible_simulation_survey_2026-12-24/README.md`), and a rib set costs about 58 g of
+plastic and an afternoon. The optimizer could then take the operator's anemometer readings in place of
+simulation runs: it proposes a handful of rib shapes, they are printed and measured, and it proposes the
+next. A candidate for the optimization decision, not a decision. What it would need: few shape settings
+(a few fans a week, not a few an hour); a measure of how repeatable a hand reading is, so that the
+optimizer knows the noise (the evening tests); a fixed control fan re-measured with each batch
+(`CLAUDE.md` §7.4 item 3); the simulation of stiff shapes used only to narrow what is printed.
+
 ## 6. For the measurement decision
 
 - **The instrument must match the direction that counts.** A meter that reads speed with no direction
