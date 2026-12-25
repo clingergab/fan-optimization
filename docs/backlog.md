@@ -191,6 +191,34 @@ a thinner tail, more weight pressing on the palm. Seen in the operator's photogr
 causes: a pin that stands proud on the thumb side, square blade ends in the palm, a narrow blade edge
 where a store fan has a wide outer stick. Bears on direction row A3 (the grip, Pending).
 
+### Ribs and a membrane, with the ribs' shape optimized (the operator, 2026-12-23, a thought experiment)
+
+"would it be even better and more optimal to design a fan more like ordinary folding fans; with ribs and
+just fabric, basically like a store bought fan, but then use AO (and maybe, if there is even use for it,
+TO) to optimize the shape of the ribs to maximize the wind generation...? the ribs and their shape would
+really be the thing that shapes the whole fan when opened". The operator's own doubts: "by default fabric
+is less rigid, so would cupped or non straight ribs even matter or hold the fabric in that position???";
+and the questions of ribs turned sideways along their length, which blades cannot have without gaps, and
+of whether a turn to one side suits a right-handed swing.
+
+A candidate for the architecture decision, not a decision. What bears on it so far:
+
+- **Tier.** Fabric and glue are tier 3 (`docs/direction.md`), allowed only if printing alone cannot give a
+  fan that opens with no gaps or an optimized fan. A membrane printed with the ribs (thin flexible
+  filament, tier 2) is the printed form of the same idea and is untested: a coupon would be a few ribs
+  with a printed web between them, folded and opened until it fails.
+- **What a membrane gives by construction:** no gaps when open, a stop (the web limits the opening), low
+  weight and a narrow fold. These are the open architecture problems of the blade fan.
+- **What shape is worth,** from the one-piece runs (`docs/phase_logs/v2_one_piece_shapes.md`; simulation,
+  rigid, not yet checked against a print): an open ribbed fan is close to a one-piece surface. Over a
+  down-and-up no shape tried beat flat; shape moved push from one stroke to the other. Pleats did nothing
+  measurable.
+- **Not simulated:** a membrane that gives under the air (ADR-0015 row S15: blades are rigid in the
+  simulation). Between ribs a web is straight when taut and bellies towards the low-pressure side, the
+  other way on each stroke.
+- **Not tested:** shapes that differ left to right, and handedness. The one-piece generator can make
+  them; a first pair of runs with the operator's swing would cost about an hour.
+
 ## 5. For the optimization decision
 
 - **The ML path in order of payoff:** a fast learned stand-in for the flow simulation; one for the
