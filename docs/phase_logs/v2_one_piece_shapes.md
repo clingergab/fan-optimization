@@ -56,3 +56,24 @@ videos' reading, `v2_stroke_tracking.md`). Predictions written first; all but on
 - Simulate an uneven stroke (fast down, slow up), once the solver can be given one.
 - Print check pieces: flat against the hooked tip, at a size that fits the bed (radius 168 mm at the full
   spread). The measure would be the wind reading on down-only and up-only strokes (evening test T2).
+
+## Third set, 2026-12-24: a stiff stand-in for turned ribs, and handedness
+
+Twelve leaning pleats (`slats_right`, its mirror `slats_left`) and the twisted shape, at 4 mm cells, 65° each way, turning line at the pin. Predictions were written first in the spike README.
+
+**Result (2026-12-24; all three runs pass the convergence rule, no step at the cap):**
+
+| Shape | Push down, mN | Push up, mN | Push over both, mN | Power, mW | Push against flat | Power against flat |
+|---|---|---|---|---|---|---|
+| flat | 91.4 | 90.6 | 91.0 | 401.2 | | |
+| slats_right | 86.6 | 89.7 | 88.2 | 399.5 | −3.1 % | −0.4 % |
+| slats_left | 86.5 | 89.2 | 87.8 | 399.6 | −3.5 % | −0.4 % |
+| twist25 | 89.6 | 90.3 | 89.9 | 400.2 | −1.2 % | −0.2 % |
+
+Against the predictions: power within 2 % held for all three. Push within 2 % held for `twist25` and
+**missed for both leaning-pleat shapes** (3.1 % and 3.5 % less than flat). The split between strokes held
+(3.6 % at most). The two mirror images were not told apart (0.4 %), as predicted; mirroring left to right
+did not swap the strokes, which the prediction had allowed for. So as a stiff shape the turned-rib fan
+gives slightly less push than flat for the same power, and handedness shows nothing. This is a lead
+(ADR-0015 row S19): the 6 mm pleats are coarsely drawn at 4 mm cells, and nothing here bends.
+

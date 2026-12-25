@@ -580,6 +580,22 @@ of cloth that bellies or ribs that bend. At 4 mm cells a 6 mm pleat is coarsely 
 down-and-up; the split of push between the strokes within 5 % of even; `slats_right` and `slats_left`
 not told apart, beyond swapping which stroke gets a little more.
 
+**Result (2026-12-24; all three runs pass the convergence rule, no step at the cap):**
+
+| Shape | Push down, mN | Push up, mN | Push over both, mN | Power, mW | Push against flat | Power against flat |
+|---|---|---|---|---|---|---|
+| flat | 91.4 | 90.6 | 91.0 | 401.2 | | |
+| slats_right | 86.6 | 89.7 | 88.2 | 399.5 | −3.1 % | −0.4 % |
+| slats_left | 86.5 | 89.2 | 87.8 | 399.6 | −3.5 % | −0.4 % |
+| twist25 | 89.6 | 90.3 | 89.9 | 400.2 | −1.2 % | −0.2 % |
+
+Against the predictions: power within 2 % held for all three. Push within 2 % held for `twist25` and
+**missed for both leaning-pleat shapes** (3.1 % and 3.5 % less than flat). The split between strokes held
+(3.6 % at most). The two mirror images were not told apart (0.4 %), as predicted; mirroring left to right
+did not swap the strokes, which the prediction had allowed for. So as a stiff shape the turned-rib fan
+gives slightly less push than flat for the same power, and handedness shows nothing. This is a lead
+(ADR-0015 row S19): the 6 mm pleats are coarsely drawn at 4 mm cells, and nothing here bends.
+
 **What this does and does not mean**
 
 - It does **not** mean shape is worthless. With an even stroke and both strokes counted alike, moving push
