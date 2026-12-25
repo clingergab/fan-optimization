@@ -35,7 +35,7 @@ length, the turn made between 30 and 60 mm from the pin.
 ## How to run
 
 `python3 make_ribs.py <output_dir>` writes one rib and a plate of twelve for each set, in mm, and refuses
-to overwrite. `python3 check_ribs.py` checks the solids.
+to overwrite. `python3 render_ribs.py <stl_dir> ribs.png` draws the two ribs.
 
 ## The files (built 2026-12-24)
 
