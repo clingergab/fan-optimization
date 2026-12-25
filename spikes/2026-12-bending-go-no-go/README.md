@@ -67,4 +67,20 @@ near the fan at the extremes; the tolerance of the mesh solver.
 
 ### Second run: the same with 400 steps per down-and-up
 
-Running. If the difference in push shrinks towards zero, it is the time step.
+`runs/flat_deforming_steps400`: push 98.5 / 98.0 / 98.2 mN, power 399.0 mW, peak 520.9 mN. **The time
+step is not the cause:** nothing moved. (18 % of this run's steps stopped at the iteration cap, so it
+fails the convergence rule and its numbers are not used for anything else.)
+
+### Check: is the fan at the same angle at the same step in both routes?
+
+Yes. The force on a flat fan points square to its face, so its direction gives the fan's angle. In both
+runs that direction follows 65° × sin(4π · k · dt) at history row k to within 0.6° (standard deviation,
+second down-and-up, rows where the force is above half its peak), and worse by a factor of three with
+the row shifted one either way. So the two routes put the fan in the same place at the same time, and
+the 8 % is not a slip in the reading.
+
+### Third and fourth runs: how the mesh is stretched
+
+Running: a layer 100 mm thick round the fan that moves as a stiff block
+(`DEFORM_STIFF_LAYER_SIZE= 0.1`), and stiffness set by cell size (`DEFORM_STIFFNESS_TYPE=
+INVERSE_VOLUME`). If push moves with these, stretched cells are the cause.
