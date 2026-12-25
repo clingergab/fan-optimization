@@ -104,4 +104,39 @@ but through the route that can also bend the fan's surface. A bend added later i
 **Prediction (Claude, 2026-12-25, before the run):** push and power within 1 % of the rigid-block run;
 the convergence rule passes. What could go wrong: SU2 may not accept a far boundary as a moving surface.
 
-**Result:** running.
+**Result (2026-12-25): it is a go.** `runs/flat_deforming_allturn`; settings in
+`cases/flat_all_boundaries_turn.cfg`.
+
+| | Rigid block | All boundaries turned, even stiffness | Difference |
+|---|---|---|---|
+| Forward push, down / up / both, mN | 91.365 / 90.643 / 91.004 | 91.340 / 90.697 / 91.018 | **+0.02 %** |
+| Power into the air, mW | 401.2 | 401.9 | +0.16 % |
+| Peak force across the face, mN | 517.6 | 518.6 | +0.2 % |
+| Largest difference at any step, second down-and-up | | | 0.22 % of the peak force |
+| Steps at the iteration cap | 0.25 % | 0 % | |
+| Run time | 28 min | 29 min | |
+
+The prediction held (within 1 %; in fact within 0.2 %), and the run costs no more than the rigid block.
+
+## What this settles, and what it does not
+
+- **Settled:** SU2 v8.0.1 can swing the fan through 65° each way by moving boundaries and solving for
+  the mesh, and get the rigid-block answer, provided the far boundary turns with the fan and the mesh
+  stiffness is even. Holding the far boundary still is not usable: push is off by 4 to 8 % and depends
+  on the stretching settings.
+- **Not settled:** bending itself. The built-in surface motions are turning, sliding and plunging of a
+  whole surface. A bend needs each surface point moved by its own amount at each step, which SU2 takes
+  only through its Python add-on (not built on this machine) or a change to its source. That is the next
+  step, with its own prediction: the add-on driving this same rigid swing must again match, and then a
+  bend is added.
+- **Not known:** how large a bend the evenly stiff mesh takes before cells near the surface suffer.
+
+Everything here is a comparison of one numerical route with another. Neither has been checked against
+a printed fan (ADR-0015 row S19).
+
+## How to run
+
+`cases/*.cfg` are the two settings files as run (the mesh path in them is the one-piece spike's
+`runs/meshes/flat_h4.0.su2`, built by that spike's `build_shapes.py`). Run with
+`mpirun -n 5 SU2_CFD case.cfg`; read with the one-piece spike's `read_run.py`, which wants the
+rigid-block run's `case.cfg` beside the history file to know the swing.
