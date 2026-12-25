@@ -567,6 +567,19 @@ level direction; it is the same runs, projected differently.
    1.45 against 1.67 in mN and mW), and holding the same pace takes 2.3 times the power. Where the hand
    turns the fan matters more than any shape tried.
 
+### Third set: turned ribs as a stiff stand-in, and a lopsided shape (prediction written 2026-12-24, before the runs)
+
+For the rib fan test (`spikes/2026-12-rib-fan-test/`) and the operator's question about handedness.
+`slats_right` and `slats_left` are twelve leaning pleats, a rigid stand-in for ribs turned 45° with cloth
+pulled tight between them; the generator gained a `pleat_skew` setting for this. `twist25` is the
+lopsided shape of the first set. All at 4 mm cells, 65° each way, the turning line at the pin, to be
+compared with `flat_h4.0_amp65_axis0` (push 91.0 mN, power 401 mW). The stand-in is stiff: it says nothing
+of cloth that bellies or ribs that bend. At 4 mm cells a 6 mm pleat is coarsely drawn.
+
+**Claude's predictions:** each of the three within 2 % of flat on push and on power over the
+down-and-up; the split of push between the strokes within 5 % of even; `slats_right` and `slats_left`
+not told apart, beyond swapping which stroke gets a little more.
+
 **What this does and does not mean**
 
 - It does **not** mean shape is worthless. With an even stroke and both strokes counted alike, moving push
