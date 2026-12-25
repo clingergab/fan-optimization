@@ -178,7 +178,35 @@ and explains its 10 to 13 % drop in both push and power). They are kept as they 
 undershooting case. Predictions 2 and 3 were written for the other sign and are not judged by these two
 runs. The intended cases are run with `--bend-mm -20`:
 
-**Results, intended sign:** running.
+**Results, intended sign and all four cases together.** All pass the convergence rule.
+
+| Case (20 mm at the tip) | Push down / up / both, mN | Power, mW | Push | Power | Push at equal power |
+|---|---|---|---|---|---|
+| No bend | 91.3 / 90.7 / 91.0 | 401.9 | | | |
+| Tip **trails** the motion | 93.2 / 93.2 / 93.2 | 425.1 | +2.4 % | +5.8 % | −1.4 % |
+| Tip **leads** the motion | 92.4 / 91.6 / 92.0 | 390.8 | +1.1 % | −2.7 % | +3.0 % |
+| Tip **overshoots** at the ends of the swing | 101.5 / 100.2 / 100.8 | 459.3 | +10.8 % | +14.3 % | +1.4 % |
+| Tip **undershoots** at the ends | 81.6 / 81.4 / 81.5 | 350.4 | −10.5 % | −12.8 % | −1.9 % |
+
+"Push at equal power" is push divided by power to the two-thirds, against the same for no bend (the
+measure used in the one-piece shapes spike: for one shape swung faster or slower, push goes with the
+square of the speed and power with its cube).
+
+Against the predictions:
+
+2. **Missed.** A trailing tip raised push by 2.4 %, not 10 to 40 %, and it cost 5.8 % more power, so at
+   equal power it is slightly *worse* than the stiff fan. The reasoning behind the prediction (each
+   stroke gets the curled shapes' good stroke) was wrong: the curled shapes moved push between strokes
+   in the room's fixed forward direction, and a tip that flips with the stroke does not add those up.
+3. **Missed.** An overshooting tip changed push and power by 11 and 14 %, not under 5 %. It acts as a
+   larger swing at the tip (20 mm at 220 mm is about 5° on top of 65°), and the undershooting one as a
+   smaller swing. At equal power both are within 2 % of the stiff fan.
+
+**What this says, as a lead only.** For a stiff-chord fan bending along its length by 20 mm, in any of
+the four timings, push at equal power moves by between −2 % and +3 %. Bending of this kind and size is
+not where a large gain is, in this simulation. It does not speak for cloth that bellies between ribs
+(a change of shape across the fan, not along it), for a much larger bend, or for a bend that is not the
+same across the width. And the amount and timing of a real rib's bend are not measured.
 
 **A caution on "power" for a bent fan.** The reader takes power as the turning moment about the axis
 times the swing's angular speed. A fan whose bend changes in time also does work through the bending
