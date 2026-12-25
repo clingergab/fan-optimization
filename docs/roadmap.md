@@ -24,7 +24,7 @@ printed, and no stage builds on a decision whose evidence is not in.
 | Stage | What | State |
 |---|---|---|
 | 0 | Clean state | **Done** 2026-12-19 |
-| 1 | Facts | **In progress.** Done: the solver spike (`docs/phase_logs/v2_solver_spike.md`), the tail test as far as feel (`docs/phase_logs/v2_w0_ground_truth.md` section 6), a first reading of the stroke (section 7). Dropped: T6 and fan 00. Still to do: the rest of the evening tests, coupons C1 and C2 (files built), the tip-deflection strips |
+| 1 | Facts | **In progress.** Done: the solver spike (`docs/phase_logs/v2_solver_spike.md`), the tail test as far as feel (`docs/phase_logs/v2_w0_ground_truth.md` section 6), a first reading of the stroke (section 7). Dropped: T6 and fan 00. Still to do: the rest of the evening tests, coupons C1 and C2 (files built), the tip-deflection strips. Added by the operator on 2026-12-24 as exploration: the rib fan test and a bending spike (see the entry of that date below) |
 | 2 | First decisions | **In progress.** The simulation ADR is accepted (ADR-0015, 2026-12-22). The objective, measurement and architecture ADRs wait on stage 1 |
 | 3 | The first fan of the new design | Waits on stage 2 |
 | 4 | A simulator and a structural model that match printed fans | Starts in stage 1 (the spike); ends after stage 3 |
@@ -181,6 +181,21 @@ curve; and stage 4 needs only printed fans that differ on purpose, which the fla
 untaped seams, the stage 3 fan and a contrast of the new design supply. Readings already taken on fan 00
 stay in the phase logs as a record. Evening tests that use fan 00 only as the fan in hand (the stroke,
 the meter, the pendulum) are unchanged.
+
+**2026-12-24: exploration added alongside stage 1.** The operator: "i think all of this should be
+documented... maybe ADR or roadmap, direction and so on... i think all of this can be added as on our
+current path, even if still exploratory". What is added, set out in ADR-0016 (proposed, not accepted):
+
+- **The rib fan test** (`spikes/2026-12-rib-fan-test/`): twelve flat printed ribs against twelve turned
+  45°, each with glued cloth, measured like the other fans. Operator prints and measures; Claude built the
+  files. Feeds the architecture ADR.
+- **A bending spike:** prescribed bending in SU2, starting with a go or no-go. Claude. Feeds the open
+  question of bending (ADR-0015 row S16).
+- **Three measurements of a printed rib** for that spike (tip drop under a weight, a pluck test,
+  slow-motion video of a swung rib). Operator, after the rib sets are printed; Claude writes the protocol.
+
+This changes neither the order of the stages nor what ends stage 1: the exploration does not have to
+finish for stage 1 to end. The coupons and the rigid-blade line go on as before.
 
 ## The operator's comments on the first draft (2026-12-19), verbatim
 
