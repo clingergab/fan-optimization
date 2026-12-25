@@ -134,6 +134,31 @@ The prediction held (within 1 %; in fact within 0.2 %), and the run costs no mor
 Everything here is a comparison of one numerical route with another. Neither has been checked against
 a printed fan (ADR-0015 row S19).
 
+## Step two: the Python add-on, then a bend
+
+SU2 was rebuilt with its Python add-on into `~/su2-local/v8.0.1-mpi/install-mpi-py/` (the working
+install is untouched). `swing_driver.py` moves every point of the fan and of the far boundary at each
+step: bent in the fan's own frame, then turned.
+
+**The bend is an assumption, not a measurement.** No rib has been measured yet. The bend is a clamped
+beam's first bending shape, 20 mm at the tip at most, in two kinds: *inertial* (in step with the angle:
+the tip overshoots at the ends of the swing, as a part bending under its own inertia well below its
+natural frequency would) and *trailing* (in step with the speed, against it: the tip lags behind the
+motion, as it would under the air's load). A real fan would show some mix. 20 mm is the survey's rough
+figure for a bare 1.5 mm rib. The whole one-piece fan is bent alike across its width.
+
+**Predictions (Claude, 2026-12-25, before the runs):**
+
+1. With no bend, the add-on run matches the rigid-block run within 0.5 % on push and power.
+2. *Trailing*, 20 mm: push over a down-and-up **rises by 10 to 40 %** against the stiff fan (each stroke
+   then has the tip tilted like the curled shapes' good stroke, which gave about a third more push), and
+   power changes by less than 10 %.
+3. *Inertial*, 20 mm: push and power each change by **less than 5 %** (the bend is largest when the fan
+   is nearly still).
+4. Both bent runs pass the convergence rule; a 20 mm bend does not break the evenly stiff mesh.
+
+**Results:** running.
+
 ## How to run
 
 `cases/*.cfg` are the two settings files as run (the mesh path in them is the one-piece spike's
