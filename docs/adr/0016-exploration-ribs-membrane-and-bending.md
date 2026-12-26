@@ -1,8 +1,8 @@
 # ADR-0016 — Exploration alongside the main line: ribs with a membrane, bending in the simulation, free tools only
 
-**Status:** Proposed (2026-12-24). Not accepted: the operator asked for this to be written down
-("i think all of this should be documented... maybe ADR or roadmap, direction and so on"), which is a
-request for the record and not acceptance of this text.
+**Status:** Accepted (operator, 2026-12-26: "ok i accept the ADR"). Proposed 2026-12-24; the text was
+not changed between the proposal and the operator's words. Only its rows marked Decided are decisions;
+the others are working assumptions or open.
 **Supersedes:** none. It changes no row of ADR-0014 or ADR-0015. Where it touches one, that row is named
 and stays as it is.
 **Related:** `docs/direction.md` rows A1, D1, D3, D4, D5, E2, E3, E5, E6, C3;
