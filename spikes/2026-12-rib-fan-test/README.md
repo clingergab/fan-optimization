@@ -1,0 +1,81 @@
+# Rib fan test: flat ribs against ribs turned 45°, each with glued fabric (December 2026)
+
+A throwaway test (`CLAUDE.md` §7.5), asked for by the operator on 2026-12-24: "im also open to doing a
+quick basic print with something like [a rib turned along its length] at say about ~45 degree angle
+(after the pin) and with glued fabric vs a basic flat with glued fabric". It belongs to the backlog entry
+"Ribs and a membrane, with the ribs' shape optimized". Fabric and glue are used here as a test only; the
+printing order of `docs/direction.md` stands until the operator changes it by an ADR (the operator,
+2026-12-24: "the material rule can change if we change from the current pannel/blade like design to a
+rib like design").
+
+## Question
+
+Does turning every rib 45° about its own length, the same way on each, change the wind a ribbed fabric
+fan makes, against the same fan with flat ribs?
+
+## Prediction (Claude, written before anything was printed)
+
+- **Wind:** no difference that the meter can tell in continuous swinging (within 0.2 m/s on the average).
+  Reason, by argument: a fixed turn pushes air to one side on the down stroke and to the other on the up
+  stroke, and over a down-and-up the two cancel. A spinning propeller does not reverse, which is why the
+  same turn works there.
+- **One direction only (state A or B of the evening test):** the two sets may differ between down and up
+  by more than they do in continuous swinging.
+- **Stiffness:** the turned ribs bend less in the swing (they stand partly on edge to the load), so the
+  turned fan may hold its shape better, and feel different, for the same material.
+- **Folded:** the turned set stacks as a slanted pile, about 8 mm deeper than the flat set.
+
+## The two sets
+
+Both: twelve ribs, pin hole 4.4 mm for an M4 bolt, 225 mm from the pin to the tip (the printed flat fan
+measures about 22.5 cm), a base 14 mm wide and 2.5 mm thick, and a slat that narrows from 10 mm to 6 mm
+and is 1.5 mm thick. The only difference is that in the second set the slat is turned 45° about its own
+length, the turn made between 30 and 60 mm from the pin.
+
+## How to run
+
+`python3 make_ribs.py <output_dir>` writes one rib and a plate of twelve for each set, in mm, and refuses
+to overwrite. `python3 render_ribs.py <stl_dir> ribs.png` draws the two ribs.
+
+## The files (built 2026-12-24)
+
+In `print_ready/coupons/` of the main checkout (not in git):
+
+| File | Size | PLA |
+|---|---|---|
+| `R1_rib-fan-test_2026-12-24_A-flat_plate-of-12.stl` | 232 × 212 × 2.5 mm | about 58 g |
+| `R1_rib-fan-test_2026-12-24_B-turned45_plate-of-12.stl` | 232 × 200 × 11.7 mm | about 58 g |
+| `…_A-flat_rib.stl`, `…_B-turned45_rib.stl` | one rib each | about 5 g |
+
+Checked: every file is a closed solid, twelve separate bodies on each plate. **Not checked: slicing.** No
+slicer run was made, so print time and whether set B needs supports are not known.
+
+**How set B lies on the bed.** Turned over by 45°, so that the long slat lies flat on the bed and the
+short base stands at 45° on its lower edge. The base leans at the usual no-support limit; a brim on the
+base end is worth adding. `ribs.png` shows both ribs.
+
+**Folded.** The slats of set B stack with 0.27 mm between them (the 2.5 mm step of the bases, seen across
+a slat turned 45°, less the slat's 1.5 mm). That is tight and may hold the pile slightly open. Set A has
+1.0 mm.
+
+**Choices made by Claude to get a testable part** (not project decisions): twelve ribs, the widths and
+thicknesses above, the turn made over 30 mm, all ribs turned the same way. A flat slat 1.5 mm thick is
+soft: by a rough hand sum it bends about 12 mm at the tip under its share of the air load, and the turned
+one several times less. That difference is part of what is being tested.
+
+## Putting the fans together
+
+1. Bolt the twelve ribs of a set through the pin holes (M4; the pile is 30 mm).
+2. Open the fan on a table until neighbouring tips are 56 mm apart, centre to centre. That is a spread of
+   157°, the same as the printed flat fan.
+3. Fabric: one piece for each fan, the same cloth for both. A ring sector with inner radius 65 mm, outer
+   radius 230 mm, 165° wide covers the slats with a margin.
+4. Glue it to the same face of every slat. On set B that is the face that tilts upward; the cloth then
+   steps from one slat to the next.
+5. Measure both fans the same day as in section 6 of `docs/phase_logs/v2_w0_ground_truth.md`: ten
+   seconds of continuous swinging, average and maximum, at least twice each; then single strokes down and
+   up (states A and B of the evening test). Note which way the turned fan was held (which face up).
+
+## Result
+
+Not printed yet.

@@ -88,7 +88,11 @@ its evidence is in. The rows are those of ADR-0014; the state of every row is in
 
 ## Proposals
 
-None at present.
+Not in force. A proposal may be edited until the operator accepts or rejects it.
+
+| ADR | Proposal | Status |
+|---|---|---|
+| [ADR-0016](0016-exploration-ribs-membrane-and-bending.md) — Exploration alongside the main line: ribs with a membrane, bending in the simulation, free tools only | A fan of printed ribs with a membrane is explored beside the rigid-blade line, starting with two printed rib sets with glued cloth (flat against turned 45°); simulation tools stay free and open-source; bending is explored as a spike, first by prescribed bending in SU2; cloth is tested on prints, not simulated. It changes no row of ADR-0014 or ADR-0015: the materials rule (A1) and the choice between blades and ribs stay open for the architecture ADR | **Proposed** 2026-12-24. The operator asked for it to be written down; that is not acceptance |
 
 ---
 

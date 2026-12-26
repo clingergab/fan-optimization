@@ -14,6 +14,8 @@ psi = phi/(spread/2), -1 to 1. Every mode is zero at rho = 0. Amplitudes are in 
                         angular part s0 = 1, s1 = psi, s2 = psi^2, s3 = psi^3
   "pleat_mm", "pleat_count", "pleat_phase_deg", "pleat_power":
                         pleat_mm * rho^pleat_power * cos(pi * pleat_count * psi + phase)
+  "pleat_skew":         adds -0.5 * skew * sin(2 * (the same angle)): at 1 or -1 the pleats lean one way,
+                        like a saw's teeth or a row of slats (added 2026-12-24)
 
 The solid is the mid-surface given a uniform thickness measured along the surface normal (not along z).
 Markers: "fan_surface", "farfield"; volume "fluid".
@@ -48,7 +50,13 @@ ANGULAR = {
     "s3": (lambda s: s**3, lambda s: 3 * s**2),
 }
 MODE_KEYS = [f"{a}_{b}" for a in RADIAL for b in ANGULAR]
-PLEAT_DEFAULTS = {"pleat_mm": 0.0, "pleat_count": 12.0, "pleat_phase_deg": 0.0, "pleat_power": 1.0}
+PLEAT_DEFAULTS = {
+    "pleat_mm": 0.0,
+    "pleat_count": 12.0,
+    "pleat_phase_deg": 0.0,
+    "pleat_power": 1.0,
+    "pleat_skew": 0.0,
+}
 
 
 def check_params(params):
@@ -82,9 +90,12 @@ def height(params, r, phi, r_in=R_IN, r_out=R_OUT, spread_deg=SPREAD_DEG):
         k, power = math.pi * pleat["pleat_count"], pleat["pleat_power"]
         arg = k * psi + math.radians(pleat["pleat_phase_deg"])
         q = np.clip(rho, 0.0, None)
-        h += amp * q**power * np.cos(arg)
-        h_rho += amp * power * q ** (power - 1) * np.cos(arg)
-        h_psi += -amp * q**power * k * np.sin(arg)
+        skew = pleat["pleat_skew"]
+        wave = np.cos(arg) - 0.5 * skew * np.sin(2 * arg)
+        d_wave = -np.sin(arg) - skew * np.cos(2 * arg)
+        h += amp * q**power * wave
+        h_rho += amp * power * q ** (power - 1) * wave
+        h_psi += amp * q**power * k * d_wave
     return h, h_rho / (r_out - r_in), h_psi / half
 
 
