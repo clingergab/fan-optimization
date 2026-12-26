@@ -11,7 +11,7 @@ import numpy as np
 import trimesh
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-STEM = "R1_rib-fan-test_2026-12-24"
+STEM = "R3_rib-fan-test_2026-12-26_tail22_w12.5"
 
 
 def draw(ax, mesh, title, elev, azim):
@@ -19,10 +19,10 @@ def draw(ax, mesh, title, elev, azim):
     shade = 0.45 + 0.55 * np.clip(mesh.face_normals @ light / np.linalg.norm(light), 0, 1)
     colours = np.outer(shade, [0.82, 0.70, 0.45])
     ax.add_collection3d(Poly3DCollection(mesh.triangles, facecolors=colours, edgecolors="none"))
-    ax.set_xlim(-12, 96)
+    ax.set_xlim(-26, 96)
     ax.set_ylim(-20, 20)
     ax.set_zlim(-2, 20)
-    ax.set_box_aspect((108, 40, 22), zoom=1.5)
+    ax.set_box_aspect((122, 40, 22), zoom=1.5)
     ax.set_proj_type("ortho")
     ax.view_init(elev=elev, azim=azim)
     ax.set_axis_off()
