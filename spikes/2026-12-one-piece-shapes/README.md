@@ -499,6 +499,103 @@ fast one. Push is compared at equal power.
   stroke. SU2's built-in swing is an even sine only, so this needs a way to give it another motion,
   which has not been looked into yet.
 
+**Time-step check (prediction written 2026-12-22, before the run).** The 2D plate check turned out to
+need a quarter of the time step to converge and to give its answer. The fan runs here all converged at
+200 steps a down-and-up, but the time step itself was never varied on a whole fan. So: the flat fan at
+4 mm cells again with 400 steps a down-and-up (`runs/flat_h4.0_axis100_steps400`). **Claude's prediction:**
+push and power over the second down-and-up within 2 % of the 200-step run (91.9 mN, 454.9 mW); peak force
+within 3 %.
+
+**Time-step check, result (2026-12-22).** Flat fan, 4 mm cells, 400 steps a down-and-up against 200:
+forward push 91.84 against 91.91 mN (−0.07 %), power 454.8 against 454.9 mW (−0.02 %), peak force 572.0
+against 572.1 mN. **The prediction (within 2 %) held with room to spare.** For a whole fan at this stroke,
+200 steps a down-and-up is enough; the 2D plate's need for a smaller step does not carry over.
+
+### Second set: a stroke nearer the operator's (prediction written 2026-12-22, before the runs)
+
+The stroke videos (`docs/phase_logs/v2_stroke_tracking.md`) give, as a reading and not a measurement, a
+swing of about 65° each way with equal time down and up, about a line near the hand, centred about 20°
+above level. In these runs the whole mesh turns with the fan, so where the swing is centred changes
+nothing in the flow, only which room direction is called forward; push is reported both along the
+mid-swing direction and along level, 20° below it. Runs: `flat` and `tip_hook30` at 4 mm cells, 65° each
+way, two a second (scaled afterwards), the turning line at the pin and 50 mm below it, since its place
+was not measurable (`runs/*_amp65_axis{0,50}`).
+
+**Claude's predictions:**
+1. Flat fan: the two strokes equal within 3 % on push and power, at both positions of the line.
+2. `tip_hook30` stays lopsided: the strong stroke's push at least twice the weak stroke's (it was 3.1
+   times at 40° and 100 mm). Its power on the two strokes within 10 % of each other.
+3. Over the whole down-and-up, `tip_hook30`'s push at equal power is within 10 % of flat, and not above
+   it.
+4. Moving the line from the pin to 50 mm below raises push by 1.3 to 1.8 times and power by 1.5 to 2.5
+   times, for both shapes.
+5. Every run passes the convergence check at 200 steps; if one does not, it is rerun at 400.
+
+**Second set, result (2026-12-22).** Four runs, 4 mm cells, 65° each way, two a second, second
+down-and-up; every run passed the convergence check with no step at the cap.
+
+| Run | Push along mid-swing: down, up, both (mN) | Power: down, up, both (mW) | Push along level: down, up, both (mN) |
+|---|---|---|---|
+| `flat`, line at the pin | 91.4, 90.6, 91.0 | 397, 405, 401 | 165.6, 3.6, 84.6 |
+| `tip_hook30`, line at the pin | 124.2, 54.2, 89.2 | 393, 435, 414 | 191.9, −35.6, 78.1 |
+| `flat`, line 50 mm below | 136.9, 137.2, 137.1 | 913, 925, 919 | 257.3, −1.4, 127.9 |
+| `tip_hook30`, line 50 mm below | 190.9, 74.3, 132.6 | 900, 966, 933 | 299.7, −67.7, 116.0 |
+
+"Along level" takes the swing to be centred 20° above level, as the videos read, and counts push in the
+level direction; it is the same runs, projected differently.
+
+| Prediction | Result |
+|---|---|
+| 1. Flat: strokes equal within 3 % | **Held** (push within 1 %, power within 2 %) |
+| 2. Hooked tip: strong stroke at least twice the weak; power within 10 % | Push **held** (2.3 and 2.6 times). Power **held** with the line 50 mm below (7 %) and **missed by a hair** at the pin (10.6 %) |
+| 3. Hooked tip not above flat at equal power, within 10 % | **Held** (−4 % at both positions) |
+| 4. Line 50 mm lower: push 1.3 to 1.8 times, power 1.5 to 2.5 times | **Held** (1.51 and 2.29 for flat) |
+| 5. All pass the convergence check | **Held** |
+
+**What it adds**
+
+1. The first set's findings carry over to a swing nearer the operator's: shape moves push between the
+   strokes and does not raise the total.
+2. **New: where the swing is centred decides which stroke sends air forward.** With the swing centred
+   20° above level, a *flat* fan already puts nearly all of its level push on the down stroke (165.6
+   against 3.6 mN), because the down stroke throws air forward and down and the up stroke forward and up.
+   The operator measured the down stroke the stronger with the printed flat fan (2.4 against 2.0 m/s,
+   `v2_w0_ground_truth.md` section 9); this is in the same direction, though far larger than the meter
+   shows. The 20° is a reading with a wide bracket, and this result leans on it directly: at 0° the
+   strokes are equal, so treat the size as unknown and the direction as likely.
+3. With the line 50 mm lower, the flat fan gives about 13 % less push at equal power (push ÷ power^(2/3):
+   1.45 against 1.67 in mN and mW), and holding the same pace takes 2.3 times the power. Where the hand
+   turns the fan matters more than any shape tried.
+
+### Third set: turned ribs as a stiff stand-in, and a lopsided shape (prediction written 2026-12-24, before the runs)
+
+For the rib fan test (`spikes/2026-12-rib-fan-test/`) and the operator's question about handedness.
+`slats_right` and `slats_left` are twelve leaning pleats, a rigid stand-in for ribs turned 45° with cloth
+pulled tight between them; the generator gained a `pleat_skew` setting for this. `twist25` is the
+lopsided shape of the first set. All at 4 mm cells, 65° each way, the turning line at the pin, to be
+compared with `flat_h4.0_amp65_axis0` (push 91.0 mN, power 401 mW). The stand-in is stiff: it says nothing
+of cloth that bellies or ribs that bend. At 4 mm cells a 6 mm pleat is coarsely drawn.
+
+**Claude's predictions:** each of the three within 2 % of flat on push and on power over the
+down-and-up; the split of push between the strokes within 5 % of even; `slats_right` and `slats_left`
+not told apart, beyond swapping which stroke gets a little more.
+
+**Result (2026-12-24; all three runs pass the convergence rule, no step at the cap):**
+
+| Shape | Push down, mN | Push up, mN | Push over both, mN | Power, mW | Push against flat | Power against flat |
+|---|---|---|---|---|---|---|
+| flat | 91.4 | 90.6 | 91.0 | 401.2 | | |
+| slats_right | 86.6 | 89.7 | 88.2 | 399.5 | −3.1 % | −0.4 % |
+| slats_left | 86.5 | 89.2 | 87.8 | 399.6 | −3.5 % | −0.4 % |
+| twist25 | 89.6 | 90.3 | 89.9 | 400.2 | −1.2 % | −0.2 % |
+
+Against the predictions: power within 2 % held for all three. Push within 2 % held for `twist25` and
+**missed for both leaning-pleat shapes** (3.1 % and 3.5 % less than flat). The split between strokes held
+(3.6 % at most). The two mirror images were not told apart (0.4 %), as predicted; mirroring left to right
+did not swap the strokes, which the prediction had allowed for. So as a stiff shape the turned-rib fan
+gives slightly less push than flat for the same power, and handedness shows nothing. This is a lead
+(ADR-0015 row S19): the 6 mm pleats are coarsely drawn at 4 mm cells, and nothing here bends.
+
 **What this does and does not mean**
 
 - It does **not** mean shape is worthless. With an even stroke and both strokes counted alike, moving push
