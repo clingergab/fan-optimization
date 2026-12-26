@@ -13,12 +13,11 @@ the ADR wins and this page is wrong. If an ADR and a quote disagree, the quote w
 **Reviews, agent briefs and plans compare against this page and the ADRs it cites, not against a summary
 written for the occasion** (`CLAUDE.md` §7.7).
 
-Last updated: 2026-12-24 (ADR-0016 proposed: section 4a). Before that, 2026-12-22 (ADR-0015, the
+Last updated: 2026-12-26 (ADR-0016 accepted: section 4a). Before that, 2026-12-22 (ADR-0015, the
 simulation decision, accepted: rows E3, E5 and E6).
 
-**[ADR-0016](adr/0016-exploration-ribs-membrane-and-bending.md) is proposed, not accepted.** Its rows are
-in section 4a and nowhere else on this page. Until the operator accepts it, none of them is a decision,
-whatever state the row carries.
+**[ADR-0016](adr/0016-exploration-ribs-membrane-and-bending.md) was accepted by the operator on
+2026-12-26** ("ok i accept the ADR"). Its rows are in section 4a; only those marked Decided are decisions.
 
 ## How to read the states
 
@@ -124,13 +123,12 @@ the V1.1 tail-test print (H1). ADR-0009, ADR-0010 and ADR-0012 stay in force for
 fan only; where they differ from the rows above is set out in ADR-0014, "Relation to ADR-0009, ADR-0010
 and ADR-0012".
 
-## 4a. Exploration alongside the main line (ADR-0016, **proposed**)
+## 4a. Exploration alongside the main line (ADR-0016, accepted 2026-12-26)
 
-Raised by the operator on 2026-12-23 and 2026-12-24. The states below are those the ADR proposes; they
-take effect only if it is accepted. Nothing here changes a row above: D1 (rigid printed blades) and A1
+Raised by the operator on 2026-12-23 and 2026-12-24. Nothing here changes a row above: D1 (rigid printed blades) and A1
 (the materials rule) stand as they are. All of it is exploration under row E5.
 
-| Row | What | State proposed |
+| Row | What | State |
 |---|---|---|
 | X1 | A fan of printed ribs with a membrane between them is explored alongside the rigid-blade line. The operator: "im open to testing anything"; "i think all of this can be added as on our current path, even if still exploratory" | Decided (as exploration, not as a design) |
 | X2 | The first test: twelve flat printed ribs against twelve turned 45° after the pin, each with glued cloth ([`../spikes/2026-12-rib-fan-test/`](../spikes/2026-12-rib-fan-test/README.md)). The operator proposed it | Decided (the test) |
@@ -193,6 +191,7 @@ The binding rules are in `CLAUDE.md`.
 | 2026-12-19 | The old V2 plan and backlog reviewed against the direction; their ideas carried into `backlog.md`; the originals archived | [`research/v2_plan_review_2026-12-19/`](research/v2_plan_review_2026-12-19/README.md) |
 | 2026-12-19 | The roadmap accepted by the operator ("i accept the roadmap.") | [`roadmap.md`](roadmap.md) |
 | 2026-12-24 | The operator raised a fan of ribs with a membrane, asked for a quick flat-against-turned rib print, asked for a survey of free tools for bending, and asked that this be documented. Written as a proposal | ADR-0016 (proposed) |
+| 2026-12-26 | ADR-0016 accepted by the operator ("ok i accept the ADR") | ADR-0016 status line |
 
 Decisions still to come, each as its own ADR after its evidence: objective, simulation, architecture, TO
 formulation, optimization, measurement. What each waits on is in [`adr/README.md`](adr/README.md).
