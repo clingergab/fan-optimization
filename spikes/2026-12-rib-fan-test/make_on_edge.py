@@ -11,7 +11,8 @@ import cadquery as cq
 import rib_geometry as g
 import trimesh
 
-STEM = "R4_rib-fan-test_2026-12-26_tail22_w12.5_B-turned45_on-edge"
+STEM = "R5_rib-fan-test_2026-12-26_tail22_w12.5_B-turned45_on-edge_opens-right"
+MIRROR_Y = [[1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
 GAP = 6.0
 
 
@@ -27,6 +28,8 @@ def main(argv):
             g.on_edge_uncut(g.TURN_DEG), str(raw), tolerance=0.01, angularTolerance=0.1
         )
         one = trimesh.load(raw).slice_plane([0, 0, 0], [0, 0, 1], cap=True)
+    # R4 leaned the slat the way that lets the nearest rib slide only to the left; mirrored here.
+    one.apply_transform(MIRROR_Y)
     pitch = round(one.extents[1] + GAP)
     copies = []
     for i in range(g.RIB_COUNT):

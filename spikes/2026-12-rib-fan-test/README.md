@@ -129,6 +129,32 @@ the fan folding) and a smaller foot.
 direction as well as in the turn: layers run along both ribs either way, so bending strength along the
 length should be alike, but it is one more difference between the two fans.
 
+### Version R5 of set B (2026-12-26): the turn the right way round
+
+The operator, on the R4 file: "i think the angle is in the wrong direction. if im right handed and
+sliding the top rib to the right, the angle is leftwards right? the andgle should be to the right, else
+it wont open to the right". **The operator was right about R4.** Turned slats stack like the slats of a
+blind, with 0.27 mm between them, so a rib can slide over its neighbour in one direction only: the way
+that moves it off the neighbour's raised edge. Which direction that is depends on which way the slats
+lean. Checked on the meshes, with the ribs laid base-flat and stacked 2.5 mm apart, at 150 mm from the
+pin: R3's turned rib lets the upper rib move towards −y and blocks +y after less than 1 mm; **R4 was its
+mirror image** (a slip of Claude's in turning the rib onto its edge: the lean was built from the other
+side) and lets it move only towards +y.
+
+`R5_..._on-edge_opens-right` is R4 mirrored, so it leans as R3 did. Held with the tips up, **the rib
+nearest you slides to the right**, and each slat's left edge is the one nearer you. This is true
+whichever face of the fan is towards you. A fan that opens to the left would be the mirror image.
+
+| File | Size | PLA |
+|---|---|---|
+| `R5_rib-fan-test_2026-12-26_tail22_w12.5_B-turned45_on-edge_opens-right_plate-of-12.stl` | 247 × 186 × 12.5 mm | about 77 g |
+| `R5_…_opens-right_rib.stl` | one rib | about 6.4 g |
+
+Checked: closed solids, twelve bodies; no face under 45° but the top of the pin hole; opening direction
+as above. Not sliced. **Print R5 for set B and R3's `A-flat` for set A. R1, R2, R3's set B and R4 are
+left in place and not to be used.** It also means the turned fan cannot be opened the wrong way at all,
+and has a firm closed position; neither is true of the flat set.
+
 ## Putting the fans together
 
 1. Bolt the twelve ribs of a set through the pin holes (M4; the pile is 30 mm).
