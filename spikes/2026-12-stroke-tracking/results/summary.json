@@ -1,0 +1,381 @@
+{
+ "print": {
+  "taped_tip_to_pin_cm": 22.5,
+  "side": {
+   "clip": "print_side",
+   "frames": [
+    1050,
+    1700
+   ],
+   "scale_px_per_cm": 15.26,
+   "tip_seen_sharp_share_of_frames": 0.249,
+   "points_dropped_as_stray": 0,
+   "points_dropped_beyond_taped_plus_6cm": 0,
+   "tops": 19,
+   "top_height_cm": [
+    19.0,
+    1.1,
+    19
+   ],
+   "top_height_cm_min_max": [
+    17.3,
+    21.4
+   ],
+   "tip_height_max_cm": 21.5,
+   "tip_from_pin_estimate_max_cm": 22.4,
+   "tip_along_arm_at_top_minus_pin_cm": [
+    6.1,
+    0.8,
+    19
+   ],
+   "tip_height_within_taped_plus_4cm": true,
+   "top_angle_reading_deg": [
+    66.6,
+    4.5,
+    19
+   ],
+   "pace_per_s": [
+    3.7,
+    3.54,
+    3.87,
+    18
+   ],
+   "wrist_band_travel_cm": [
+    4.8,
+    1.1,
+    18
+   ],
+   "wrist_height_at_tip_top_0low_1high": [
+    0.69,
+    0.22,
+    18
+   ]
+  },
+  "second": {
+   "clip": "print_second",
+   "frames": [
+    150,
+    1120
+   ],
+   "tip_seen_share_of_frames": 0.584,
+   "points_kept": 565,
+   "points_dropped_as_stray": 2,
+   "cycles": 25,
+   "pace_per_s": [
+    3.24,
+    3.08,
+    3.38,
+    25
+   ],
+   "down_share_of_cycle": [
+    0.479,
+    0.059,
+    25
+   ],
+   "top_height_px": [
+    262.0,
+    32.0,
+    25
+   ],
+   "bottom_height_px": [
+    -219.0,
+    24.0,
+    25
+   ],
+   "bottom_over_top": [
+    -0.844,
+    0.105,
+    25
+   ],
+   "scale_from_bands_px_per_cm": 10.59,
+   "top_height_cm_at_band_scale": 23.8,
+   "top_exceeds_taped_radius_by_cm": 1.3,
+   "reading_bottom_deg": [
+    -55.1,
+    15.3,
+    25
+   ],
+   "reading_bottom_bracket_deg": {
+    "top70_axis-2cm_f1200": -33.2,
+    "top70_axis-2cm_f1900": -37.1,
+    "top70_axis+0cm_f1200": -43.7,
+    "top70_axis+0cm_f1900": -48.3,
+    "top70_axis+2cm_f1200": -63.6,
+    "top70_axis+2cm_f1900": -70.6,
+    "top90_axis-2cm_f1200": -36.7,
+    "top90_axis-2cm_f1900": -40.7,
+    "top90_axis+0cm_f1200": -49.2,
+    "top90_axis+0cm_f1900": -54.0,
+    "top90_axis+2cm_f1200": "not possible",
+    "top90_axis+2cm_f1900": "not possible"
+   },
+   "reading_wave_mean_deg": 18.4,
+   "reading_first_harmonic_deg": 65.1,
+   "reading_second_harmonic_deg": 13.0,
+   "reading_second_over_first": 0.199,
+   "reading_wave_rms_miss_deg": 17.5,
+   "reading_wave_peak_down_deg_per_s": 1590.0,
+   "reading_wave_peak_up_deg_per_s": 1592.0,
+   "reading_speed_across_unseen_middle_down_deg_per_s": [
+    1250.0,
+    156.0,
+    25
+   ],
+   "reading_speed_across_unseen_middle_up_deg_per_s": [
+    1144.0,
+    194.0,
+    25
+   ],
+   "unseen_middle_s": [
+    0.071,
+    0.01,
+    50
+   ],
+   "height_wave_second_over_first": 0.277,
+   "phase_bins_with_points_of_36": 36
+  }
+ },
+ "large": {
+  "taped_tip_to_pin_cm": 32.0,
+  "side": {
+   "clip": "large_side",
+   "frames": [
+    400,
+    1450
+   ],
+   "scale_px_per_cm": 16.09,
+   "tip_seen_sharp_share_of_frames": 0.324,
+   "points_dropped_as_stray": 10,
+   "points_dropped_beyond_taped_plus_6cm": 0,
+   "tops": 24,
+   "top_height_cm": [
+    29.9,
+    2.0,
+    24
+   ],
+   "top_height_cm_min_max": [
+    25.7,
+    32.8
+   ],
+   "tip_height_max_cm": 32.7,
+   "tip_from_pin_estimate_max_cm": 33.0,
+   "tip_along_arm_at_top_minus_pin_cm": [
+    5.5,
+    2.3,
+    24
+   ],
+   "tip_height_within_taped_plus_4cm": true,
+   "top_angle_reading_deg": [
+    74.5,
+    10.9,
+    24
+   ],
+   "pace_per_s": [
+    2.96,
+    2.75,
+    3.03,
+    23
+   ],
+   "wrist_band_travel_cm": [
+    4.3,
+    0.9,
+    23
+   ],
+   "wrist_height_at_tip_top_0low_1high": [
+    0.57,
+    0.21,
+    23
+   ]
+  },
+  "second": null
+ },
+ "small": {
+  "taped_tip_to_pin_cm": 19.0,
+  "side": {
+   "clip": "small_side",
+   "frames": [
+    300,
+    1650
+   ],
+   "scale_px_per_cm": 14.47,
+   "tip_seen_sharp_share_of_frames": 0.383,
+   "points_dropped_as_stray": 27,
+   "points_dropped_beyond_taped_plus_6cm": 25,
+   "tops": 38,
+   "top_height_cm": [
+    19.5,
+    0.5,
+    38
+   ],
+   "top_height_cm_min_max": [
+    18.6,
+    20.4
+   ],
+   "tip_height_max_cm": 20.4,
+   "tip_from_pin_estimate_max_cm": 22.2,
+   "tip_along_arm_at_top_minus_pin_cm": [
+    -6.5,
+    1.4,
+    38
+   ],
+   "tip_height_within_taped_plus_4cm": true,
+   "top_angle_reading_deg": [
+    87.3,
+    4.4,
+    38
+   ],
+   "pace_per_s": [
+    3.39,
+    3.32,
+    3.53,
+    37
+   ],
+   "wrist_band_travel_cm": [
+    5.4,
+    0.8,
+    37
+   ],
+   "wrist_height_at_tip_top_0low_1high": [
+    0.79,
+    0.19,
+    37
+   ]
+  },
+  "second": {
+   "clip": "small_second",
+   "frames": [
+    200,
+    1000
+   ],
+   "tip_seen_share_of_frames": 0.466,
+   "points_kept": 362,
+   "points_dropped_as_stray": 11,
+   "cycles": 14,
+   "pace_per_s": [
+    3.65,
+    3.59,
+    3.77,
+    14
+   ],
+   "down_share_of_cycle": [
+    0.545,
+    0.027,
+    14
+   ],
+   "top_height_px": [
+    248.0,
+    12.0,
+    14
+   ],
+   "bottom_height_px": [
+    -165.0,
+    12.0,
+    14
+   ],
+   "bottom_over_top": [
+    -0.666,
+    0.044,
+    14
+   ],
+   "scale_from_bands_px_per_cm": 10.44,
+   "top_height_cm_at_band_scale": 24.0,
+   "top_exceeds_taped_radius_by_cm": 5.0,
+   "reading_bottom_deg": [
+    -34.7,
+    3.1,
+    14
+   ],
+   "reading_bottom_bracket_deg": {
+    "top70_axis-2cm_f1200": -22.7,
+    "top70_axis-2cm_f1900": -25.4,
+    "top70_axis+0cm_f1200": -29.8,
+    "top70_axis+0cm_f1900": -32.9,
+    "top70_axis+2cm_f1200": -39.7,
+    "top70_axis+2cm_f1900": -43.4,
+    "top90_axis-2cm_f1200": -24.8,
+    "top90_axis-2cm_f1900": -27.5,
+    "top90_axis+0cm_f1200": -32.7,
+    "top90_axis+0cm_f1900": -35.8,
+    "top90_axis+2cm_f1200": -44.0,
+    "top90_axis+2cm_f1900": -47.8
+   },
+   "reading_wave_mean_deg": 25.5,
+   "reading_first_harmonic_deg": 51.5,
+   "reading_second_harmonic_deg": 10.0,
+   "reading_second_over_first": 0.194,
+   "reading_wave_rms_miss_deg": 12.1,
+   "reading_wave_peak_down_deg_per_s": 1349.0,
+   "reading_wave_peak_up_deg_per_s": 1498.0,
+   "reading_speed_across_unseen_middle_down_deg_per_s": [
+    1101.0,
+    131.0,
+    14
+   ],
+   "reading_speed_across_unseen_middle_up_deg_per_s": [
+    1016.0,
+    77.0,
+    14
+   ],
+   "unseen_middle_s": [
+    0.083,
+    0.009,
+    28
+   ],
+   "height_wave_second_over_first": 0.3,
+   "phase_bins_with_points_of_36": 22
+  }
+ },
+ "print_side_early": {
+  "taped_tip_to_pin_cm": 22.5,
+  "side": {
+   "clip": "print_side",
+   "frames": [
+    180,
+    400
+   ],
+   "scale_px_per_cm": 15.42,
+   "tip_seen_sharp_share_of_frames": 0.29,
+   "points_dropped_as_stray": 0,
+   "points_dropped_beyond_taped_plus_6cm": 0,
+   "tops": 7,
+   "top_height_cm": [
+    21.6,
+    0.7,
+    7
+   ],
+   "top_height_cm_min_max": [
+    20.8,
+    22.9
+   ],
+   "tip_height_max_cm": 22.9,
+   "tip_from_pin_estimate_max_cm": 23.1,
+   "tip_along_arm_at_top_minus_pin_cm": [
+    4.2,
+    0.9,
+    7
+   ],
+   "tip_height_within_taped_plus_4cm": true,
+   "top_angle_reading_deg": [
+    74.6,
+    7.2,
+    7
+   ],
+   "pace_per_s": [
+    3.69,
+    3.59,
+    3.79,
+    6
+   ],
+   "wrist_band_travel_cm": [
+    3.2,
+    0.8,
+    6
+   ],
+   "wrist_height_at_tip_top_0low_1high": [
+    0.58,
+    0.21,
+    6
+   ]
+  }
+ }
+}
