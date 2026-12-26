@@ -36,6 +36,15 @@ SHAPES = {
         "what": "Twelve pleats like a paper fan's: ridges 4 mm above and valleys 4 mm below at the tip,"
         " fading to nothing at the grip.",
     },
+    "slats_right": {
+        "params": {"pleat_mm": 2.5, "pleat_count": 12.0, "pleat_skew": 1.0},
+        "what": "Twelve leaning pleats, a stiff stand-in for ribs turned about their length with cloth"
+        " between them: about 6 mm from ridge to valley at the tip, steep on one side.",
+    },
+    "slats_left": {
+        "params": {"pleat_mm": 2.5, "pleat_count": 12.0, "pleat_skew": -1.0},
+        "what": "The mirror image of slats_right.",
+    },
     "belly15": {
         "params": {"w1_s0": 15.0},
         "what": "A belly: the middle of the fan's length bulges 15 mm towards +z; grip and tip stay in"
