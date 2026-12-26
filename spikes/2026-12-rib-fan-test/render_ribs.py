@@ -11,7 +11,7 @@ import numpy as np
 import trimesh
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-STEM = "R2_rib-fan-test_2026-12-26_tail22"
+STEM = "R3_rib-fan-test_2026-12-26_tail22_w12.5"
 
 
 def draw(ax, mesh, title, elev, azim):

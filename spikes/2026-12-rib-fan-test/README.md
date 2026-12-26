@@ -81,6 +81,25 @@ Checked: closed solids, twelve bodies a plate, the tail ends 22 mm below the pin
 here is a plain rounded bar; the tail test's tail was tapered and wider, so this tests having a tail, not
 that tail's shape.
 
+### Version R3 (2026-12-26): one width of 12.5 mm from tail to tip
+
+The operator asked why the base and tail were so much wider than the slat (14 mm against 10 mm
+narrowing to 6 mm; both were Claude's choices, neither measured), and chose: "lets make it all 12-13mm
+the small store fan is about 10mm and the large one is about 15mm so we can split the diff". `R3_...` is
+12.5 mm wide over its whole length: tail, base and slat, with no taper to the tip. The tail (22 mm), the
+thicknesses (base 2.5 mm, slat 1.5 mm) and the turn are as in R2. **Print the R3 files; R1 and R2 are
+left in place and not to be used.**
+
+| File | Size | PLA |
+|---|---|---|
+| `R3_rib-fan-test_2026-12-26_tail22_w12.5_A-flat_plate-of-12.stl` | 247 × 200 × 2.5 mm | about 80 g |
+| `R3_rib-fan-test_2026-12-26_tail22_w12.5_B-turned45_plate-of-12.stl` | 247 × 212 × 10.8 mm | about 80 g |
+| `…_A-flat_rib.stl`, `…_B-turned45_rib.stl` | one rib each | about 6.7 g |
+
+Checked: closed solids, twelve bodies a plate; the flat rib measures 12.5 mm wide at five places along
+its length. Not sliced. The wider slat is stiffer and heavier than R2's, so the bend estimate above
+(about 12 mm at the tip for the flat rib) no longer applies as a figure.
+
 ## Putting the fans together
 
 1. Bolt the twelve ribs of a set through the pin holes (M4; the pile is 30 mm).
