@@ -63,6 +63,24 @@ thicknesses above, the turn made over 30 mm, all ribs turned the same way. A fla
 soft: by a rough hand sum it bends about 12 mm at the tip under its share of the air load, and the turned
 one several times less. That difference is part of what is being tested.
 
+### Version R2 (2026-12-26): a 22 mm tail below the pin
+
+The operator, on seeing the first files in the slicer: "the pins are at the very end, you left no tail".
+The first files (`R1_...`) had the pin hole at the very end of the rib, which was Claude's oversight: the
+tail test had found the fan more comfortable with a tail resting in the palm. `R2_...` extends the base
+22 mm below the pin (the tail test's length), at the base's full width and thickness, with a rounded
+end. Nothing else is changed. **Print the R2 files; the R1 files are left in place and not to be used.**
+
+| File | Size | PLA |
+|---|---|---|
+| `R2_rib-fan-test_2026-12-26_tail22_A-flat_plate-of-12.stl` | 247 × 212 × 2.5 mm | about 66 g |
+| `R2_rib-fan-test_2026-12-26_tail22_B-turned45_plate-of-12.stl` | 248 × 200 × 11.8 mm | about 66 g |
+| `…_A-flat_rib.stl`, `…_B-turned45_rib.stl` | one rib each | about 5.5 g |
+
+Checked: closed solids, twelve bodies a plate, the tail ends 22 mm below the pin. Not sliced. The tail
+here is a plain rounded bar; the tail test's tail was tapered and wider, so this tests having a tail, not
+that tail's shape.
+
 ## Putting the fans together
 
 1. Bolt the twelve ribs of a set through the pin holes (M4; the pile is 30 mm).

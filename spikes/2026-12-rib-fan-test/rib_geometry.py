@@ -8,6 +8,7 @@ PIN_HOLE_D = 4.4
 BASE_WIDTH = 14.0
 BASE_THICKNESS = 2.5
 BASE_END_X = 30.0
+TAIL_LENGTH = 22.0
 TURN_END_X = 60.0
 TIP_X = 225.0
 SLAT_WIDTH_ROOT = 10.0
@@ -49,13 +50,16 @@ def sections(turn_deg):
 
 
 def rib(turn_deg):
-    """One rib, pin at the origin, along +x, base lying on z = 0."""
+    """One rib, pin at the origin, along +x, base lying on z = 0, a tail of TAIL_LENGTH below the pin."""
+    tail_end = BASE_WIDTH / 2 - TAIL_LENGTH
     base = (
         cq.Workplane("XY")
-        .center(BASE_END_X / 2, 0)
-        .rect(BASE_END_X, BASE_WIDTH)
+        .center((BASE_END_X + tail_end) / 2, 0)
+        .rect(BASE_END_X - tail_end, BASE_WIDTH)
         .extrude(BASE_THICKNESS)
-        .union(cq.Workplane("XY").circle(BASE_WIDTH / 2).extrude(BASE_THICKNESS))
+        .union(
+            cq.Workplane("XY").center(tail_end, 0).circle(BASE_WIDTH / 2).extrude(BASE_THICKNESS)
+        )
         .faces(">Z")
         .workplane(origin=(0, 0, 0))
         .hole(PIN_HOLE_D)
