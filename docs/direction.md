@@ -13,7 +13,12 @@ the ADR wins and this page is wrong. If an ADR and a quote disagree, the quote w
 **Reviews, agent briefs and plans compare against this page and the ADRs it cites, not against a summary
 written for the occasion** (`CLAUDE.md` §7.7).
 
-Last updated: 2026-12-22 (ADR-0015, the simulation decision, accepted: rows E3, E5 and E6).
+Last updated: 2026-12-24 (ADR-0016 proposed: section 4a). Before that, 2026-12-22 (ADR-0015, the
+simulation decision, accepted: rows E3, E5 and E6).
+
+**[ADR-0016](adr/0016-exploration-ribs-membrane-and-bending.md) is proposed, not accepted.** Its rows are
+in section 4a and nowhere else on this page. Until the operator accepts it, none of them is a decision,
+whatever state the row carries.
 
 ## How to read the states
 
@@ -119,6 +124,27 @@ the V1.1 tail-test print (H1). ADR-0009, ADR-0010 and ADR-0012 stay in force for
 fan only; where they differ from the rows above is set out in ADR-0014, "Relation to ADR-0009, ADR-0010
 and ADR-0012".
 
+## 4a. Exploration alongside the main line (ADR-0016, **proposed**)
+
+Raised by the operator on 2026-12-23 and 2026-12-24. The states below are those the ADR proposes; they
+take effect only if it is accepted. Nothing here changes a row above: D1 (rigid printed blades) and A1
+(the materials rule) stand as they are. All of it is exploration under row E5.
+
+| Row | What | State proposed |
+|---|---|---|
+| X1 | A fan of printed ribs with a membrane between them is explored alongside the rigid-blade line. The operator: "im open to testing anything"; "i think all of this can be added as on our current path, even if still exploratory" | Decided (as exploration, not as a design) |
+| X2 | The first test: twelve flat printed ribs against twelve turned 45° after the pin, each with glued cloth ([`../spikes/2026-12-rib-fan-test/`](../spikes/2026-12-rib-fan-test/README.md)). The operator proposed it | Decided (the test) |
+| X3 | Cloth and glue in these tests are a test tool. A1 is unchanged. The operator: "the material rule can change if we change from the current pannel/blade like design to a rib like design" | Open (architecture ADR, with X4) |
+| X4 | Whether the next fan is rigid blades or ribs with a membrane | Open (architecture ADR, after the rib fan test and the coupons) |
+| X5 | A printed membrane, which would keep a rib fan within Tier 2 | Open (no coupon designed) |
+| X6 | Simulation tools stay free and open-source. The operator: "going commercial and/or expensive is not what id like, so if SU2 is the best route then we continue on this route" | Decided |
+| X7 | Bending is explored in the simulation now, as a spike. The operator: "if adding 'bending' physics or otherwise (and you think its worth it) then im good with it". ADR-0015 rows S15 and S16 are unchanged | Decided (that the spike is run) |
+| X8 | The first route is prescribed bending in SU2 (the bend taken from a measurement), starting with a go or no-go; a coupled calculation with other free tools is held back as a referee | Working assumption (Claude's choice, from [the survey](research/flexible_simulation_survey_2026-12-24/README.md)) |
+| X9 | Cloth that bellies is not simulated; it is tested on printed fans | Working assumption (from the survey, which ran nothing) |
+| X10 | Stiff stand-ins may be simulated for the rib fan and for handedness, prediction first; their results are leads | Working assumption |
+| X11 | If the design moves to ribs and a membrane, the optimizer may be run on printed and measured fans | Open (optimization ADR) |
+| X12 | Measurements from a printed rib for the bending work: tip drop under a weight, a pluck test, slow-motion video of a swung rib | Working assumption (protocol to be written) |
+
 ## 5. What changed from V1, and why
 
 | V1 | Now | Why |
@@ -166,6 +192,7 @@ The binding rules are in `CLAUDE.md`.
 | 2026-12-19 | The kept code brought to the testing requirements (row F9): the six named fixes of ADR-0013, coverage of lines and branches on every file, checkers on every pull request | [`research/kept_code_2026-12-19/`](research/kept_code_2026-12-19/plan.md); the vetting ledger |
 | 2026-12-19 | The old V2 plan and backlog reviewed against the direction; their ideas carried into `backlog.md`; the originals archived | [`research/v2_plan_review_2026-12-19/`](research/v2_plan_review_2026-12-19/README.md) |
 | 2026-12-19 | The roadmap accepted by the operator ("i accept the roadmap.") | [`roadmap.md`](roadmap.md) |
+| 2026-12-24 | The operator raised a fan of ribs with a membrane, asked for a quick flat-against-turned rib print, asked for a survey of free tools for bending, and asked that this be documented. Written as a proposal | ADR-0016 (proposed) |
 
 Decisions still to come, each as its own ADR after its evidence: objective, simulation, architecture, TO
 formulation, optimization, measurement. What each waits on is in [`adr/README.md`](adr/README.md).
