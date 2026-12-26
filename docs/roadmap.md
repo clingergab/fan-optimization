@@ -184,7 +184,7 @@ the meter, the pendulum) are unchanged.
 
 **2026-12-24: exploration added alongside stage 1.** The operator: "i think all of this should be
 documented... maybe ADR or roadmap, direction and so on... i think all of this can be added as on our
-current path, even if still exploratory". What is added, set out in ADR-0016 (proposed, not accepted):
+current path, even if still exploratory". What is added, set out in ADR-0016 (accepted by the operator on 2026-12-26: "ok i accept the ADR"):
 
 - **The rib fan test** (`spikes/2026-12-rib-fan-test/`): twelve flat printed ribs against twelve turned
   45°, each with glued cloth, measured like the other fans. Operator prints and measures; Claude built the

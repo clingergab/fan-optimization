@@ -42,6 +42,7 @@ test, what is open) read [`../direction.md`](../direction.md), which cites these
 | [ADR-0010](0010-v1-1-open-stop-and-seam-seal.md) — V1.1: open stop at the design angle, and seam sealing | A strip across each seam to stop the fan at its design angle and seal the gaps. Its first decision (moving the detent) was superseded by ADR-0012 | **Accepted**, for the **V1.1 comfort-test fan only**. See the note below |
 | [ADR-0012](0012-v1-1-settled-tail-and-detent.md) — V1.1 settled: a 22 mm tail, and the detent unchanged | Settles ADR-0009's tail at 22 mm and keeps the V1 detent | **Accepted**, for the **V1.1 comfort-test fan only**. See the note below |
 | [ADR-0015](0015-simulation.md) — Simulation: an incompressible flow solver, checked against known answers, run on blades in their fan | How a simulation is run and checked: SU2's incompressible solver; forces in newtons; every time step checked for convergence, failed runs discarded; one mesh recipe with its error measured; never a single blade; 3D only; pace not assumed; results per stroke; a published plate experiment kept as a test; what every run saves. Until the simulation has reproduced measured differences between printed fans it may be used to explore, and nothing is built on it (row S19, which settles ADR-0014 rows E3 and E5) | **Accepted** (operator, 2026-12-22: "i accept ADR 15"). Only its rows marked Decided are decisions. Open in it: whole fan or a few blades (S11), the real stroke and turning axis (S14), bending (S16), how wind forward is scored (S22) |
+| [ADR-0016](0016-exploration-ribs-membrane-and-bending.md) — Exploration alongside the main line: ribs with a membrane, bending in the simulation, free tools only | A fan of printed ribs with a membrane is explored beside the rigid-blade line, starting with two printed rib sets with glued cloth (flat against turned 45°); simulation tools stay free and open-source; bending is explored as a spike, first by prescribed bending in SU2; cloth is tested on prints, not simulated. It changes no row of ADR-0014 or ADR-0015: the materials rule (A1) and the choice between blades and ribs stay open for the architecture ADR | **Accepted** (operator, 2026-12-26: "ok i accept the ADR"). Only its rows marked Decided are decisions (X1, X2, X6, X7). Open in it: blades or ribs and the materials rule (X3, X4), a printed membrane (X5), optimizing on printed fans (X11) |
 
 **Note on ADR-0009, ADR-0010 and ADR-0012** (ADR-0013, decisions 18 and 22). This note describes; it
 does not amend them. An accepted ADR is changed only by a later accepted ADR, through its status line.
@@ -88,11 +89,7 @@ its evidence is in. The rows are those of ADR-0014; the state of every row is in
 
 ## Proposals
 
-Not in force. A proposal may be edited until the operator accepts or rejects it.
-
-| ADR | Proposal | Status |
-|---|---|---|
-| [ADR-0016](0016-exploration-ribs-membrane-and-bending.md) — Exploration alongside the main line: ribs with a membrane, bending in the simulation, free tools only | A fan of printed ribs with a membrane is explored beside the rigid-blade line, starting with two printed rib sets with glued cloth (flat against turned 45°); simulation tools stay free and open-source; bending is explored as a spike, first by prescribed bending in SU2; cloth is tested on prints, not simulated. It changes no row of ADR-0014 or ADR-0015: the materials rule (A1) and the choice between blades and ribs stay open for the architecture ADR | **Proposed** 2026-12-24. The operator asked for it to be written down; that is not acceptance |
+None at present.
 
 ---
 
