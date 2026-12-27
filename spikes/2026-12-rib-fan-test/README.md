@@ -192,6 +192,16 @@ Checked: closed solids, twelve bodies; 12.5 × 2.5 mm at four places along the r
 pair to print is now R6's flat set and R5's turned set.** The flat fan's ribs are heavier than the
 turned fan's (9.5 g against 6.4 g each), which is one more difference between the two.
 
+### The number of ribs is not a decision (the operator, 2026-12-26)
+
+"the 12 count of ribs is rolling over from our decision to use 12 blades and is not a decision we
+actually made or thought about. i checked and the large fan has 13 ribs while the small fan has over 20
+ribs. the 12 blades design we had would probably actually be 13 ribs too". Twelve ribs give eleven cloth
+panels of 14.3° over the 157° spread; twelve panels (one per blade of the old fan) would need thirteen
+ribs. For this test the count is the same in both fans, so it does not affect what is compared. The
+count stays open (`docs/direction.md` row D4). The tip clip and the paper template are built for twelve
+ribs over 157° and would have to be rebuilt for another count.
+
 ## Putting the fans together
 
 **A full-size paper template** is drawn by `make_assembly_template.py` (four US Letter pages, printed at

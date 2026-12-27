@@ -219,6 +219,15 @@ A candidate for the architecture decision, not a decision. What bears on it so f
 - **Not tested:** shapes that differ left to right, and handedness. The one-piece generator can make
   them; a first pair of runs with the operator's swing would cost about an hour.
 
+### The number of ribs (the operator, 2026-12-26)
+
+The rib fan test uses twelve ribs only because the old fan had twelve blades; the operator: it "is not a
+decision we actually made or thought about". The large store fan has 13 ribs, the small one over 20. A
+candidate variable for the architecture decision (row D4, open) and for the optimizer: more ribs mean
+narrower cloth panels (less bellying between ribs), more weight and a thicker fold. Note that n cloth
+panels need n + 1 ribs.
+
+
 ## 5. For the optimization decision
 
 - **The ML path in order of payoff:** a fast learned stand-in for the flow simulation; one for the
