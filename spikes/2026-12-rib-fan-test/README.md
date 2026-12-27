@@ -194,6 +194,18 @@ turned fan's (9.5 g against 6.4 g each), which is one more difference between th
 
 ## Putting the fans together
 
+**A full-size paper template** is drawn by `make_assembly_template.py` (four US Letter pages, printed at
+100 %; `assembly_template_2026-12-26.pdf` here, and a copy in `print_ready/coupons/`). It shows the pin,
+the twelve ribs 14.3° apart, the line of the tips, and the cloth's outline. Each page carries a 100 mm
+bar to check the print scale. The steps below came first and still hold; the template replaces
+measuring the tips apart.
+
+**The turned fan's cloth cannot lie as flat as the flat fan's.** From one slanted slat to the next the
+cloth steps down about 9 mm. Near the tips that adds under 2 % to its path; near the inner edge, where
+the slats are close together, it adds far more. A flat-cut piece therefore fits at the tips and is
+short near the inner edge. Work from the tips inward and let the inner edge sit where it will.
+
+
 1. Bolt the twelve ribs of a set through the pin holes (M4; the pile is 30 mm).
 2. Open the fan on a table until neighbouring tips are 56 mm apart, centre to centre. That is a spread of
    157°, the same as the printed flat fan.
