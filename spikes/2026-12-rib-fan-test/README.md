@@ -200,6 +200,18 @@ the twelve ribs 14.3° apart, the line of the tips, and the cloth's outline. Eac
 bar to check the print scale. The steps below came first and still hold; the template replaces
 measuring the tips apart.
 
+**A tip clip, for putting the cloth on one rib after another** (the operator asked for such a method).
+`make_tip_gauge.py` builds, for each set, a small clip with two sleeves that slip over the ends of two
+neighbouring ribs (8 mm deep, cut to the rib's own cross-section read from its print file, 0.2 mm
+clearance). The sleeves are one rib's angle apart (14.3°) and one base thickness apart in height
+(2.5 mm), which is how neighbouring ribs sit on the pin when the fan is open; the upper rib is the one
+that slides to the right. Files in `print_ready/coupons/`:
+`R_rib-fan-test_tip-clip_2026-12-26_A-flat_t2.5.stl` (3 g) and `..._B-turned45.stl` (5 g). Each prints
+standing on its flat end wall, sleeves opening upward, without support. Checked: one closed body each,
+and `tip_clip_sections.png` shows the two sleeves. **Not test-fitted:** if the sleeves are too tight or
+too loose the clearance is one number in the script. A first attempt, a gauge lying on the table, was
+dropped: only the bottom rib's tip is on the table, since each rib sits 2.5 mm above the last.
+
 **The turned fan's cloth cannot lie as flat as the flat fan's.** From one slanted slat to the next the
 cloth steps down about 9 mm. Near the tips that adds under 2 % to its path; near the inner edge, where
 the slats are close together, it adds far more. A flat-cut piece therefore fits at the tips and is
