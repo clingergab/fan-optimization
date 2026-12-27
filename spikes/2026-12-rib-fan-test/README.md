@@ -155,6 +155,43 @@ as above. Not sliced. **Print R5 for set B and R3's `A-flat` for set A. R1, R2, 
 left in place and not to be used.** It also means the turned fan cannot be opened the wrong way at all,
 and has a firm closed position; neither is true of the flat set.
 
+### The weight test, and version R6 of set A (2026-12-26): a plain bar 2.5 mm thick
+
+**What the operator found in hand** (three flat and three turned R-series ribs printed): the rib is a
+little wider than the small store fan's and a little narrower than the large one's, thinner than both,
+"but ours bends much more than both".
+
+**Weight test (the operator, 2026-12-26, "its no lab").** One flat rib (slat 12.5 × 1.5 mm nominal) held
+under a book at a table's edge, a 10 g weight 9 mm across standing on the tip, its centre about 4.5 mm
+from the end. The tip dropped **17 to 18 mm**, read from two pen marks on a card. One weight, one
+reading; no calipers, so the thickness is the nominal one, and the overhang was not measured.
+
+Read with the beam formula for a load at the end (drop = load × length³ / (3 × E × I)), the nominal
+section, and an overhang of 180 to 190 mm (Claude's reading of the photos): **E of about 3.0 to 3.75
+GPa**. That is ordinary PLA, and close to the 3 GPa assumed in the hand estimates. So the rib is floppy
+because it is 1.5 mm thick, not because the plastic is poor. The figure moves with the cube of both the
+overhang and the thickness, so it is a check of the assumption, not a material property to build on.
+
+**No extra room for the cloth.** Claude proposed a thicker base to leave room for folded cloth. The
+operator: the store fans "dont have extra space for the fabric... the ribs are the same thickness...
+they just let the fabric add thickness to the total thickness when folded... so we can probably keep
+thickness the same too". So no spacer is added.
+
+**R6, set A.** The flat rib as a plain bar: 12.5 mm wide and **2.5 mm thick from tail to tip** (the
+slat as thick as the base). Stiffness goes with the cube of thickness, so it is about 4.6 times stiffer
+than the 1.5 mm slat; the hand estimate of its tip bend when swung drops from 30 to 40 mm to roughly
+15 mm. The turned set stays R5 (slat 1.5 mm, base 2.5 mm): on a slant it is already far stiffer in the
+swing direction, and its slat has to be thinner than its base for the ribs to nest when folded.
+
+| File | Size | PLA |
+|---|---|---|
+| `R6_rib-fan-test_2026-12-26_tail22_w12.5_A-flat_t2.5_plate-of-12.stl` | 247 × 189 × 2.5 mm | about 114 g |
+| `R6_…_A-flat_t2.5_rib.stl` | one rib | about 9.5 g |
+
+Checked: closed solids, twelve bodies; 12.5 × 2.5 mm at four places along the rib. Not sliced. **The
+pair to print is now R6's flat set and R5's turned set.** The flat fan's ribs are heavier than the
+turned fan's (9.5 g against 6.4 g each), which is one more difference between the two.
+
 ## Putting the fans together
 
 1. Bolt the twelve ribs of a set through the pin holes (M4; the pile is 30 mm).
