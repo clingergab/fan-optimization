@@ -9,7 +9,7 @@ from pathlib import Path
 import cadquery as cq
 import rib_geometry as g
 
-STEM = "R1_rib-fan-test_2026-12-24"
+STEM = "R3_rib-fan-test_2026-12-26_tail22_w12.5"
 SETS = {"A-flat": 0.0, "B-turned45": g.TURN_DEG}
 
 
