@@ -227,6 +227,11 @@ candidate variable for the architecture decision (row D4, open) and for the opti
 narrower cloth panels (less bellying between ribs), more weight and a thicker fold. Note that n cloth
 panels need n + 1 ribs.
 
+The operator, the same day, on keeping twelve for the test: "im ok with continueing with 12 as is for
+now. but i guess if in the event that we decide to continue with the ribs instead of blades design, then
+the number of ribs would factor as a value to optimize". Conditional on that choice of design, which is
+open (ADR-0016 row X4).
+
 
 ## 5. For the optimization decision
 
